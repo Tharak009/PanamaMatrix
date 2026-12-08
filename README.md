@@ -122,22 +122,48 @@ Maven Surefire discovers `ApplicationTest` and runs it with JUnit Jupiter. The t
 
 | Branch | Role |
 | --- | --- |
-| `main` | Verified project versions. |
-| `develop` | Shared integration branch created from the approved foundation on `main`. |
-| `feature/offheap-memory` | Member 1's branch, based on `develop`. |
-| `feature/scalar-monte-carlo` | Member 2's branch, based on `develop`. |
-| `feature/benchmark-integration` | Member 3's branch, based on `develop`. |
+| `main` | Stable, verified versions and the starting point for new individual branches. |
+| `Member-A-Tharak` | Tharak's individual working branch. |
+| `Member-B-Thilak` | Thilak's individual working branch. |
+| `testing-integration` | Shared branch for combining teammates' changes, testing them together, and fixing integration issues. |
+| Third teammate's branch | The third teammate creates an individual branch from `origin/main`. |
 
-Publish `main` and `develop` from the approved foundation before starting feature branches. Open feature pull requests against `develop` and merge verified work from `develop` into `main`.
+### Clone and select your branch
 
-Once the repository is shared and `develop` is published, each teammate can clone it and create their branch. Replace `<repository-url>` with the project's GitHub URL and `<feature-branch>` with the branch from the table.
+Clone the repository once. If you already have a checkout, open PowerShell in that project directory and start with `git fetch origin` in the relevant example below.
 
 ```powershell
-git clone "<repository-url>" PanamaMatrix
+git clone https://github.com/Tharak009/PanamaMatrix.git
 cd PanamaMatrix
-git switch -c "<feature-branch>" origin/develop
-git push -u origin "<feature-branch>"
 ```
+
+For an existing individual branch, use your branch name in the following commands. Run them in order and stop if a fast-forward fails.
+
+```powershell
+$branch = 'Member-B-Thilak'
+git fetch origin
+git switch $branch
+git merge --ff-only "origin/$branch"
+git merge --ff-only origin/main
+git push origin $branch
+```
+
+A fast-forward advances your branch when its current commits are already included in the branch you are merging. If Git reports divergent history, review both histories and use a regular merge of the relevant remote branch to preserve both sets of commits. Resolve any conflicts and run `mvn clean verify` before pushing.
+
+The third teammate can choose an individual branch name and replace `Member-C-YourName` in this example. The new branch starts at the verified version on `origin/main`.
+
+```powershell
+$branch = 'Member-C-YourName'
+git fetch origin
+git switch --no-track -c $branch origin/main
+git push -u origin $branch
+```
+
+### Review and integrate changes
+
+1. Push your individual branch and open a pull request with `testing-integration` as the base branch and your individual branch as the compare branch.
+2. Review and merge the individual pull requests into `testing-integration`. Run `mvn clean verify` on the combined changes, fix any integration issues there, and run the verification again after fixes.
+3. After the combined changes pass verification, open a pull request with `main` as the base and `testing-integration` as the compare branch. Review and merge the verified changes into `main`.
 
 ## Current development status
 
