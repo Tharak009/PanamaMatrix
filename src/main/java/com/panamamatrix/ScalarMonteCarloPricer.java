@@ -56,4 +56,59 @@ public final class ScalarMonteCarloPricer {
         }
         return terminalPrices;
     }
+
+    /**
+     * Estimates today's premium for a European call under the risk-neutral measure.
+     *
+     * @param parameters validated option and underlying parameters
+     * @param simulationCount number of simulated paths; must be positive
+     * @param seed seed for the reproducible Gaussian random sequence
+     * @return discounted average call payoff
+     * @throws IllegalArgumentException if parameters are null or simulationCount is not positive
+     * @throws ArithmeticException if discounting or the resulting premium is non-finite
+     */
+    public static double priceEuropeanCall(
+            OptionParameters parameters,
+            int simulationCount,
+            long seed) {
+        double[] terminalPrices = simulateTerminalPrices(parameters, simulationCount, seed);
+        double strikePrice = parameters.strikePrice();
+
+        // An online mean avoids overflowing a sum when many valid finite payoffs are large.
+        double averagePayoff = 0.0;
+        for (int i = 0; i < terminalPrices.length; i++) {
+            double payoff = Math.max(terminalPrices[i] - strikePrice, 0.0);
+            averagePayoff += (payoff - averagePayoff) / (i + 1.0);
+            if (!Double.isFinite(averagePayoff)) {
+                throw new ArithmeticException("Non-finite average call payoff after simulation index " + i);
+            }
+        }
+
+        if (averagePayoff == 0.0) {
+            return 0.0;
+        }
+
+        double discountExponent = -parameters.annualRiskFreeRate() * parameters.timeToMaturityYears();
+        if (!Double.isFinite(discountExponent)) {
+            throw new ArithmeticException("Non-finite discount exponent: " + discountExponent);
+        }
+        double discountFactor = Math.exp(discountExponent);
+        double premium;
+        if (Double.isFinite(discountFactor) && discountFactor >= Double.MIN_NORMAL) {
+            // Keep the normal discounting path unchanged for ordinary inputs.
+            premium = averagePayoff * discountFactor;
+        } else {
+            // A subnormal, zero, or infinite factor may lose information even when
+            // the combined discounted payoff is representable.
+            premium = Math.exp(Math.log(averagePayoff) + discountExponent);
+        }
+
+        if (!Double.isFinite(premium)) {
+            throw new ArithmeticException("European call premium overflowed: " + premium);
+        }
+        if (premium == 0.0) {
+            throw new ArithmeticException("Positive European call premium underflowed to zero");
+        }
+        return premium;
+    }
 }
