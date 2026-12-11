@@ -79,6 +79,10 @@ public final class OffHeapMemoryManager implements AutoCloseable {
     /**
      * Returns the managed off-heap {@link MemorySegment}.
      *
+     * <p>This method checks scope liveness when returning the segment reference; any subsequent
+     * memory access on the returned {@link MemorySegment} enforces {@link Arena#ofConfined()}
+     * thread confinement and liveness through the FFM API.
+     *
      * @return the active native {@link MemorySegment}
      * @throws IllegalStateException if this manager has already been closed
      */
@@ -118,9 +122,10 @@ public final class OffHeapMemoryManager implements AutoCloseable {
 
     /**
      * Closes the underlying confined {@link Arena}, releasing native memory deterministically.
-     * Calling {@code close()} more than once on the owning thread has no additional effect.
+     * Calling {@code close()} when the arena is already closed is a no-op; calling {@code close()}
+     * on a live arena from a non-owning thread throws {@link WrongThreadException}.
      *
-     * @throws WrongThreadException if invoked from a thread other than the owning thread
+     * @throws WrongThreadException if invoked on a live arena from a thread other than the owning thread
      */
     @Override
     public void close() {
