@@ -79,6 +79,51 @@ public final class FloatMemoryStore {
         segment.set(ValueLayout.JAVA_FLOAT, byteOffset(index), value);
     }
 
+    /**
+     * Copies all elements from {@code values} into this store starting at {@code startIndex}.
+     *
+     * @param startIndex zero-based destination element index in {@code [0, capacity()]}
+     * @param values     non-null source {@code float} array
+     * @throws NullPointerException      if {@code values} is {@code null}
+     * @throws IndexOutOfBoundsException if {@code startIndex < 0} or {@code startIndex + values.length > capacity()}
+     * @throws IllegalStateException     if the underlying arena has been closed
+     * @throws WrongThreadException      if accessed from a thread not permitted by the underlying arena
+     * @throws IllegalArgumentException  if the underlying segment is read-only or misaligned
+     */
+    public void writeBulk(long startIndex, float[] values) {
+        Objects.requireNonNull(values, "values must not be null");
+        writeBulk(startIndex, values, 0, values.length);
+    }
+
+    /**
+     * Copies {@code length} elements from {@code values}, starting at array index {@code offset},
+     * into this store starting at {@code startIndex}.
+     *
+     * <p>All arguments are validated before any native memory is modified, so failed calls leave
+     * the destination segment unchanged. An empty copy ({@code length == 0}) with valid one-past-end
+     * bounds ({@code offset == values.length} and {@code startIndex == capacity()}) still validates
+     * nullness, bounds, segment liveness, and thread ownership without modifying memory.
+     *
+     * @param startIndex zero-based destination element index in {@code [0, capacity()]}
+     * @param values     non-null source {@code float} array
+     * @param offset     zero-based starting index in {@code values}
+     * @param length     number of {@code float} elements to copy
+     * @throws NullPointerException      if {@code values} is {@code null}
+     * @throws IndexOutOfBoundsException if {@code offset}/{@code length} exceed {@code values}, or
+     *                                   {@code startIndex}/{@code length} exceed {@code capacity()}
+     * @throws IllegalStateException     if the underlying arena has been closed
+     * @throws WrongThreadException      if accessed from a thread not permitted by the underlying arena
+     * @throws IllegalArgumentException  if the underlying segment is read-only or misaligned
+     */
+    public void writeBulk(long startIndex, float[] values, int offset, int length) {
+        Objects.requireNonNull(values, "values must not be null");
+        Objects.checkFromIndexSize(offset, length, values.length);
+        Objects.checkFromIndexSize(startIndex, (long) length, capacity);
+
+        long dstByteOffset = startIndex * FLOAT_BYTE_SIZE;
+        MemorySegment.copy(values, offset, segment, ValueLayout.JAVA_FLOAT, dstByteOffset, length);
+    }
+
     private long byteOffset(long index) {
         if (index < 0 || index >= capacity) {
             throw new IndexOutOfBoundsException(

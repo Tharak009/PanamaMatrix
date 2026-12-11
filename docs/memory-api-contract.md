@@ -41,19 +41,26 @@ Implements `AutoCloseable`:
 
 ## 4. Input Validation & Exception Contract
 
-Agreed behavior for Member 3's unit tests (`FloatMemoryStoreTest`, `MemoryLifecycleTest`):
+Agreed behavior for Member 3's unit tests (`FloatMemoryStoreTest`, `MemoryLifecycleTest`, `MemoryIntegrationTest`):
 
 - **Invalid allocation size (`<= 0`, non-multiple of 4 bytes for float store, or `floatCount * 4L` `long` overflow):** throws `IllegalArgumentException`.
-- **Null `MemorySegment` or `float[]`:** throws `NullPointerException` (or `IllegalArgumentException` if explicitly specified before merge; team to confirm before Day 3 tests).
-- **Negative or out-of-range float index (`index < 0 || index >= capacity()`), or bulk write exceeding capacity:** throws `IndexOutOfBoundsException`.
-- **Read/write/segment access after `Arena` closure (`close()`):** `MemorySegment` throws `IllegalStateException`.
+- **Null `MemorySegment` or `float[]`:** throws `NullPointerException`.
+- **Negative or out-of-range float index (`index < 0 || index >= capacity()`):** throws `IndexOutOfBoundsException`.
+- **`writeBulk` validation order & partial-write guarantee:**
+  1. Source array null check (`Objects.requireNonNull(values)`) -> `NullPointerException`.
+  2. Source slice check (`Objects.checkFromIndexSize(offset, length, values.length)`) -> `IndexOutOfBoundsException`.
+  3. Destination range check (`Objects.checkFromIndexSize(startIndex, (long) length, capacity())`) -> `IndexOutOfBoundsException` (safely handles `Long.MIN_VALUE`, `Long.MAX_VALUE`, and one-element overruns without `long` wrap).
+  4. Native copy via `MemorySegment.copy(...)` -> FFM enforces liveness (`IllegalStateException`), thread confinement (`WrongThreadException`), and mutability/alignment (`IllegalArgumentException` on read-only or misaligned slices).
+  - Because checks 1–3 complete before step 4, rejected calls never partially modify destination memory.
+  - **Zero-length copy (`length == 0`):** allows valid one-past-end bounds (`offset == values.length` and `startIndex == capacity()`), writes nothing, and still runs null, bounds, liveness, and thread-confinement checks.
+- **Read/write/segment access after `Arena` closure (`close()`):** throws `IllegalStateException`.
 
 ## 5. `Arena` Ownership & Lifecycle Rules
 
 1. **Confined ownership:** `OffHeapMemoryManager` uses `Arena.ofConfined()`. Only the thread that creates the manager may access its `MemorySegment` or call `close()`. Cross-thread access throws `WrongThreadException`.
-2. **Deterministic release:** Callers must manage `OffHeapMemoryManager` via `try-with-resources` or call `close()` in a `finally` block.
+2. **Deterministic release:** Callers must manage `OffHeapMemoryManager` via `try-with-resources` or call `close()` in a `finally` block. Calling `close()` after the arena is already closed is a no-op; calling `close()` on a live arena from a non-owning thread throws `WrongThreadException`.
 3. **64-bit (`long`) addressing:** All byte offsets and capacities use `long` arithmetic (`index * (long) Float.BYTES`), because `2 GiB = 2,147,483,648` bytes exceeds `Integer.MAX_VALUE` (`2,147,483,647`).
-4. **Progressive scaling & opt-in 2 GiB test:**
-   - Default `mvn test` / `mvn clean verify` runs only small-memory unit tests (e.g., 1 MiB = `262,144` floats and smaller boundary cases).
-   - Full `2 GiB` (`2,147,483,648` bytes = `536,870,912` floats) verification is opt-in (for example, gated behind a JUnit `@Tag("large-memory")` or `-Dpanama.largeMemoryTest=true`) so builds remain safe on constrained environments.
-   - Progressive manual scale targets for Days 4–5: `1 MiB -> 64 MiB -> 256 MiB -> 1 GiB -> 2 GiB`.
+4. **Progressive scaling & opt-in large-memory tests:**
+   - Default `mvn test` / `mvn clean verify` runs small-memory unit tests (up to `1 MiB` = `262,144` floats via chunked bulk writes).
+   - Progressive scaling (`1 MiB -> 64 MiB -> 256 MiB -> 1 GiB`) is opt-in via `-Dpanama.scaleTest=true`.
+   - Full `2 GiB` (`2,147,483,648` bytes = `536,870,912` floats) verification is opt-in (gated behind `-Dpanama.largeMemoryTest=true` / JUnit `@Tag("large-memory")`) so default builds stay safe on constrained environments.
