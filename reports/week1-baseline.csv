@@ -1,0 +1,5 @@
+run_id,benchmark_name,simulation_count,warmup_rounds,measured_rounds,random_seed,stock_price,strike_price,risk_free_rate,volatility,maturity_years,estimated_call_premium,min_time_ms,max_time_ms,average_time_ms,median_time_ms,throughput_paths_per_second
+711a93a6-f3b3-4355-8a1e-107b0b0b527d,Scalar Monte Carlo European Call,1000,3,5,42,100.0,100.0,0.05,0.2,1.0,11.137244496802186,0.4519,0.7565,0.54228,0.4783,1844065.7962676107
+711a93a6-f3b3-4355-8a1e-107b0b0b527d,Scalar Monte Carlo European Call,10000,3,5,42,100.0,100.0,0.05,0.2,1.0,10.539642039659666,1.7827,4.4035,3.0988,3.6322,3227055.6344391378
+711a93a6-f3b3-4355-8a1e-107b0b0b527d,Scalar Monte Carlo European Call,100000,3,5,42,100.0,100.0,0.05,0.2,1.0,10.44506406947663,10.2065,10.7692,10.58224,10.6348,9449795.128441615
+711a93a6-f3b3-4355-8a1e-107b0b0b527d,Scalar Monte Carlo European Call,1000000,3,5,42,100.0,100.0,0.05,0.2,1.0,10.44440146627177,95.301,103.7711,99.00042,97.6427,1.0100967248421775E7
