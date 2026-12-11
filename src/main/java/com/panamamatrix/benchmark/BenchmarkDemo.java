@@ -13,7 +13,7 @@ public final class BenchmarkDemo {
     }
 
     public static void main(String[] args) {
-        System.out.println("PanamaMatrix sample mathematical workload (Monte Carlo baseline pending)");
+        System.out.println("PanamaMatrix sample mathematical workload");
         System.out.println("Benchmark: " + BENCHMARK_NAME);
         System.out.printf(Locale.ROOT, "%12s %8s %9s %12s %12s %12s %12s %18s%n",
                 "Operations", "Warm-up", "Measured", "Min (ms)", "Max (ms)",
