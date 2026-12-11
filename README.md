@@ -17,14 +17,15 @@ Quantitative pricing can require many simulated paths and large volumes of inter
 | Status | Technologies |
 | --- | --- |
 | Day 1 | Java 25 LTS, Apache Maven, JUnit Jupiter 5, and Git |
-| Planned | Project Panama's Foreign Function & Memory API, off-heap storage, scalar Monte Carlo simulation, Black–Scholes calculations, Vector API and SIMD, native C library integration, performance benchmarking, and Generational ZGC |
+| Week 1 | Project Panama's Foreign Function & Memory API, off-heap float storage, scalar Monte Carlo simulation, and performance benchmarking |
+| Planned | Black–Scholes calculations, Vector API and SIMD, native C library integration, and Generational ZGC |
 
 ## Week 1 scope
 
 1. Allocate a contiguous 2 GB block outside the Java heap using `MemorySegment` and safely write raw `float` values to it.
 2. Implement a scalar Java array-based Monte Carlo pricing simulation and measure its baseline performance.
 
-Day 1 establishes the shared Maven project, package layout, startup application, and one automated smoke test. The Week 1 memory and pricing implementations and the performance baseline are pending.
+The shared Maven project includes a scalar European call pricer and automated tests for native float access and arena lifetime. Day 4 records the scalar baseline and verifies bulk float writes in the local integration candidate. Full-size 2 GiB verification is pending.
 
 ## Team responsibilities
 
@@ -68,7 +69,7 @@ PanamaMatrix/
 | `memory/` | Application package for off-heap allocation, arena lifecycles, and float access. |
 | `model/` | Application package for financial input and result types. |
 | `pricing/` | Application package for pricing algorithms and calculation logic. |
-| `benchmark/` | Application package for future benchmark entry points and measurement code. |
+| `benchmark/` | Application package for the benchmark runner, sample workload, scalar baseline, and CSV export. |
 | `src/test/java/` | Maven's test source directory. |
 | `src/test/java/com/panamamatrix/` | Base test package containing the application smoke test. |
 | `src/test/java/com/panamamatrix/{memory,pricing,benchmark}/` | Test packages for memory behavior, pricing correctness, and benchmark support. |
@@ -110,13 +111,22 @@ java -jar target/panamamatrix-0.1.0-SNAPSHOT.jar
 
 `clean` clears any previous output in `target/`. `compile` turns the Java source into class files. `package` compiles the code, runs the tests, and creates the runnable JAR. The application prints the project banner, version, development phase, and initialization message.
 
+### Run the scalar pricing benchmark
+
+```powershell
+mvn clean package
+java -cp target/classes com.panamamatrix.benchmark.MonteCarloBenchmark
+```
+
+This command measures complete scalar European call pricing at 1,000, 10,000, 100,000, and 1,000,000 paths. It uses seed 42 with three warm-up and five measured rounds per count. It writes the [summary CSV](reports/week1-baseline.csv) and [raw trials CSV](reports/week1-baseline-trials.csv). To preserve the recorded baseline when reproducing it, add `--output-dir=target/reproduced-baseline`. The square-root sample can still be run with `java -cp target/classes com.panamamatrix.benchmark.BenchmarkDemo`. See the [scalar baseline report](docs/scalar-baseline.md).
+
 ## Unit testing
 
 ```powershell
 mvn test
 ```
 
-Maven Surefire discovers `ApplicationTest` and runs it with JUnit Jupiter. The test calls `Main.main` and checks the entire startup output. See `target/surefire-reports/` for the results.
+Maven Surefire runs the startup, pricing, benchmark, and memory tests with JUnit Jupiter. It skips the optional large-memory scaling test by default. See `target/surefire-reports/` for the results and [memory testing](docs/memory-testing.md) for the opt-in procedure.
 
 ## GitHub branch strategy
 
@@ -167,4 +177,4 @@ git push -u origin $branch
 
 ## Current development status
 
-**Week 1, Day 1 — 8 December 2026.** The shared project structure, runnable startup application, smoke test, and contributor instructions are in place. Off-heap allocation, Monte Carlo pricing, and performance measurements are upcoming.
+**Week 1, Day 4 — 11 December 2026.** The complete scalar pricing benchmark and its measured CSVs are ready for review. The local candidate verifies both bulk-write overloads with small allocations. The progressive opt-in run and full 2 GiB memory demonstration remain pending.
