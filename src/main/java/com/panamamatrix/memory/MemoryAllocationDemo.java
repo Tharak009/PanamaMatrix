@@ -75,7 +75,12 @@ public final class MemoryAllocationDemo {
      * @param args optional mode or byte-size flags
      */
     public static void main(String[] args) {
-        if (args != null && args.length > 0) {
+        if (args != null && args.length > 1) {
+            throw new IllegalArgumentException(
+                    "Expected at most one argument (--progressive, --small, or --bytes=<n>), got: "
+                            + args.length);
+        }
+        if (args != null && args.length == 1) {
             String mode = args[0];
             if ("--progressive".equals(mode)) {
                 runProgressive(System.out);
@@ -191,7 +196,14 @@ public final class MemoryAllocationDemo {
                 secondRead = capacity >= 2L ? store.get(1L) : firstRead;
                 middleRead = store.get(middleIndex);
                 lastRead = store.get(lastIndex);
+
                 verified = Float.compare(firstRead, FIRST_VALUE) == 0;
+                if (capacity >= 2L) {
+                    verified &= Float.compare(lastRead, LAST_VALUE) == 0;
+                }
+                if (capacity == 3L) {
+                    verified &= Float.compare(middleRead, MIDDLE_VALUE) == 0;
+                }
             }
 
             // Spot-check interior chunk-filled values to confirm bulk writes beyond boundaries

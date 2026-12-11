@@ -43,11 +43,29 @@ class MemoryAllocationDemoTest {
     void handlesMinimalCapacitiesAndRejectsUnsupportedCliFlag() {
         MemoryAllocationDemo.VerificationSummary oneFloat = MemoryAllocationDemo.verifyAllocation(Float.BYTES);
         assertEquals(1L, oneFloat.floatCapacity());
+        assertEquals(100.5f, oneFloat.firstValue());
         assertTrue(oneFloat.verificationPass());
         assertTrue(oneFloat.arenaClosed());
 
+        MemoryAllocationDemo.VerificationSummary twoFloats = MemoryAllocationDemo.verifyAllocation(2L * Float.BYTES);
+        assertEquals(2L, twoFloats.floatCapacity());
+        assertEquals(100.5f, twoFloats.firstValue());
+        assertEquals(999.25f, twoFloats.lastValue());
+        assertTrue(twoFloats.verificationPass());
+        assertTrue(twoFloats.arenaClosed());
+
+        MemoryAllocationDemo.VerificationSummary threeFloats = MemoryAllocationDemo.verifyAllocation(3L * Float.BYTES);
+        assertEquals(3L, threeFloats.floatCapacity());
+        assertEquals(100.5f, threeFloats.firstValue());
+        assertEquals(256.75f, threeFloats.middleValue());
+        assertEquals(999.25f, threeFloats.lastValue());
+        assertTrue(threeFloats.verificationPass());
+        assertTrue(threeFloats.arenaClosed());
+
         assertThrows(IllegalArgumentException.class,
                 () -> MemoryAllocationDemo.main(new String[]{"--unknown"}));
+        assertThrows(IllegalArgumentException.class,
+                () -> MemoryAllocationDemo.main(new String[]{"--small", "--extra"}));
     }
 
     @Test

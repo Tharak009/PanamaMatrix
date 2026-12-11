@@ -101,8 +101,9 @@ public final class FloatMemoryStore {
      *
      * <p>All arguments are validated before any native memory is modified, so failed calls leave
      * the destination segment unchanged. An empty copy ({@code length == 0}) with valid one-past-end
-     * bounds ({@code offset == values.length} and {@code startIndex == capacity()}) still validates
-     * nullness, bounds, segment liveness, and thread ownership without modifying memory.
+     * bounds ({@code offset == values.length} and {@code startIndex == capacity()}) writes nothing
+     * while still validating nullness, bounds, segment liveness, thread ownership, mutability,
+     * and destination alignment.
      *
      * @param startIndex zero-based destination element index in {@code [0, capacity()]}
      * @param values     non-null source {@code float} array
