@@ -25,7 +25,7 @@ Quantitative pricing can require many simulated paths and large volumes of inter
 1. Allocate a contiguous 2 GB block outside the Java heap using `MemorySegment` and safely write raw `float` values to it.
 2. Implement a scalar Java array-based Monte Carlo pricing simulation and measure its baseline performance.
 
-The shared Maven project includes a scalar European call pricer and automated tests for native float access and arena lifetime. Day 4 records the scalar baseline and verifies bulk float writes in the local integration candidate. Full-size 2 GiB verification is pending.
+Week 1 is complete. The shared project includes a scalar European call pricer with an official, reproducible Week 1 baseline and an FFM off-heap float store. Yash's recorded demonstration allocated 2 GiB and wrote the allocation in chunks, then read back boundary and selected interior values. It closed the arena successfully. This evidence is attributed to his machine in the [memory demonstration record](docs/memory-demonstration.md). The [consolidated Week 1 report](docs/WEEK_1_REPORT.md) summarizes the work and verification.
 
 ## Team responsibilities
 
@@ -45,17 +45,47 @@ PanamaMatrix/
 ├── src/
 │   ├── main/java/com/panamamatrix/
 │   │   ├── Main.java
+│   │   ├── OptionParameters.java
+│   │   ├── ScalarMonteCarloPricer.java
+│   │   ├── benchmark/
+│   │   │   ├── BenchmarkDemo.java
+│   │   │   ├── BenchmarkResult.java
+│   │   │   ├── CsvReportExporter.java
+│   │   │   ├── MonteCarloBenchmark.java
+│   │   │   └── ScalarBenchmark.java
 │   │   ├── memory/
-│   │   ├── model/
-│   │   ├── pricing/
-│   │   └── benchmark/
+│   │   │   ├── FloatMemoryStore.java
+│   │   │   ├── MemoryAllocationDemo.java
+│   │   │   └── OffHeapMemoryManager.java
+│   │   ├── model/.gitkeep
+│   │   └── pricing/.gitkeep
 │   └── test/java/com/panamamatrix/
 │       ├── ApplicationTest.java
+│       ├── ScalarMonteCarloPricerTest.java
+│       ├── benchmark/
+│       │   ├── BenchmarkResultTest.java
+│       │   ├── CsvReportExporterTest.java
+│       │   ├── MonteCarloBenchmarkTest.java
+│       │   ├── PricingBenchmarkIntegrationTest.java
+│       │   └── ScalarBenchmarkTest.java
 │       ├── memory/
-│       ├── pricing/
-│       └── benchmark/
+│       │   ├── BulkMemoryIntegrationTest.java
+│       │   ├── FloatMemoryStoreUnitTest.java
+│       │   ├── MemoryAllocationDemoTest.java
+│       │   ├── MemoryIntegrationTest.java
+│       │   ├── MemoryLifecycleTest.java
+│       │   └── OffHeapMemoryManagerTest.java
+│       └── pricing/.gitkeep
 ├── docs/
+│   ├── WEEK_1_REPORT.md
+│   ├── benchmark-methodology.md
+│   ├── memory-api-contract.md
+│   ├── memory-demonstration.md
+│   ├── memory-testing.md
+│   └── scalar-baseline.md
 └── reports/
+    ├── week1-baseline.csv
+    └── week1-baseline-trials.csv
 ```
 
 | Path | Purpose |
@@ -65,14 +95,12 @@ PanamaMatrix/
 | `.gitignore` | Keeps generated build output, local editor settings, and local environment files out of Git. |
 | `src/` | Root for application and test sources. |
 | `src/main/java/` | Maven's application source directory. |
-| `src/main/java/com/panamamatrix/` | Base application package containing `Main.java`. |
-| `memory/` | Application package for off-heap allocation, arena lifecycles, and float access. |
-| `model/` | Application package for financial input and result types. |
-| `pricing/` | Application package for pricing algorithms and calculation logic. |
-| `benchmark/` | Application package for the benchmark runner, sample workload, scalar baseline, and CSV export. |
+| `src/main/java/com/panamamatrix/` | Base package containing startup, option inputs, and the scalar pricing engine. |
+| `memory/` | Package for off-heap allocation, arena lifecycles, indexed float access, and the memory demonstration. |
+| `benchmark/` | Package for the reusable benchmark runner, sample workload, official pricing workflow, and CSV export. |
 | `src/test/java/` | Maven's test source directory. |
-| `src/test/java/com/panamamatrix/` | Base test package containing the application smoke test. |
-| `src/test/java/com/panamamatrix/{memory,pricing,benchmark}/` | Test packages for memory behavior, pricing correctness, and benchmark support. |
+| `src/test/java/com/panamamatrix/` | Tests for startup and scalar pricing. |
+| `src/test/java/com/panamamatrix/{memory,benchmark}/` | Tests for off-heap memory behavior and benchmark support. |
 | `docs/` | Design notes and developer documentation. |
 | `reports/` | Results intended for review, including future performance reports. |
 | `target/` | Generated classes, JAR, and Surefire test reports. Maven creates this directory when you build. |
@@ -128,6 +156,24 @@ mvn test
 
 Maven Surefire runs the startup, pricing, benchmark, and memory tests with JUnit Jupiter. It skips the optional large-memory scaling test by default. See `target/surefire-reports/` for the results and [memory testing](docs/memory-testing.md) for the opt-in procedure.
 
+The Week 1 integration build ran 87 tests: 85 passed, none failed or errored, and two opt-in large-memory tests were skipped. These skips cover progressive scaling up to 1 GiB and the full 2 GiB test.
+
+### Run the off-heap demonstration
+
+```powershell
+java -cp target/classes com.panamamatrix.memory.MemoryAllocationDemo
+java -cp target/classes com.panamamatrix.memory.MemoryAllocationDemo --small
+```
+
+Both commands run only the safe 1 MiB demonstration. The full allocation and progressive sequence require explicit opt-in:
+
+```powershell
+java -cp target/classes com.panamamatrix.memory.MemoryAllocationDemo --2gib
+java -cp target/classes com.panamamatrix.memory.MemoryAllocationDemo --progressive
+```
+
+See [Yash's recorded 2 GiB evidence](docs/memory-demonstration.md) and the [consolidated Week 1 report](docs/WEEK_1_REPORT.md). The 2 GiB execution is reported as Yash's machine evidence, not as a run performed in every contributor's environment.
+
 ## GitHub branch strategy
 
 | Branch | Role |
@@ -135,8 +181,8 @@ Maven Surefire runs the startup, pricing, benchmark, and memory tests with JUnit
 | `main` | Stable, verified versions and the starting point for new individual branches. |
 | `Member-A-Tharak` | Tharak's individual working branch. |
 | `Member-B-Thilak` | Thilak's individual working branch. |
+| `Member-C-Yash` | Yash's individual working branch. |
 | `testing-integration` | Shared branch for combining teammates' changes, testing them together, and fixing integration issues. |
-| Third teammate's branch | The third teammate creates an individual branch from `origin/main`. |
 
 ### Clone and select your branch
 
@@ -160,7 +206,7 @@ git push origin $branch
 
 A fast-forward advances your branch when its current commits are already included in the branch you are merging. If Git reports divergent history, review both histories and use a regular merge of the relevant remote branch to preserve both sets of commits. Resolve any conflicts and run `mvn clean verify` before pushing.
 
-The third teammate can choose an individual branch name and replace `Member-C-YourName` in this example. The new branch starts at the verified version on `origin/main`.
+Yash's individual branch is `Member-C-Yash`. New team members should create a personal branch from the current verified `main`.
 
 ```powershell
 $branch = 'Member-C-YourName'
@@ -177,4 +223,4 @@ git push -u origin $branch
 
 ## Current development status
 
-**Week 1, Day 4 — 11 December 2026.** The complete scalar pricing benchmark and its measured CSVs are ready for review. The local candidate verifies both bulk-write overloads with small allocations. The progressive opt-in run and full 2 GiB memory demonstration remain pending.
+**Week 1 complete — 12 December 2026.** `testing-integration` contains the scalar European call pricer, the official scalar baseline and CSV reports, the off-heap manager and bulk float store, and Yash's documented progressive and 2 GiB demonstration. The full Week 1 report is in [docs/WEEK_1_REPORT.md](docs/WEEK_1_REPORT.md). Vector API, SIMD, native C, and Generational ZGC remain planned work.

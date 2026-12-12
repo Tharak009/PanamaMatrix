@@ -1,45 +1,53 @@
-# Week 1 Day 7 — Off-Heap Memory Demonstration & Verification Evidence
+# Week 1 off-heap memory demonstration and evidence
 
-**Owner:** Member 1 (`com.panamamatrix.memory`)  
-**Scope:** Native off-heap allocation, `Arena.ofConfined()` lifecycle, indexed/bulk `float` storage, progressive scaling (`1 MiB -> 2 GiB`), and deterministic release.
+**Implementation owner:** Yash (Member 1, `com.panamamatrix.memory`)
 
-## 1. Environment
+**Execution evidence:** Yash's machine and published Week 1 branch contribution at [`ffac99c`](https://github.com/Tharak009/PanamaMatrix/commit/ffac99c6dcebe325b92e87056b9c4c97602785c4).
+**Purpose:** record progressive native allocation, chunked float writes, selected read-back checks, and arena closure.
 
-| Parameter | Observed Value |
+The progressive and 2 GiB executions below were performed and documented by Yash on his machine. Tharak did not independently rerun the large-memory demonstration during final integration.
+
+## Yash's recorded environment
+
+| Parameter | Observed value on Yash's machine |
 | --- | --- |
 | JDK | Oracle Java `25.0.1` LTS (`build 25.0.1+8-LTS-27`, 64-Bit Server VM) |
-| Build Tool | Apache Maven `3.9.16` |
+| Build tool | Apache Maven `3.9.16` |
 | CPU | `13th Gen Intel(R) Core(TM) i5-13420H` |
 | System RAM | `15.68 GiB` total visible physical memory |
-| Operating System | Windows 11 (`amd64`) |
+| Operating system | Windows 11 (`amd64`) |
 
-## 2. Implemented Off-Heap Memory Module
+These details belong to Yash's memory evidence. Tharak's scalar benchmark used a separate Windows 11 system with Microsoft OpenJDK 25.0.5.1, documented in [scalar-baseline.md](scalar-baseline.md).
 
-- [`OffHeapMemoryManager.java`](../src/main/java/com/panamamatrix/memory/OffHeapMemoryManager.java) — Allocates contiguous, 4-byte aligned native memory using `Arena.ofConfined()`, validates positive/aligned/non-overflowing sizes, enforces thread confinement, and releases native memory deterministically via `AutoCloseable.close()`.
-- [`FloatMemoryStore.java`](../src/main/java/com/panamamatrix/memory/FloatMemoryStore.java) — Reads and writes single floats (`get`, `set`) and chunked batches (`writeBulk`) via `ValueLayout.JAVA_FLOAT` and `long` byte offsets (`index * Float.BYTES`), validating bounds before mutating memory.
-- [`MemoryAllocationDemo.java`](../src/main/java/com/panamamatrix/memory/MemoryAllocationDemo.java) — Streams raw float data into native memory using a `65,536`-float (`256 KiB`) reusable heap buffer, verifies first, second, middle, last, and interior chunk positions, and confirms clean `Arena` closure.
+## Implementation
 
-## 3. How to Run the Demonstration and Tests
+- `OffHeapMemoryManager` owns a confined `Arena` and allocates native memory using `long` sizes.
+- `FloatMemoryStore` supports single float reads and writes plus both `writeBulk` overloads. A float index maps to `index * (long) Float.BYTES`.
+- `MemoryAllocationDemo` streams data through a reusable 65,536-float (256 KiB) heap buffer. The 2 GiB size is 2,147,483,648 bytes and holds 536,870,912 floats.
+- The demo writes every float in the segment in chunks. It reads back the first, second, middle, last, and selected interior values. It does not individually read back every float.
+- Distinct boundary sentinels are `100.5`, `120.3`, `256.75`, and `999.25`.
 
-Run from the repository root (`PanamaMatrix/`):
+## Safe command-line usage
+
+After compiling the project, no arguments run only the 1 MiB demonstration. `--small` also selects 1 MiB. Large memory requests require explicit flags:
 
 ```powershell
-# Default verification (runs small-memory tests only; skips opt-in 1 GiB / 2 GiB tests)
-mvn clean verify
-
-# Full verification including opt-in progressive scaling (up to 1 GiB) and 2 GiB check
-mvn test "-Dpanama.scaleTest=true" "-Dpanama.largeMemoryTest=true"
-
-# Progressive CLI demonstration (1 MiB -> 64 MiB -> 256 MiB -> 1 GiB -> 2 GiB)
-java -cp target/classes com.panamamatrix.memory.MemoryAllocationDemo --progressive
-
-# Direct 2 GiB CLI demonstration (or --small for 1 MiB, --bytes=<n> for custom size)
 java -cp target/classes com.panamamatrix.memory.MemoryAllocationDemo
+java -cp target/classes com.panamamatrix.memory.MemoryAllocationDemo --small
+java -cp target/classes com.panamamatrix.memory.MemoryAllocationDemo --bytes=1048576
+
+# Explicitly requests a contiguous 2 GiB allocation
+java -cp target/classes com.panamamatrix.memory.MemoryAllocationDemo --2gib
+
+# Explicitly requests all stages through 2 GiB
+java -cp target/classes com.panamamatrix.memory.MemoryAllocationDemo --progressive
 ```
 
-## 4. Measured Progressive & 2 GiB Demonstration Output
+Invalid options fail with `IllegalArgumentException`. A failed verification or failed arena-close status raises `IllegalStateException` so the process cannot silently report success. The default Maven suite keeps both large memory tests opt-in.
 
-Executed `java -cp target\classes com.panamamatrix.memory.MemoryAllocationDemo --progressive`:
+## Yash's recorded progressive and 2 GiB output
+
+Yash documented the following output from `java -cp target/classes com.panamamatrix.memory.MemoryAllocationDemo --progressive` on his machine:
 
 ```text
 Allocated memory: 1048576 bytes (262144 floats)
@@ -83,16 +91,19 @@ Read verification: PASSED
 Arena closed: SUCCESS
 ```
 
-## 5. Automated Test Evidence
+This is evidence of a 2 GiB contiguous allocation, a chunked write across the allocation, selected boundary and interior value checks, and successful arena closure. It is not an exhaustive read-back of every float.
 
-Executed `mvn test "-Dpanama.scaleTest=true" "-Dpanama.largeMemoryTest=true"`:
+## Test evidence and scope
 
-| Test Suite | Run | Failures | Errors | Skipped | Elapsed |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| `com.panamamatrix.ApplicationTest` | 1 | 0 | 0 | 0 | `0.083 s` |
-| `com.panamamatrix.memory.FloatMemoryStoreUnitTest` | 10 | 0 | 0 | 0 | `0.612 s` |
-| `com.panamamatrix.memory.MemoryAllocationDemoTest` | 3 | 0 | 0 | 0 | `1.908 s` |
-| `com.panamamatrix.memory.OffHeapMemoryManagerTest` | 5 | 0 | 0 | 0 | `0.030 s` |
-| **Total** | **19** | **0** | **0** | **0** | **BUILD SUCCESS (`5.601 s`)** |
+Yash's original test note records 19 tests across his branch's startup and memory-focused classes when the opt-in tests were enabled. Its default form reported 17 passing checks and two skipped large-memory checks. That focused, earlier branch result is not the full integrated project count.
 
-With default `mvn clean verify` (without opt-in large-memory flags), `17` unit/integration checks execute and pass (`19` discovered, `2` opt-in large-memory tests skipped, `0` failures, `0` errors).
+The final Week 1 integrated project ran **87 tests: 85 passed, 0 failures, 0 errors, 2 skipped**. The skipped tests are the opt-in 1 GiB progressive test and 2 GiB JUnit test. The full suite was built on Tharak's Microsoft OpenJDK 25.0.5.1 and Maven 3.9.9 environment. See [memory-testing.md](memory-testing.md) for the per-class breakdown.
+
+For deliberate future large-memory verification, the JUnit gates are:
+
+```powershell
+mvn test "-Dpanama.scaleTest=true"
+mvn test "-Dpanama.largeMemoryTest=true"
+```
+
+These can reserve and write substantial native memory. They are not part of normal verification. The evidence above is retained rather than rerunning the large allocations during final integration.
