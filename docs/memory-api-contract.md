@@ -52,7 +52,7 @@ Agreed behavior for Member 3's unit tests (`FloatMemoryStoreTest`, `MemoryLifecy
   3. Destination range check (`Objects.checkFromIndexSize(startIndex, (long) length, capacity())`) -> `IndexOutOfBoundsException` (safely handles `Long.MIN_VALUE`, `Long.MAX_VALUE`, and one-element overruns without `long` wrap).
   4. Native copy via `MemorySegment.copy(...)` -> FFM enforces liveness (`IllegalStateException`), thread confinement (`WrongThreadException`), and mutability/alignment (`IllegalArgumentException` on read-only or misaligned slices).
   - Because checks 1–3 complete before step 4, rejected calls never partially modify destination memory.
-  - **Zero-length copy (`length == 0`):** allows valid one-past-end bounds (`offset == values.length` and `startIndex == capacity()`), writes nothing, and still runs null, bounds, liveness, and thread-confinement checks.
+  - **Zero-length copy (`length == 0`):** allows valid one-past-end bounds (`offset == values.length` and `startIndex == capacity()`), writes nothing, and still runs null, bounds, liveness, thread-confinement, mutability (`IllegalArgumentException` on read-only), and alignment (`IllegalArgumentException` on misaligned slice) checks.
 - **Read/write/segment access after `Arena` closure (`close()`):** throws `IllegalStateException`.
 
 ## 5. `Arena` Ownership & Lifecycle Rules

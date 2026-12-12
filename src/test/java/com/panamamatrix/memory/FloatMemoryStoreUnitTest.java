@@ -220,13 +220,15 @@ class FloatMemoryStoreUnitTest {
             assertTrue(zeroLengthFailure.get() instanceof WrongThreadException);
             assertEquals(1.0f, store.get(0L));
 
-            // Read-only view rejects writes
+            // Read-only view rejects writes (including zero-length)
             var readOnlyStore = new FloatMemoryStore(manager.segment().asReadOnly());
             assertThrows(IllegalArgumentException.class, () -> readOnlyStore.writeBulk(0L, values));
+            assertThrows(IllegalArgumentException.class, () -> readOnlyStore.writeBulk(0L, values, 0, 0));
 
-            // Misaligned slice rejects writes
+            // Misaligned slice rejects writes (including zero-length)
             var misalignedStore = new FloatMemoryStore(manager.segment().asSlice(1L, Float.BYTES));
             assertThrows(IllegalArgumentException.class, () -> misalignedStore.writeBulk(0L, new float[]{5.0f}));
+            assertThrows(IllegalArgumentException.class, () -> misalignedStore.writeBulk(0L, values, 0, 0));
         }
 
         // Closed arena rejects both non-empty and zero-length bulk writes
