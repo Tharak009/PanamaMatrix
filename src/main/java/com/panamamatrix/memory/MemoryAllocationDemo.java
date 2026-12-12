@@ -28,6 +28,8 @@ public final class MemoryAllocationDemo {
 
     private static final int CHUNK_FLOATS = 65_536; // 256 KiB reusable heap buffer
 
+    private static final long SMALL_DEMO_BYTES = 1L * 1024L * 1024L;
+
     private static final long[] PROGRESSIVE_STAGES = {
             1L * 1024L * 1024L,      // 1 MiB
             64L * 1024L * 1024L,     // 64 MiB
@@ -66,39 +68,77 @@ public final class MemoryAllocationDemo {
      * Command-line entry point.
      *
      * <ul>
-     *   <li>No arguments: runs the full 2 GiB ({@code 2,147,483,648} bytes) demonstration.</li>
-     *   <li>{@code --progressive}: allocates and verifies {@code 1 MiB -> 64 MiB -> 256 MiB -> 1 GiB -> 2 GiB}.</li>
-     *   <li>{@code --small}: runs a lightweight 1 MiB ({@code 1,048,576} bytes) demonstration.</li>
-     *   <li>{@code --bytes=<n>}: runs a demonstration for exactly {@code <n>} bytes.</li>
+     *   <li>No arguments or {@code --small}: runs a safe 1 MiB demonstration.</li>
+     *   <li>{@code --2gib}: explicitly requests the full 2 GiB demonstration.</li>
+     *   <li>{@code --progressive}: explicitly requests {@code 1 MiB -> 64 MiB -> 256 MiB -> 1 GiB -> 2 GiB}.</li>
+     *   <li>{@code --bytes=<n>}: explicitly requests exactly {@code <n>} bytes.</li>
      * </ul>
      *
      * @param args optional mode or byte-size flags
      */
     public static void main(String[] args) {
+        run(args, System.out);
+    }
+
+    /**
+     * Executes parsed command-line options. Package-private so CLI behavior can be tested
+     * without replacing the process-wide output stream.
+     */
+    static void run(String[] args, PrintStream out) {
+        Objects.requireNonNull(out, "out must not be null");
+        DemoOptions options = parseArguments(args);
+        if (options.progressive()) {
+            runProgressive(out);
+        } else {
+            verifyAndPrint(options.byteSize(), out);
+        }
+    }
+
+    /** Parses allocation modes without allocating native memory. */
+    static DemoOptions parseArguments(String[] args) {
         if (args != null && args.length > 1) {
             throw new IllegalArgumentException(
-                    "Expected at most one argument (--progressive, --small, or --bytes=<n>), got: "
+                    "Expected at most one argument (--small, --2gib, --progressive, or --bytes=<n>), got: "
                             + args.length);
         }
-        if (args != null && args.length == 1) {
-            String mode = args[0];
-            if ("--progressive".equals(mode)) {
-                runProgressive(System.out);
-                return;
-            }
-            if ("--small".equals(mode)) {
-                verifyAndPrint(1L * 1024L * 1024L, System.out);
-                return;
-            }
-            if (mode.startsWith("--bytes=")) {
-                long requestedBytes = Long.parseLong(mode.substring("--bytes=".length()));
-                verifyAndPrint(requestedBytes, System.out);
-                return;
-            }
-            throw new IllegalArgumentException("Unsupported argument: " + mode
-                    + " (expected --progressive, --small, or --bytes=<n>)");
+        if (args == null || args.length == 0) {
+            return new DemoOptions(false, SMALL_DEMO_BYTES);
         }
-        verifyAndPrint(TWO_GIB_BYTES, System.out);
+
+        String mode = args[0];
+        if (mode == null) {
+            throw new IllegalArgumentException("Argument must not be null");
+        }
+        return switch (mode) {
+            case "--small" -> new DemoOptions(false, SMALL_DEMO_BYTES);
+            case "--2gib" -> new DemoOptions(false, TWO_GIB_BYTES);
+            case "--progressive" -> new DemoOptions(true, 0L);
+            default -> parseByteSizeArgument(mode);
+        };
+    }
+
+    private static DemoOptions parseByteSizeArgument(String argument) {
+        if (!argument.startsWith("--bytes=")) {
+            throw new IllegalArgumentException("Unsupported argument: " + argument
+                    + " (expected --small, --2gib, --progressive, or --bytes=<n>)");
+        }
+
+        String value = argument.substring("--bytes=".length());
+        final long requestedBytes;
+        try {
+            requestedBytes = Long.parseLong(value);
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("Invalid byte size in --bytes argument: " + value,
+                    exception);
+        }
+        if (requestedBytes <= 0L || requestedBytes % Float.BYTES != 0L) {
+            throw new IllegalArgumentException(
+                    "Byte size must be a positive multiple of " + Float.BYTES + ": " + requestedBytes);
+        }
+        return new DemoOptions(false, requestedBytes);
+    }
+
+    record DemoOptions(boolean progressive, long byteSize) {
     }
 
     /**
@@ -142,7 +182,16 @@ public final class MemoryAllocationDemo {
         out.printf("Read verification: %s%n", summary.verificationPass() ? "PASSED" : "FAILED");
         out.printf("Arena closed: %s%n", summary.arenaClosed() ? "SUCCESS" : "FAILED");
 
+        requireSuccessful(summary);
         return summary;
+    }
+
+    static void requireSuccessful(VerificationSummary summary) {
+        Objects.requireNonNull(summary, "summary must not be null");
+        if (!summary.verificationPass() || !summary.arenaClosed()) {
+            throw new IllegalStateException("Memory demonstration failed: verificationPass="
+                    + summary.verificationPass() + ", arenaClosed=" + summary.arenaClosed());
+        }
     }
 
     /**
