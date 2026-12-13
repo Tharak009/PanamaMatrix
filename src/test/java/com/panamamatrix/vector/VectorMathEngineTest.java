@@ -3,6 +3,7 @@ package com.panamamatrix.vector;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class VectorMathEngineTest {
 
@@ -18,5 +19,40 @@ class VectorMathEngineTest {
         }
 
         assertArrayEquals(expected, VectorMathEngine.multiply(left, right), 0.0f);
+    }
+
+    @Test
+    void multipliesTailElementsAfterCompleteSpeciesBlocks() {
+        int[] lengths = {1, 2, 3, 4, 5, 6, 7,
+                9, 10, 11, 12, 13, 14, 15,
+                17};
+        for (int length : lengths) {
+            float[] left = new float[length];
+            float[] right = new float[length];
+            float[] expected = new float[length];
+            for (int i = 0; i < length; i++) {
+                left[i] = i - 2.5f;
+                right[i] = 1.25f + i;
+                expected[i] = left[i] * right[i];
+            }
+
+            assertArrayEquals(expected, VectorMathEngine.multiply(left, right), 0.0f,
+                    "length " + length);
+        }
+    }
+
+    @Test
+    void acceptsEmptyArrays() {
+        assertArrayEquals(new float[0], VectorMathEngine.multiply(new float[0], new float[0]), 0.0f);
+    }
+
+    @Test
+    void rejectsNullAndMismatchedInputs() {
+        assertThrows(NullPointerException.class,
+                () -> VectorMathEngine.multiply(null, new float[0]));
+        assertThrows(NullPointerException.class,
+                () -> VectorMathEngine.multiply(new float[0], null));
+        assertThrows(IllegalArgumentException.class,
+                () -> VectorMathEngine.multiply(new float[1], new float[2]));
     }
 }
