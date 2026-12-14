@@ -84,6 +84,14 @@ public final class PricingComparisonBenchmark {
             return reference.benchmarkResult().averageNanos() / candidate.benchmarkResult().averageNanos();
         }
 
+        /**
+         * Returns reference median time divided by candidate median time.
+         * Values greater than one mean the candidate had a shorter median duration in this run.
+         */
+        public double medianSpeedupRatio() {
+            return reference.benchmarkResult().medianNanos() / candidate.benchmarkResult().medianNanos();
+        }
+
         /** Returns the absolute difference between the two estimated premiums. */
         public double absolutePremiumDifference() {
             double difference = Math.abs(reference.estimatedPremium() - candidate.estimatedPremium());
@@ -91,6 +99,21 @@ public final class PricingComparisonBenchmark {
                 throw new ArithmeticException("Absolute premium difference is not finite");
             }
             return difference;
+        }
+
+        /**
+         * Returns whether the reference and candidate premiums agree within {@code maxAbsoluteDifference}.
+         *
+         * @param maxAbsoluteDifference finite, non-negative maximum allowed absolute premium difference
+         * @return {@code true} if {@link #absolutePremiumDifference()} is less than or equal to {@code maxAbsoluteDifference}
+         * @throws IllegalArgumentException if {@code maxAbsoluteDifference} is negative or non-finite
+         */
+        public boolean isWithinTolerance(double maxAbsoluteDifference) {
+            if (!Double.isFinite(maxAbsoluteDifference) || maxAbsoluteDifference < 0.0) {
+                throw new IllegalArgumentException(
+                        "maxAbsoluteDifference must be finite and non-negative: " + maxAbsoluteDifference);
+            }
+            return absolutePremiumDifference() <= maxAbsoluteDifference;
         }
     }
 
