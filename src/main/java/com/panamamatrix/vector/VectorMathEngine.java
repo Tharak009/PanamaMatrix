@@ -42,4 +42,34 @@ public final class VectorMathEngine {
         }
         return result;
     }
+
+    /**
+     * Adds corresponding elements from two equally sized arrays.
+     *
+     * @param left first input array
+     * @param right second input array
+     * @return a new array containing the element-wise sums
+     * @throws NullPointerException if either input array is null
+     * @throws IllegalArgumentException if the input arrays have different lengths
+     */
+    public static float[] add(float[] left, float[] right) {
+        Objects.requireNonNull(left, "left must not be null");
+        Objects.requireNonNull(right, "right must not be null");
+        if (left.length != right.length) {
+            throw new IllegalArgumentException("input arrays must have the same length");
+        }
+
+        float[] result = new float[left.length];
+        int upperBound = SPECIES.loopBound(left.length);
+        int i = 0;
+        for (; i < upperBound; i += SPECIES.length()) {
+            FloatVector leftVector = FloatVector.fromArray(SPECIES, left, i);
+            FloatVector rightVector = FloatVector.fromArray(SPECIES, right, i);
+            leftVector.add(rightVector).intoArray(result, i);
+        }
+        for (; i < left.length; i++) {
+            result[i] = left[i] + right[i];
+        }
+        return result;
+    }
 }
