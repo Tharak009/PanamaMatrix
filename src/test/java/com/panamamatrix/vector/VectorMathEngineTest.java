@@ -104,4 +104,56 @@ class VectorMathEngineTest {
         assertThrows(IllegalArgumentException.class,
                 () -> VectorMathEngine.add(new float[1], new float[2]));
     }
+
+    @Test
+    void appliesFusedScaleAndAddToCompleteSpeciesBlocks() {
+        float[] values = {-8.0f, -7.0f, -6.0f, -5.0f, -4.0f, -3.0f, -2.0f, -1.0f,
+                0.0f, 1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f};
+        float scale = 0.125f;
+        float addend = -0.75f;
+        float[] expected = new float[values.length];
+        for (int i = 0; i < values.length; i++) {
+            expected[i] = Math.fma(values[i], scale, addend);
+        }
+
+        assertArrayEquals(expected, VectorMathEngine.scaleAndAdd(values, scale, addend), 0.0f);
+    }
+
+    @Test
+    void appliesFusedScaleAndAddToTailElements() {
+        int[] lengths = {1, 2, 3, 4, 5, 6, 7,
+                9, 10, 11, 12, 13, 14, 15,
+                17};
+        for (int length : lengths) {
+            float[] values = new float[length];
+            float[] expected = new float[length];
+            for (int i = 0; i < length; i++) {
+                values[i] = i * 0.375f - 2.0f;
+                expected[i] = Math.fma(values[i], 0.625f, -1.25f);
+            }
+
+            assertArrayEquals(expected, VectorMathEngine.scaleAndAdd(values, 0.625f, -1.25f),
+                    0.0f, "length " + length);
+        }
+    }
+
+    @Test
+    void acceptsEmptyInputForScaleAndAdd() {
+        assertArrayEquals(new float[0],
+                VectorMathEngine.scaleAndAdd(new float[0], 2.0f, 1.0f), 0.0f);
+    }
+
+    @Test
+    void rejectsNullInputAndNonFiniteScaleAndAddend() {
+        assertThrows(NullPointerException.class,
+                () -> VectorMathEngine.scaleAndAdd(null, 1.0f, 0.0f));
+        assertThrows(IllegalArgumentException.class,
+                () -> VectorMathEngine.scaleAndAdd(new float[0], Float.NaN, 0.0f));
+        assertThrows(IllegalArgumentException.class,
+                () -> VectorMathEngine.scaleAndAdd(new float[0], Float.POSITIVE_INFINITY, 0.0f));
+        assertThrows(IllegalArgumentException.class,
+                () -> VectorMathEngine.scaleAndAdd(new float[0], 1.0f, Float.NaN));
+        assertThrows(IllegalArgumentException.class,
+                () -> VectorMathEngine.scaleAndAdd(new float[0], 1.0f, Float.NEGATIVE_INFINITY));
+    }
 }
