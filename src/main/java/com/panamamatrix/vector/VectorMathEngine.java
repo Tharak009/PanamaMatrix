@@ -72,4 +72,39 @@ public final class VectorMathEngine {
         }
         return result;
     }
+
+    /**
+     * Applies {@code value * scale + addend} to every input using fused multiply-add.
+     * This supports the GBM exponent term {@code diffusionScale * Z + drift}.
+     *
+     * @param values values to scale
+     * @param scale finite scale factor
+     * @param addend finite value added after scaling
+     * @return a new array containing the fused scale-and-add results
+     * @throws NullPointerException if values is null
+     * @throws IllegalArgumentException if scale or addend is not finite
+     */
+    public static float[] scaleAndAdd(float[] values, float scale, float addend) {
+        Objects.requireNonNull(values, "values must not be null");
+        if (!Float.isFinite(scale)) {
+            throw new IllegalArgumentException("scale must be finite");
+        }
+        if (!Float.isFinite(addend)) {
+            throw new IllegalArgumentException("addend must be finite");
+        }
+
+        float[] result = new float[values.length];
+        FloatVector scaleVector = FloatVector.broadcast(SPECIES, scale);
+        FloatVector addendVector = FloatVector.broadcast(SPECIES, addend);
+        int upperBound = SPECIES.loopBound(values.length);
+        int i = 0;
+        for (; i < upperBound; i += SPECIES.length()) {
+            FloatVector valueVector = FloatVector.fromArray(SPECIES, values, i);
+            valueVector.fma(scaleVector, addendVector).intoArray(result, i);
+        }
+        for (; i < values.length; i++) {
+            result[i] = Math.fma(values[i], scale, addend);
+        }
+        return result;
+    }
 }
