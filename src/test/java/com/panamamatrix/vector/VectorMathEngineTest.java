@@ -55,4 +55,53 @@ class VectorMathEngineTest {
         assertThrows(IllegalArgumentException.class,
                 () -> VectorMathEngine.multiply(new float[1], new float[2]));
     }
+
+    @Test
+    void addsCompleteSpeciesBlocks() {
+        float[] left = {-8.0f, -7.0f, -6.0f, -5.0f, -4.0f, -3.0f, -2.0f, -1.0f,
+                0.0f, 1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f};
+        float[] right = {8.5f, 7.5f, 6.5f, 5.5f, 4.5f, 3.5f, 2.5f, 1.5f,
+                0.5f, -0.5f, -1.5f, -2.5f, -3.5f, -4.5f, -5.5f, -6.5f};
+        float[] expected = new float[left.length];
+        for (int i = 0; i < left.length; i++) {
+            expected[i] = left[i] + right[i];
+        }
+
+        assertArrayEquals(expected, VectorMathEngine.add(left, right), 0.0f);
+    }
+
+    @Test
+    void addsTailElementsAfterCompleteSpeciesBlocks() {
+        int[] lengths = {1, 2, 3, 4, 5, 6, 7,
+                9, 10, 11, 12, 13, 14, 15,
+                17};
+        for (int length : lengths) {
+            float[] left = new float[length];
+            float[] right = new float[length];
+            float[] expected = new float[length];
+            for (int i = 0; i < length; i++) {
+                left[i] = i - 4.25f;
+                right[i] = 3.5f - i;
+                expected[i] = left[i] + right[i];
+            }
+
+            assertArrayEquals(expected, VectorMathEngine.add(left, right), 0.0f,
+                    "length " + length);
+        }
+    }
+
+    @Test
+    void acceptsEmptyArraysForAddition() {
+        assertArrayEquals(new float[0], VectorMathEngine.add(new float[0], new float[0]), 0.0f);
+    }
+
+    @Test
+    void rejectsNullAndMismatchedAdditionInputs() {
+        assertThrows(NullPointerException.class,
+                () -> VectorMathEngine.add(null, new float[0]));
+        assertThrows(NullPointerException.class,
+                () -> VectorMathEngine.add(new float[0], null));
+        assertThrows(IllegalArgumentException.class,
+                () -> VectorMathEngine.add(new float[1], new float[2]));
+    }
 }
