@@ -113,7 +113,7 @@ public final class CsvReportExporter {
         }
     }
 
-    private static void replace(Path source, Path target) throws IOException {
+    static void replace(Path source, Path target) throws IOException {
         try {
             Files.move(source, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
         } catch (AtomicMoveNotSupportedException failure) {
@@ -121,7 +121,7 @@ public final class CsvReportExporter {
         }
     }
 
-    private static void writeRow(BufferedWriter writer, Object... fields) throws IOException {
+    static void writeRow(BufferedWriter writer, Object... fields) throws IOException {
         for (int index = 0; index < fields.length; index++) {
             if (index > 0) {
                 writer.write(',');

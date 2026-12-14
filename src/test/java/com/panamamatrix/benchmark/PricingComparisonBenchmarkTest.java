@@ -140,8 +140,58 @@ class PricingComparisonBenchmarkTest {
         assertEquals(List.of(40L, 60L, 50L), result.reference().benchmarkResult().measuredTimesNanos());
         assertEquals(List.of(20L, 30L, 25L), result.candidate().benchmarkResult().measuredTimesNanos());
         assertEquals(2.0, result.speedupRatio());
+        assertEquals(2.0, result.medianSpeedupRatio());
         assertEquals(0.25, result.absolutePremiumDifference());
         assertFalse(timestamps.hasNext());
+    }
+
+    @Test
+    void calculatesMedianSpeedupDistinctFromMeanSpeedupForOddAndEvenRounds() {
+        // Odd rounds (3): reference [10, 20, 90] -> mean 40, median 20; candidate [5, 10, 15] -> mean 10, median 10
+        var oddTimestamps = LongStream.of(
+                0, 10, 100, 105,
+                200, 210, 300, 320,
+                400, 490, 500, 515
+        ).iterator();
+        var oddResult = PricingComparisonBenchmark.compare(
+                PARAMETERS, "scalar", (p, n, s) -> 10.0, "candidate", (p, n, s) -> 10.0,
+                List.of(10), 42L, 0, 3, oddTimestamps::nextLong).getFirst();
+
+        assertEquals(4.0, oddResult.speedupRatio(), 1e-12);
+        assertEquals(2.0, oddResult.medianSpeedupRatio(), 1e-12);
+
+        // Even rounds (4): reference [10, 20, 40, 90] -> mean 40, median 30; candidate [5, 10, 10, 15] -> mean 10, median 10
+        var evenTimestamps = LongStream.of(
+                0, 10, 100, 105,
+                200, 210, 300, 320,
+                400, 440, 500, 510,
+                600, 615, 700, 790
+        ).iterator();
+        var evenResult = PricingComparisonBenchmark.compare(
+                PARAMETERS, "scalar", (p, n, s) -> 10.0, "candidate", (p, n, s) -> 10.0,
+                List.of(10), 42L, 0, 4, evenTimestamps::nextLong).getFirst();
+
+        assertEquals(4.0, evenResult.speedupRatio(), 1e-12);
+        assertEquals(3.0, evenResult.medianSpeedupRatio(), 1e-12);
+    }
+
+    @Test
+    void checksNumericalToleranceInclusivelyAndRejectsInvalidTolerances() {
+        var exact = compare((p, n, s) -> 10.5, (p, n, s) -> 10.5,
+                List.of(8), 0, 1, incrementingClock()).getFirst();
+        assertTrue(exact.isWithinTolerance(0.0));
+        assertTrue(exact.isWithinTolerance(1e-6));
+
+        var differed = compare((p, n, s) -> 10.0, (p, n, s) -> 10.25,
+                List.of(8), 0, 1, incrementingClock()).getFirst();
+        assertTrue(differed.isWithinTolerance(0.25));
+        assertTrue(differed.isWithinTolerance(0.5));
+        assertFalse(differed.isWithinTolerance(0.249999));
+        assertFalse(differed.isWithinTolerance(0.0));
+
+        for (double invalid : new double[]{-0.0001, -1.0, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            assertThrows(IllegalArgumentException.class, () -> differed.isWithinTolerance(invalid));
+        }
     }
 
     @Test
