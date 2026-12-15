@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Objects;
+import java.util.OptionalDouble;
 import java.util.UUID;
 
 import com.panamamatrix.OptionParameters;
@@ -30,7 +31,7 @@ public final class ComparisonCsvExporter {
     }
 
     /**
-     * Publishes paired summary and raw-trial CSV files for one completed comparison run.
+     * Publishes paired summary and raw-trial CSV files without a tolerance assessment.
      *
      * @param outputDirectory destination directory for {@value #SUMMARY_FILE_NAME} and {@value #TRIALS_FILE_NAME}
      * @param parameters shared option parameters used during the comparison
@@ -46,6 +47,28 @@ public final class ComparisonCsvExporter {
             OptionParameters parameters,
             long seed,
             List<PricingComparisonBenchmark.ComparisonResult> comparisons) throws IOException {
+        return export(outputDirectory, parameters, seed, comparisons, OptionalDouble.empty());
+    }
+
+    /** Publishes the comparison and records the applied absolute tolerance and each row's outcome. */
+    public static String export(
+            Path outputDirectory,
+            OptionParameters parameters,
+            long seed,
+            List<PricingComparisonBenchmark.ComparisonResult> comparisons,
+            double maxAbsolutePremiumDifference) throws IOException {
+        if (!Double.isFinite(maxAbsolutePremiumDifference) || maxAbsolutePremiumDifference < 0.0) {
+            throw new IllegalArgumentException("Maximum absolute premium difference must be finite and non-negative");
+        }
+        return export(outputDirectory, parameters, seed, comparisons, OptionalDouble.of(maxAbsolutePremiumDifference));
+    }
+
+    private static String export(
+            Path outputDirectory,
+            OptionParameters parameters,
+            long seed,
+            List<PricingComparisonBenchmark.ComparisonResult> comparisons,
+            OptionalDouble tolerance) throws IOException {
         Objects.requireNonNull(outputDirectory, "outputDirectory");
         Objects.requireNonNull(parameters, "parameters");
         var rows = List.copyOf(Objects.requireNonNull(comparisons, "comparisons"));
@@ -65,7 +88,7 @@ public final class ComparisonCsvExporter {
                     failure);
         }
         try {
-            return writeReports(outputDirectory, parameters, seed, rows);
+            return writeReports(outputDirectory, parameters, seed, rows, tolerance);
         } catch (IOException failure) {
             throw new IOException("Could not publish the Week 2 comparison report pair in " + outputDirectory
                     + ". Only use reports with matching run IDs.", failure);
@@ -78,7 +101,8 @@ public final class ComparisonCsvExporter {
             Path outputDirectory,
             OptionParameters parameters,
             long seed,
-            List<PricingComparisonBenchmark.ComparisonResult> rows) throws IOException {
+            List<PricingComparisonBenchmark.ComparisonResult> rows,
+            OptionalDouble tolerance) throws IOException {
         Path summary = outputDirectory.resolve(SUMMARY_FILE_NAME);
         Path trials = outputDirectory.resolve(TRIALS_FILE_NAME);
         for (Path path : List.of(summary, trials)) {
@@ -112,7 +136,8 @@ public final class ComparisonCsvExporter {
                         "candidate_min_time_ms", "candidate_max_time_ms",
                         "candidate_mean_time_ms", "candidate_median_time_ms",
                         "candidate_throughput_paths_per_second",
-                        "mean_speedup_ratio", "median_speedup_ratio", "absolute_premium_difference");
+                        "mean_speedup_ratio", "median_speedup_ratio", "absolute_premium_difference",
+                        "max_absolute_premium_difference", "within_tolerance");
                 CsvReportExporter.writeRow(trialsWriter,
                         "run_id", "simulation_count", "role", "implementation_name",
                         "measured_trial", "elapsed_nanoseconds");
@@ -143,7 +168,9 @@ public final class ComparisonCsvExporter {
                             candTiming.throughputOperationsPerSecond(),
                             comparison.speedupRatio(),
                             comparison.medianSpeedupRatio(),
-                            comparison.absolutePremiumDifference());
+                            comparison.absolutePremiumDifference(),
+                            tolerance.isPresent() ? Double.toString(tolerance.getAsDouble()) : "",
+                            tolerance.isPresent() ? Boolean.toString(comparison.isWithinTolerance(tolerance.getAsDouble())) : "");
 
                     writeImplementationTrials(trialsWriter, runId, comparison.simulationCount(), "reference", ref);
                     writeImplementationTrials(trialsWriter, runId, comparison.simulationCount(), "candidate", cand);

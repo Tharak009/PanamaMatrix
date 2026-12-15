@@ -65,6 +65,17 @@ For a comparison, use the same `OptionParameters`, simulation count, seed, warm-
 
 The benchmark reports differences but does not decide numerical equivalence. No accuracy tolerance is selected here. The team should first define an appropriate tolerance using the optimized algorithm's numerical tests, precision choices, and intended application requirements. A completed timing comparison is not evidence that two premiums are numerically equivalent.
 
+## Run the comparison CLI
+
+```powershell
+mvn clean package
+java -cp target/classes com.panamamatrix.benchmark.PricingComparisonCli --counts=1000,10000 --seed=42 --warmup=3 --measured=5 --tolerance=0 --output-dir=target/week2-comparison
+```
+
+The CLI runs the scalar pricer in both roles to check the comparison workflow. Its default tolerance of zero checks that the seeded scalar calls produce the same premium. Use a separate `--output-dir` for each run you want to retain, since the exporter replaces the Week 2 files in the selected directory.
+
+The summary CSV records the applied threshold as `max_absolute_premium_difference` and each row's result as `within_tolerance`. The CLI saves both CSVs before returning exit code 1 when any comparison exceeds the threshold, so the failed assessment remains available for review. Calls to the exporter that omit a tolerance leave these two columns blank. Use the shared run ID to pair `week2-comparison.csv` with `week2-comparison-trials.csv`.
+
 ## Timing and derived measures
 
 The harness uses `System.nanoTime()` for elapsed time. It reads the clock immediately before and after each measured pricing call. Console output and report writing are outside those intervals. The internal `LongSupplier` clock seam is package-private and used for deterministic tests; normal callers use the system clock.

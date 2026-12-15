@@ -137,8 +137,8 @@ class PricingComparisonCliTest {
         var trialLines = Files.readAllLines(outputDir.resolve(ComparisonCsvExporter.TRIALS_FILE_NAME));
         assertEquals(3, summaryLines.size());
         assertEquals(9, trialLines.size());
-        assertTrue(summaryLines.get(1).endsWith(",0.0"));
-        assertTrue(summaryLines.get(2).endsWith(",0.0"));
+        assertTrue(summaryLines.get(1).endsWith(",0.0,0.0,true"));
+        assertTrue(summaryLines.get(2).endsWith(",0.0,0.0,true"));
     }
 
     @Test
@@ -152,7 +152,7 @@ class PricingComparisonCliTest {
                         "--counts=500",
                         "--warmup=0",
                         "--measured=1",
-                        "--tolerance=0.01",
+                        "--tolerance=0.012345678901234567",
                         "--output-dir=" + outputDir
                 },
                 "Reference",
@@ -170,7 +170,8 @@ class PricingComparisonCliTest {
 
         assertEquals(1, exitCode);
         assertTrue(errBytes.toString(StandardCharsets.UTF_8).contains("exceeded maximum absolute tolerance"));
-        assertTrue(Files.exists(outputDir.resolve(ComparisonCsvExporter.SUMMARY_FILE_NAME)));
+        var summaryLines = Files.readAllLines(outputDir.resolve(ComparisonCsvExporter.SUMMARY_FILE_NAME));
+        assertTrue(summaryLines.get(1).endsWith(",0.5,0.012345678901234567,false"));
         assertTrue(Files.exists(outputDir.resolve(ComparisonCsvExporter.TRIALS_FILE_NAME)));
     }
 
