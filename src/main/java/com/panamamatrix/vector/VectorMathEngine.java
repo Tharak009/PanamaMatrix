@@ -59,6 +59,21 @@ public final class VectorMathEngine {
         return out;
     }
 
+    /** Clamp each value to positive zero from below, preserving NaNs. */
+    public static float[] maxZero(float[] values) {
+        Objects.requireNonNull(values, "values");
+        float[] out = new float[values.length];
+        int end = SPECIES.loopBound(values.length);
+        int i = 0;
+        for (; i < end; i += SPECIES.length()) {
+            FloatVector.fromArray(SPECIES, values, i).max(0f).intoArray(out, i);
+        }
+        for (; i < values.length; i++) {
+            out[i] = Math.max(values[i], 0f);
+        }
+        return out;
+    }
+
     /**
      * Adds corresponding elements from two equally sized arrays.
      *

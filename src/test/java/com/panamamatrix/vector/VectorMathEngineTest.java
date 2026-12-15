@@ -50,6 +50,23 @@ class VectorMathEngineTest {
     }
 
     @Test
+    void clampsAcrossBlocksAndTails() {
+        float[] cases = {-1, -0f, 0, 2, Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY, Float.NaN};
+        for (int n = 0; n <= 17; n++) {
+            for (int shift = 0; shift < cases.length; shift++) {
+                float[] input = new float[n];
+                for (int i = 0; i < n; i++) input[i] = cases[(i + shift) % cases.length];
+                float[] actual = VectorMathEngine.maxZero(input);
+                assertEquals(n, actual.length);
+                for (int i = 0; i < n; i++) {
+                    assertEquals(Float.floatToIntBits(Math.max(input[i], 0f)), Float.floatToIntBits(actual[i]));
+                }
+            }
+        }
+        assertThrows(NullPointerException.class, () -> VectorMathEngine.maxZero(null));
+    }
+
+    @Test
     void multipliesCompleteSpeciesBlocks() {
         float[] left = {1.0f, -2.0f, 3.0f, -4.0f, 5.0f, -6.0f, 7.0f, -8.0f,
                 0.5f, 1.5f, 2.5f, 3.5f, 4.5f, 5.5f, 6.5f, 7.5f};
