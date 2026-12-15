@@ -55,6 +55,16 @@ class VectorMonteCarloPricerTest {
     }
 
     @Test
+    void supportedLargePayoffsRemainFiniteAfterAccumulation() {
+        var p = new OptionParameters(0x1p126, 1, 0, .001, 1);
+        double vector = VectorMonteCarloPricer.tryVectorPrice(p, BATCH + 1, 42);
+        double expected = reference(p, BATCH + 1, 42);
+        assertTrue(Double.isFinite(vector));
+        assertTrue(expected * (BATCH + 1) > Float.MAX_VALUE);
+        assertEquals(expected, vector, expected * 1e-5);
+    }
+
+    @Test
     void preservesDeterministicExpiryAndZeroVolatilityPrices() {
         for (double strike : new double[]{90, 100, 110}) {
             var expiry = new OptionParameters(100, strike, Double.MAX_VALUE, Double.MAX_VALUE, 0);
@@ -96,6 +106,73 @@ class VectorMonteCarloPricerTest {
         assertTrue(referencePrice > 0.0);
         assertTrue(Double.isNaN(VectorMonteCarloPricer.tryVectorPrice(nearStrike, 1, seed)));
         assertEquals(referencePrice, price(nearStrike, 1, seed));
+    }
+
+    @Test
+    void precisionScreenReplaysAPositivePayoffAndAcceptsANearbyRequest() {
+        int count = 17;
+        long seed = 42;
+        // Near-constant terminal prices around 100. Moving the strike from 99 to 98
+        // roughly doubles the premium while leaving absolute rounding exposure similar.
+        var rejected = new OptionParameters(100, 99, 0, .001, 1);
+        var accepted = new OptionParameters(100, 98, 0, .001, 1);
+        var random = new Random(seed);
+        float[] draws = new float[count];
+        for (int i = 0; i < count; i++) {
+            draws[i] = (float) random.nextGaussian();
+        }
+        double sum = VectorOperations.sumCallPayoffs(draws, count,
+                VectorOperations.GbmCoefficients.from(rejected));
+        assertTrue(Double.isFinite(sum) && sum > 0.0);
+        assertTrue(Double.isNaN(VectorMonteCarloPricer.tryVectorPrice(rejected, count, seed)));
+        assertEquals(ScalarMonteCarloPricer.priceEuropeanCall(rejected, count, seed),
+                price(rejected, count, seed));
+
+        double vector = VectorMonteCarloPricer.tryVectorPrice(accepted, count, seed);
+        assertTrue(Double.isFinite(vector));
+        double expected = reference(accepted, count, seed);
+        assertEquals(expected, vector, expected * 1e-5);
+        assertEquals(vector, price(accepted, count, seed));
+    }
+
+    @Test
+    void lateBatchRejectionReplaysAllPathsFromTheOriginalSeed() {
+        long seed = 0;
+        double firstMinimum;
+        double secondMinimum;
+        float[] draws = new float[BATCH];
+        // Construct a strike-independent exponent boundary between two seeded batch minima.
+        do {
+            var random = new Random(seed++);
+            firstMinimum = Double.POSITIVE_INFINITY;
+            secondMinimum = Double.POSITIVE_INFINITY;
+            for (int i = 0; i < BATCH; i++) {
+                double draw = random.nextGaussian();
+                firstMinimum = Math.min(firstMinimum, draw);
+                draws[i] = (float) draw;
+            }
+            for (int i = 0; i < BATCH; i++) {
+                secondMinimum = Math.min(secondMinimum, random.nextGaussian());
+            }
+        } while (firstMinimum - secondMinimum < 0.1 && seed < 64);
+        assertTrue(firstMinimum - secondMinimum >= 0.1);
+        long matchedSeed = seed - 1;
+        double drift = Math.log(Float.MIN_NORMAL) - (firstMinimum + secondMinimum) / 2;
+        var p = new OptionParameters(1e38, 1, drift + .5, 1, 1);
+        var coefficients = VectorOperations.GbmCoefficients.from(p);
+        assertTrue(VectorOperations.sumCallPayoffs(draws, BATCH, coefficients) > 0);
+        var random = new Random(matchedSeed);
+        for (int i = 0; i < BATCH; i++) {
+            random.nextGaussian();
+        }
+        for (int i = 0; i < BATCH; i++) {
+            draws[i] = (float) random.nextGaussian();
+        }
+        assertThrows(VectorOperations.UnsupportedFloatPath.class,
+                () -> VectorOperations.sumCallPayoffs(draws, BATCH, coefficients));
+        assertTrue(Double.isNaN(VectorMonteCarloPricer.tryVectorPrice(p, 2 * BATCH, matchedSeed)));
+        assertEquals(ScalarMonteCarloPricer.priceEuropeanCall(p, 2 * BATCH, matchedSeed),
+                price(p, 2 * BATCH, matchedSeed));
     }
 
     private static double price(OptionParameters p, int count, long seed) {
