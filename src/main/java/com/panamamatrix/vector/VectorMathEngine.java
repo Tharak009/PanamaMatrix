@@ -3,6 +3,7 @@ package com.panamamatrix.vector;
 import java.util.Objects;
 
 import jdk.incubator.vector.FloatVector;
+import jdk.incubator.vector.DoubleVector;
 import jdk.incubator.vector.VectorOperators;
 import jdk.incubator.vector.VectorSpecies;
 
@@ -72,6 +73,26 @@ public final class VectorMathEngine {
             out[i] = Math.max(values[i], 0f);
         }
         return out;
+    }
+
+    /** Widen before addition. Lane accumulation can round differently from a sequential sum. */
+    public static double sumToDouble(float[] values) {
+        Objects.requireNonNull(values, "values");
+        var doubles = DoubleVector.SPECIES_256;
+        DoubleVector low = DoubleVector.zero(doubles);
+        DoubleVector high = DoubleVector.zero(doubles);
+        int end = SPECIES.loopBound(values.length);
+        int i = 0;
+        for (; i < end; i += SPECIES.length()) {
+            FloatVector block = FloatVector.fromArray(SPECIES, values, i);
+            low = low.add((DoubleVector) block.convertShape(VectorOperators.F2D, doubles, 0));
+            high = high.add((DoubleVector) block.convertShape(VectorOperators.F2D, doubles, 1));
+        }
+        double sum = low.add(high).reduceLanes(VectorOperators.ADD);
+        for (; i < values.length; i++) {
+            sum += values[i];
+        }
+        return sum;
     }
 
     /**

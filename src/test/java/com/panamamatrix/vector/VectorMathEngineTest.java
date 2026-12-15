@@ -67,6 +67,38 @@ class VectorMathEngineTest {
     }
 
     @Test
+    void widensEveryLaneBeforeAccumulating() {
+        for (int n = 0; n <= 17; n++) {
+            float[] input = new float[n];
+            double expected = 0;
+            for (int i = 0; i < n; i++) {
+                input[i] = i % 3 == 0 ? 0x1p25f : i % 3 == 1 ? 0.25f : -0x1p25f;
+                expected += input[i];
+            }
+            assertEquals(expected, VectorMathEngine.sumToDouble(input));
+        }
+        float[] large = new float[1_000_003];
+        java.util.Arrays.fill(large, Float.MAX_VALUE);
+        assertEquals((double) Float.MAX_VALUE * large.length, VectorMathEngine.sumToDouble(large));
+        assertThrows(NullPointerException.class, () -> VectorMathEngine.sumToDouble(null));
+    }
+
+    @Test
+    void boundsRoundingErrorWhenReducingMixedMagnitudes() {
+        float large = 0x1p40f;
+        float small = 0x1p-14f;
+        float[] input = new float[17];
+        input[0] = large;
+        input[1] = 1f;
+        input[8] = small;
+        input[16] = -large;
+
+        // The large terms cancel exactly in real arithmetic. Adding small to large
+        // can lose the small term, so allow one double ULP at the large magnitude.
+        assertEquals(1.0 + small, VectorMathEngine.sumToDouble(input), Math.ulp((double) large));
+    }
+
+    @Test
     void multipliesCompleteSpeciesBlocks() {
         float[] left = {1.0f, -2.0f, 3.0f, -4.0f, 5.0f, -6.0f, 7.0f, -8.0f,
                 0.5f, 1.5f, 2.5f, 3.5f, 4.5f, 5.5f, 6.5f, 7.5f};
