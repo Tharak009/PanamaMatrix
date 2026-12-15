@@ -3,6 +3,7 @@ package com.panamamatrix.vector;
 import java.util.Objects;
 
 import jdk.incubator.vector.FloatVector;
+import jdk.incubator.vector.VectorOperators;
 import jdk.incubator.vector.VectorSpecies;
 
 /** Basic SIMD arithmetic kernels for the vector pricing implementation. */
@@ -41,6 +42,21 @@ public final class VectorMathEngine {
             result[i] = left[i] * right[i];
         }
         return result;
+    }
+
+    /** Element-wise natural exponential, with IEEE overflow, underflow and NaN propagation. */
+    public static float[] exp(float[] values) {
+        Objects.requireNonNull(values, "values");
+        float[] out = new float[values.length];
+        int end = SPECIES.loopBound(values.length);
+        int i = 0;
+        for (; i < end; i += SPECIES.length()) {
+            FloatVector.fromArray(SPECIES, values, i).lanewise(VectorOperators.EXP).intoArray(out, i);
+        }
+        for (; i < values.length; i++) {
+            out[i] = (float) Math.exp(values[i]);
+        }
+        return out;
     }
 
     /**

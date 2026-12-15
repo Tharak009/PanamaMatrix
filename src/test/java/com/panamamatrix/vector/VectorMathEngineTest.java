@@ -3,6 +3,7 @@ package com.panamamatrix.vector;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class VectorMathEngineTest {
@@ -20,6 +21,32 @@ class VectorMathEngineTest {
         java.util.Arrays.fill(expected, original[0] * 2);
         assertArrayEquals(expected, VectorMathEngine.add(a, a));
         assertArrayEquals(original, a);
+    }
+
+    @Test
+    void exponentialMatchesScalarReferenceAcrossTails() {
+        float[] cases = {2, -3, 0, -0.0f, 1.25f, 100, -200, -90, Float.NaN,
+                Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY};
+        for (int n = 0; n <= 17; n++) {
+            for (int offset = 0; offset < cases.length; offset++) {
+                float[] input = new float[n];
+                for (int i = 0; i < n; i++) input[i] = cases[(offset + i) % cases.length];
+                float[] actual = VectorMathEngine.exp(input);
+                assertEquals(n, actual.length);
+                for (int i = 0; i < n; i++) {
+                    float expected = (float) Math.exp(input[i]);
+                    // Allow vector EXP approximation plus rounding to float.
+                    if (input[i] == 0f) {
+                        assertEquals(1f, actual[i]);
+                    } else if (Float.isFinite(expected) && expected != 0f) {
+                        assertEquals(expected, actual[i], 2 * Math.ulp(expected));
+                    } else {
+                        assertEquals(expected, actual[i]);
+                    }
+                }
+            }
+        }
+        assertThrows(NullPointerException.class, () -> VectorMathEngine.exp(null));
     }
 
     @Test
