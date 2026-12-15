@@ -1,0 +1,21 @@
+run_id,simulation_count,role,implementation_name,measured_trial,elapsed_nanoseconds
+41af5ec5-0036-4d89-8381-293224029768,10000,reference,Prepared draws scalar float control,1,1130900
+41af5ec5-0036-4d89-8381-293224029768,10000,reference,Prepared draws scalar float control,2,850900
+41af5ec5-0036-4d89-8381-293224029768,10000,reference,Prepared draws scalar float control,3,784300
+41af5ec5-0036-4d89-8381-293224029768,10000,reference,Prepared draws scalar float control,4,879000
+41af5ec5-0036-4d89-8381-293224029768,10000,reference,Prepared draws scalar float control,5,831100
+41af5ec5-0036-4d89-8381-293224029768,10000,reference,Prepared draws scalar float control,6,808700
+41af5ec5-0036-4d89-8381-293224029768,10000,reference,Prepared draws scalar float control,7,689400
+41af5ec5-0036-4d89-8381-293224029768,10000,reference,Prepared draws scalar float control,8,699900
+41af5ec5-0036-4d89-8381-293224029768,10000,reference,Prepared draws scalar float control,9,830800
+41af5ec5-0036-4d89-8381-293224029768,10000,reference,Prepared draws scalar float control,10,685000
+41af5ec5-0036-4d89-8381-293224029768,10000,candidate,Prepared draws float SIMD,1,4170900
+41af5ec5-0036-4d89-8381-293224029768,10000,candidate,Prepared draws float SIMD,2,3538300
+41af5ec5-0036-4d89-8381-293224029768,10000,candidate,Prepared draws float SIMD,3,2691300
+41af5ec5-0036-4d89-8381-293224029768,10000,candidate,Prepared draws float SIMD,4,2809700
+41af5ec5-0036-4d89-8381-293224029768,10000,candidate,Prepared draws float SIMD,5,2713600
+41af5ec5-0036-4d89-8381-293224029768,10000,candidate,Prepared draws float SIMD,6,2570800
+41af5ec5-0036-4d89-8381-293224029768,10000,candidate,Prepared draws float SIMD,7,3237400
+41af5ec5-0036-4d89-8381-293224029768,10000,candidate,Prepared draws float SIMD,8,2915700
+41af5ec5-0036-4d89-8381-293224029768,10000,candidate,Prepared draws float SIMD,9,2604800
+41af5ec5-0036-4d89-8381-293224029768,10000,candidate,Prepared draws float SIMD,10,2556900
