@@ -10,6 +10,123 @@ class VectorOperationsTest {
     private static final OptionParameters OPTION = new OptionParameters(100, 100, .05, .2, 1);
 
     @Test
+    void rejectsInvalidFinancialCoefficientsAtDirectConstruction() {
+        for (double spot : new double[]{0.0, -100, Double.POSITIVE_INFINITY, Double.NaN}) {
+            var error = assertThrowsExactly(IllegalArgumentException.class,
+                    () -> new VectorOperations.GbmCoefficients(spot, 100, 0, 0));
+            assertEquals("Spot must be positive and finite", error.getMessage());
+        }
+        for (double strike : new double[]{0.0, -100, Double.POSITIVE_INFINITY, Double.NaN}) {
+            var error = assertThrowsExactly(IllegalArgumentException.class,
+                    () -> new VectorOperations.GbmCoefficients(100, strike, 0, 0));
+            assertEquals("Strike must be positive and finite", error.getMessage());
+        }
+        var error = assertThrowsExactly(IllegalArgumentException.class,
+                () -> new VectorOperations.GbmCoefficients(100, 100, 0, -.2));
+        assertEquals("Diffusion scale must be nonnegative", error.getMessage());
+    }
+
+    @Test
+    void rejectsUnsupportedFloatCoefficientsAtDirectConstruction() {
+        for (double value : new double[]{Double.MIN_VALUE, Double.MAX_VALUE}) {
+            assertFloatCoefficientRejection(value, 100, 0, 0);
+            assertFloatCoefficientRejection(100, value, 0, 0);
+        }
+        for (double value : new double[]{Double.MIN_VALUE, Double.MAX_VALUE, Double.NaN,
+                Double.POSITIVE_INFINITY}) {
+            assertFloatCoefficientRejection(100, 100, value, 0);
+            assertFloatCoefficientRejection(100, 100, 0, value);
+        }
+    }
+
+    private static void assertFloatCoefficientRejection(double spot, double strike, double drift, double scale) {
+        var error = assertThrowsExactly(VectorOperations.UnsupportedFloatPath.class,
+                () -> new VectorOperations.GbmCoefficients(spot, strike, drift, scale));
+        assertEquals("GBM coefficients outside the normal float range", error.getMessage());
+    }
+
+    @Test
+    void directlyConstructedZeroScaleCoefficientsPriceBlocksAndTails() {
+        var coefficients = new VectorOperations.GbmCoefficients(125, 100, 0, 0);
+        float[] draws = {-4, -3, -2, -1, 0, 1, 2, 3, 4};
+        assertEquals(225.0, VectorOperations.sumCallPayoffs(draws, draws.length, coefficients));
+    }
+
+    @Test
+    void rejectsTerminalUnderflowAndOverflowWithNormalExponentials() {
+        assertTerminalRangeRejection(Float.MIN_NORMAL, -1f);
+        assertTerminalRangeRejection(Float.MAX_VALUE, 1f);
+    }
+
+    private static void assertTerminalRangeRejection(float spot, float offendingDraw) {
+        var coefficients = new VectorOperations.GbmCoefficients(spot, 1, 0, 1);
+        float exponential = (float) Math.exp(offendingDraw);
+        assertTrue(Float.isFinite(exponential) && exponential >= Float.MIN_NORMAL);
+        float terminal = spot * exponential;
+        if (offendingDraw < 0) {
+            assertTrue(terminal > 0.0f && terminal < Float.MIN_NORMAL);
+        } else {
+            assertEquals(Float.POSITIVE_INFINITY, terminal);
+        }
+        for (int index : new int[]{7, 8}) {
+            float[] draws = new float[9];
+            draws[index] = offendingDraw;
+            var error = assertThrowsExactly(VectorOperations.UnsupportedFloatPath.class,
+                    () -> VectorOperations.sumCallPayoffs(draws, draws.length, coefficients));
+            assertEquals("Terminal price outside the normal float range at "
+                    + (index == 7 ? "block 0" : "index 8"), error.getMessage());
+        }
+    }
+
+    @Test
+    void fusedPayoffSumMatchesStagedKernelsAcrossEveryTail() {
+        float[] draws = new float[24];
+        for (int i = 0; i < draws.length; i++) {
+            draws[i] = (i - 8) * .25f;
+        }
+        var coefficients = VectorOperations.GbmCoefficients.from(OPTION);
+        for (int n = 0; n <= 17; n++) {
+            float[] prefix = Arrays.copyOf(draws, n);
+            float[] prices = new float[n];
+            VectorOperations.terminalPrices(OPTION, prefix, prices);
+            VectorOperations.callPayoffs(OPTION, prices, prices);
+            double sum = VectorOperations.sumCallPayoffs(draws, n, coefficients);
+            assertEquals(VectorMathEngine.sumToDouble(prices), sum);
+            double reference = 0.0;
+            for (float draw : prefix) {
+                reference += Math.max(100.0 * Math.exp(.03 + .2 * draw) - 100.0, 0.0);
+            }
+            assertEquals(reference, sum, n * 2e-5);
+        }
+        assertEquals(-2f, draws[0]);
+    }
+
+    @Test
+    void fusedSumWidensBeforeAccumulatingAndIgnoresInactiveElements() {
+        var p = new OptionParameters(0x1p126, 1, 0, 0, 0);
+        var coefficients = VectorOperations.GbmCoefficients.from(p);
+        float[] draws = new float[10];
+        draws[9] = Float.NaN;
+        assertEquals(9 * 0x1p126, VectorOperations.sumCallPayoffs(draws, 9, coefficients));
+        assertThrows(IllegalArgumentException.class,
+                () -> VectorOperations.sumCallPayoffs(draws, 10, coefficients));
+        assertThrows(IndexOutOfBoundsException.class,
+                () -> VectorOperations.sumCallPayoffs(draws, 11, coefficients));
+    }
+
+    @Test
+    void fusedSumRejectsSubnormalExponentialsInBlocksAndTails() {
+        var p = new OptionParameters(1e38, 1, .5, 1, 1);
+        var coefficients = VectorOperations.GbmCoefficients.from(p);
+        for (int lane = 0; lane < 9; lane++) {
+            float[] draws = new float[9];
+            draws[lane] = -103;
+            assertThrows(VectorOperations.UnsupportedFloatPath.class,
+                    () -> VectorOperations.sumCallPayoffs(draws, draws.length, coefficients));
+        }
+    }
+
+    @Test
     void comparesEachStageWithIndependentDoubleFormula() {
         for (int n = 0; n <= 17; n++) {
             float[] draws = new float[n];

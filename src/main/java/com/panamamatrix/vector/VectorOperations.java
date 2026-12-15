@@ -2,6 +2,7 @@ package com.panamamatrix.vector;
 
 import com.panamamatrix.OptionParameters;
 import java.util.Objects;
+import jdk.incubator.vector.DoubleVector;
 import jdk.incubator.vector.FloatVector;
 import jdk.incubator.vector.VectorOperators;
 import jdk.incubator.vector.VectorSpecies;
@@ -101,6 +102,95 @@ public final class VectorOperations {
             }
             out[i] = Math.max(stock - strike, 0f);
         }
+    }
+
+    /** Request-level coefficients shared by the fused kernel and its error estimate. */
+    record GbmCoefficients(double spot, double strike, double drift, double scale) {
+        GbmCoefficients {
+            if (!Double.isFinite(spot) || spot <= 0.0) {
+                throw new IllegalArgumentException("Spot must be positive and finite");
+            }
+            if (!Double.isFinite(strike) || strike <= 0.0) {
+                throw new IllegalArgumentException("Strike must be positive and finite");
+            }
+            if (scale < 0.0) {
+                throw new IllegalArgumentException("Diffusion scale must be nonnegative");
+            }
+            if (!fitsFloat(spot) || !fitsFloat(strike) || !fitsFloat(drift) || !fitsFloat(scale)) {
+                throw new UnsupportedFloatPath("GBM coefficients outside the normal float range");
+            }
+        }
+
+        static GbmCoefficients from(OptionParameters p) {
+            double t = p.timeToMaturityYears();
+            double sigma = p.annualVolatility();
+            double drift = t == 0.0 ? 0.0 : (p.annualRiskFreeRate() - sigma * sigma / 2.0) * t;
+            double scale = t == 0.0 ? 0.0 : sigma * Math.sqrt(t);
+            return new GbmCoefficients(p.currentStockPrice(), p.strikePrice(), drift, scale);
+        }
+
+        private static boolean fitsFloat(double value) {
+            float narrowed = (float) value;
+            return value == 0.0 || (Float.isFinite(narrowed) && Math.abs(narrowed) >= Float.MIN_NORMAL);
+        }
+    }
+
+    static final class UnsupportedFloatPath extends ArithmeticException {
+        UnsupportedFloatPath(String message) {
+            super(message);
+        }
+    }
+
+    /** Sum undiscounted call payoffs for the active prefix of prepared Gaussian draws. */
+    static double sumCallPayoffs(float[] draws, int length, GbmCoefficients coefficients) {
+        Objects.requireNonNull(draws, "draws");
+        Objects.requireNonNull(coefficients, "coefficients");
+        Objects.checkFromIndexSize(0, length, draws.length);
+        float spot = (float) coefficients.spot();
+        float strike = (float) coefficients.strike();
+        float drift = (float) coefficients.drift();
+        float scale = (float) coefficients.scale();
+        var doubles = DoubleVector.SPECIES_256;
+        DoubleVector low = DoubleVector.zero(doubles);
+        DoubleVector high = DoubleVector.zero(doubles);
+        int bound = SPECIES.loopBound(length);
+        int i = 0;
+        for (; i < bound; i += SPECIES.length()) {
+            FloatVector z = FloatVector.fromArray(SPECIES, draws, i);
+            if (!z.test(VectorOperators.IS_FINITE).allTrue()) {
+                throw new IllegalArgumentException("Gaussian draws must be finite");
+            }
+            FloatVector exponential = z.fma(scale, drift).lanewise(VectorOperators.EXP);
+            if (!exponential.compare(VectorOperators.GE, Float.MIN_NORMAL)
+                    .and(exponential.test(VectorOperators.IS_FINITE)).allTrue()) {
+                throw new UnsupportedFloatPath("GBM exponential outside the normal float range at block " + i);
+            }
+            FloatVector stock = exponential.mul(spot);
+            if (!stock.compare(VectorOperators.GE, Float.MIN_NORMAL)
+                    .and(stock.test(VectorOperators.IS_FINITE)).allTrue()) {
+                throw new UnsupportedFloatPath("Terminal price outside the normal float range at block " + i);
+            }
+            FloatVector payoff = stock.sub(strike).max(0f);
+            low = low.add((DoubleVector) payoff.convertShape(VectorOperators.F2D, doubles, 0));
+            high = high.add((DoubleVector) payoff.convertShape(VectorOperators.F2D, doubles, 1));
+        }
+        double sum = low.add(high).reduceLanes(VectorOperators.ADD);
+        for (; i < length; i++) {
+            float z = draws[i];
+            if (!Float.isFinite(z)) {
+                throw new IllegalArgumentException("Gaussian draws must be finite");
+            }
+            float exponential = (float) Math.exp(Math.fma(z, scale, drift));
+            if (!Float.isFinite(exponential) || exponential < Float.MIN_NORMAL) {
+                throw new UnsupportedFloatPath("GBM exponential outside the normal float range at index " + i);
+            }
+            float stock = exponential * spot;
+            if (!Float.isFinite(stock) || stock < Float.MIN_NORMAL) {
+                throw new UnsupportedFloatPath("Terminal price outside the normal float range at index " + i);
+            }
+            sum += Math.max(stock - strike, 0f);
+        }
+        return sum;
     }
 
     private static void checkBuffers(OptionParameters p, float[] input, float[] out) {
