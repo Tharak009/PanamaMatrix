@@ -1,0 +1,122 @@
+package com.panamamatrix.vector;
+
+import com.panamamatrix.OptionParameters;
+import java.util.Objects;
+import jdk.incubator.vector.FloatVector;
+import jdk.incubator.vector.VectorOperators;
+import jdk.incubator.vector.VectorSpecies;
+
+/**
+ * Batch operations on finite float inputs. Input and output may be the same array.
+ * Invalid data may leave an already processed prefix in the destination.
+ * Used prices and GBM coefficients must narrow to finite floats without a nonzero
+ * value rounding to zero. Float spot and strike rounding can change near-strike payoffs.
+ * A pricing caller supporting the full double domain needs a separate fallback.
+ */
+public final class VectorOperations {
+    private static final VectorSpecies<Float> SPECIES = FloatVector.SPECIES_256;
+
+    private VectorOperations() {}
+
+    /** Write risk-neutral drift plus diffusion times each supplied Gaussian draw. */
+    public static void gbmExponents(OptionParameters p, float[] gaussianDraws, float[] out) {
+        evaluateGbm(p, gaussianDraws, out, false);
+    }
+
+    /**
+     * Write positive finite terminal prices.
+     *
+     * @throws ArithmeticException if an intermediate exponential is subnormal
+     *         (reported as "Subnormal GBM exponential" with the block or index),
+     *         or if the inputs or results exceed the supported float range
+     */
+    public static void terminalPrices(OptionParameters p, float[] gaussianDraws, float[] out) {
+        evaluateGbm(p, gaussianDraws, out, true);
+    }
+
+    private static void evaluateGbm(OptionParameters p, float[] draws, float[] out, boolean prices) {
+        checkBuffers(p, draws, out);
+        double t = p.timeToMaturityYears();
+        double sigma = p.annualVolatility();
+        float drift = t == 0 ? 0f : narrow((p.annualRiskFreeRate() - sigma * sigma / 2) * t, "drift");
+        float scale = t == 0 ? 0f : narrow(sigma * Math.sqrt(t), "diffusion scale");
+        float spot = prices ? narrow(p.currentStockPrice(), "spot") : 1f;
+        int end = SPECIES.loopBound(draws.length);
+        int i = 0;
+        for (; i < end; i += SPECIES.length()) {
+            FloatVector z = FloatVector.fromArray(SPECIES, draws, i);
+            if (!z.test(VectorOperators.IS_FINITE).allTrue()) {
+                throw new IllegalArgumentException("Gaussian draws must be finite");
+            }
+            FloatVector result = z.fma(scale, drift);
+            if (prices) {
+                FloatVector exponential = result.lanewise(VectorOperators.EXP);
+                if (exponential.lt(Float.MIN_NORMAL).and(exponential.compare(VectorOperators.GT, 0f)).anyTrue()) {
+                    throw new ArithmeticException("Subnormal GBM exponential at block " + i);
+                }
+                result = exponential.mul(spot);
+            }
+            if (!result.test(VectorOperators.IS_FINITE).allTrue()
+                    || (prices && !result.compare(VectorOperators.GT, 0f).allTrue())) {
+                throw new ArithmeticException("GBM result outside float domain at block " + i);
+            }
+            result.intoArray(out, i);
+        }
+        for (; i < draws.length; i++) {
+            if (!Float.isFinite(draws[i])) {
+                throw new IllegalArgumentException("Gaussian draws must be finite");
+            }
+            float result = Math.fma(draws[i], scale, drift);
+            if (prices) {
+                float exponential = (float) Math.exp(result);
+                if (exponential > 0f && exponential < Float.MIN_NORMAL) {
+                    throw new ArithmeticException("Subnormal GBM exponential at index " + i);
+                }
+                result = exponential * spot;
+            }
+            if (!Float.isFinite(result) || (prices && result <= 0f)) {
+                throw new ArithmeticException("GBM result outside float domain at index " + i);
+            }
+            out[i] = result;
+        }
+    }
+
+    /** Write the undiscounted intrinsic value of each positive finite terminal price. */
+    public static void callPayoffs(OptionParameters p, float[] terminalPrices, float[] out) {
+        checkBuffers(p, terminalPrices, out);
+        float strike = narrow(p.strikePrice(), "strike");
+        int end = SPECIES.loopBound(out.length);
+        int i = 0;
+        for (; i < end; i += SPECIES.length()) {
+            FloatVector stock = FloatVector.fromArray(SPECIES, terminalPrices, i);
+            if (!stock.test(VectorOperators.IS_FINITE).and(stock.compare(VectorOperators.GT, 0f)).allTrue()) {
+                throw new IllegalArgumentException("Terminal prices must be positive and finite");
+            }
+            stock.sub(strike).max(0f).intoArray(out, i);
+        }
+        for (; i < out.length; i++) {
+            float stock = terminalPrices[i];
+            if (!Float.isFinite(stock) || stock <= 0f) {
+                throw new IllegalArgumentException("Terminal prices must be positive and finite");
+            }
+            out[i] = Math.max(stock - strike, 0f);
+        }
+    }
+
+    private static void checkBuffers(OptionParameters p, float[] input, float[] out) {
+        Objects.requireNonNull(p, "parameters");
+        Objects.requireNonNull(input, "input");
+        Objects.requireNonNull(out, "out");
+        if (input.length != out.length) {
+            throw new IllegalArgumentException("Input and output lengths must match");
+        }
+    }
+
+    private static float narrow(double value, String name) {
+        float result = (float) value;
+        if (!Float.isFinite(result) || (result == 0f && value != 0.0)) {
+            throw new ArithmeticException(name + " outside float domain");
+        }
+        return result;
+    }
+}
