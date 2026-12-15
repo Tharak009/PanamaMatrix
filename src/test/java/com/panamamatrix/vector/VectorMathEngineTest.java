@@ -8,6 +8,21 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class VectorMathEngineTest {
 
     @Test
+    void sharedInputsAndFusedRounding() {
+        float[] a = new float[9];
+        java.util.Arrays.fill(a, 1f + 0x1p-23f);
+        float[] original = a.clone();
+        float[] expected = new float[9];
+        java.util.Arrays.fill(expected, -0x1p-46f);
+        assertArrayEquals(expected, VectorMathEngine.scaleAndAdd(a, 1f - 0x1p-23f, -1f));
+        java.util.Arrays.fill(expected, original[0] * original[0]);
+        assertArrayEquals(expected, VectorMathEngine.multiply(a, a));
+        java.util.Arrays.fill(expected, original[0] * 2);
+        assertArrayEquals(expected, VectorMathEngine.add(a, a));
+        assertArrayEquals(original, a);
+    }
+
+    @Test
     void multipliesCompleteSpeciesBlocks() {
         float[] left = {1.0f, -2.0f, 3.0f, -4.0f, 5.0f, -6.0f, 7.0f, -8.0f,
                 0.5f, 1.5f, 2.5f, 3.5f, 4.5f, 5.5f, 6.5f, 7.5f};
@@ -60,8 +75,8 @@ class VectorMathEngineTest {
     void addsCompleteSpeciesBlocks() {
         float[] left = {-8.0f, -7.0f, -6.0f, -5.0f, -4.0f, -3.0f, -2.0f, -1.0f,
                 0.0f, 1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f};
-        float[] right = {8.5f, 7.5f, 6.5f, 5.5f, 4.5f, 3.5f, 2.5f, 1.5f,
-                0.5f, -0.5f, -1.5f, -2.5f, -3.5f, -4.5f, -5.5f, -6.5f};
+        float[] right = {-8.5f, -7.5f, -6.5f, -5.5f, -4.5f, -3.5f, -2.5f, -1.5f,
+                0.5f, 1.5f, 2.5f, 3.5f, 4.5f, 5.5f, 6.5f, 7.5f};
         float[] expected = new float[left.length];
         for (int i = 0; i < left.length; i++) {
             expected[i] = left[i] + right[i];
@@ -81,7 +96,7 @@ class VectorMathEngineTest {
             float[] expected = new float[length];
             for (int i = 0; i < length; i++) {
                 left[i] = i - 4.25f;
-                right[i] = 3.5f - i;
+                right[i] = 3.5f + i;
                 expected[i] = left[i] + right[i];
             }
 
