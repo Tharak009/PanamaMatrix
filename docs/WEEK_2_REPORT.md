@@ -57,6 +57,12 @@ The million-path vector pricing premium is approximately 10.44440155. Its absolu
 
 ## Evidence
 
+### Java Flight Recorder follow-up
+
+A separate profile run on the published benchmark revision 77d29c9 used JDK 25's profile settings and the same Week2Benchmark workload. It recorded 524 execution samples, 949 allocation samples and 22 garbage collections over seven seconds. Stack frames included Random.nextGaussian in 276 samples and the prepared float discountedMean in 52 samples. Vector terminalPrices and evaluateGbm also appeared. These inclusive frame counts overlap and cannot be interpreted as CPU percentages. The scalar online mean has a dependency between successive iterations. Gaussian generation is part of complete pricing and is excluded from prepared math. Profile timings are diagnostic and the three unprofiled runs remain the reported measurements.
+
+Thilak can reproduce with `java --add-modules jdk.incubator.vector -XX:StartFlightRecording=filename=target/week2-profile.jfr,settings=profile,dumponexit=true -cp target/classes com.panamamatrix.benchmark.Week2Benchmark target/week2-profile-new` and inspect the recording in JDK Mission Control. Review the prepared-draw aggregation and vector EXP costs before changing the pricing kernel. The recording covers all workloads together, so a focused per-workload profile is needed to attribute precise kernel costs.
+
 Each of jvm-1, jvm-2 and jvm-3 under reports/week2-review contains pricing plus math-double-COUNT and math-float-COUNT directories. Each has week2-comparison.csv and week2-comparison-trials.csv with a shared unique run ID, exact nanosecond trials, seed, inputs, durations, throughput, mean and median ratios, error and tolerance outcome. The process logs retain each run ID and per-count outcomes.
 
 Reproduce in a new directory with:
