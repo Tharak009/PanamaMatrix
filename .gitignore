@@ -42,3 +42,15 @@ replay_pid*
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Native C build artifacts (rebuilt via native/build-native.ps1, build-native.sh, or Makefile)
+/native/build/*
+!/native/build/.gitkeep
+*.dll
+*.so
+*.dylib
+*.o
+*.obj
+*.lib
+*.exp
+*.pdb
