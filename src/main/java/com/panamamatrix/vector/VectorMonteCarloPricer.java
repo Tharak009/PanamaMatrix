@@ -38,7 +38,7 @@ public final class VectorMonteCarloPricer {
             if (!Double.isFinite(discount) || discount < Double.MIN_NORMAL) {
                 return Double.NaN;
             }
-            var random = new Random(seed);
+            var random = new GaussianSequence(seed);
             float[] draws = new float[Math.min(BATCH_CAPACITY, simulationCount)];
             double sum = 0.0;
             double maxAbsDraw = 0.0;
@@ -94,5 +94,51 @@ public final class VectorMonteCarloPricer {
         }
         double premium = mean * discount;
         return Double.isFinite(premium) && premium >= Double.MIN_NORMAL ? premium : Double.NaN;
+    }
+
+    /**
+     * Reproduces Java 25 Random's 48-bit LCG, nextDouble bit construction,
+     * nextGaussian polar sequence, and spare cache. Request-local state avoids
+     * atomic seed updates and the synchronized Gaussian method on every path.
+     */
+    static final class GaussianSequence {
+        private static final long MULTIPLIER = 0x5DEECE66DL;
+        private static final long ADDEND = 0xBL;
+        private static final long MASK = (1L << 48) - 1;
+        private long seed;
+        private double nextGaussian;
+        private boolean hasNextGaussian;
+
+        GaussianSequence(long seed) {
+            this.seed = (seed ^ MULTIPLIER) & MASK;
+        }
+
+        double nextGaussian() {
+            if (hasNextGaussian) {
+                hasNextGaussian = false;
+                return nextGaussian;
+            }
+            double first;
+            double second;
+            double radiusSquared;
+            do {
+                first = 2.0 * nextDouble() - 1.0;
+                second = 2.0 * nextDouble() - 1.0;
+                radiusSquared = first * first + second * second;
+            } while (radiusSquared >= 1.0 || radiusSquared == 0.0);
+            double multiplier = StrictMath.sqrt(-2.0 * StrictMath.log(radiusSquared) / radiusSquared);
+            nextGaussian = second * multiplier;
+            hasNextGaussian = true;
+            return first * multiplier;
+        }
+
+        private int next(int bits) {
+            seed = (seed * MULTIPLIER + ADDEND) & MASK;
+            return (int) (seed >>> (48 - bits));
+        }
+
+        private double nextDouble() {
+            return (((long) next(26) << 27) + next(27)) * 0x1.0p-53;
+        }
     }
 }

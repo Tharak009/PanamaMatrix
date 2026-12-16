@@ -16,6 +16,20 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class VectorMonteCarloPricerTest {
     private static final OptionParameters STANDARD = new OptionParameters(100, 100, .05, .2, 1);
+
+    @Test
+    void gaussianSequenceMatchesJavaRandomBitForBit() {
+        for (long seed : new long[]{42L, 77L, -1L, Long.MIN_VALUE, Long.MAX_VALUE}) {
+            var expected = new Random(seed);
+            var actual = new VectorMonteCarloPricer.GaussianSequence(seed);
+            int draws = seed == 42L ? 1_000_003 : 20_003;
+            for (int draw = 0; draw < draws; draw++) {
+                assertEquals(Double.doubleToRawLongBits(expected.nextGaussian()),
+                        Double.doubleToRawLongBits(actual.nextGaussian()),
+                        "seed=" + seed + ", draw=" + draw);
+            }
+        }
+    }
     private static final int BATCH = VectorMonteCarloPricer.BATCH_CAPACITY;
 
     @Test
