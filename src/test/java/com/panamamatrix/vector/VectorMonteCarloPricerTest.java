@@ -231,7 +231,16 @@ class VectorMonteCarloPricerTest {
                         line.matches("\\s*\\d+\\s+\\d+\\s+[%!bsn ]*4\\s+.*"
                                 + "(VectorOperations::sumCallPayoffs|VectorMonteCarloPricer::tryVectorPrice).*")),
                         "pricing did not reach tier 4 before warm observations");
-                List<String> results = output.lines().filter(line -> line.startsWith("PROBE RESULT ")).toList();
+                // PrintCompilation shares the child's output stream and can prepend text
+                // to a probe line when both write concurrently. Extract the result marker
+                // from anywhere in the line while retaining the full raw-bit comparison.
+                List<String> results = output.lines()
+                        .map(line -> {
+                            int marker = line.indexOf("PROBE RESULT ");
+                            return marker < 0 ? null : line.substring(marker);
+                        })
+                        .filter(result -> result != null)
+                        .toList();
                 assertEquals(1, results.size(), () -> output);
                 if (firstRun != null) {
                     assertEquals(firstRun, results.getFirst());
