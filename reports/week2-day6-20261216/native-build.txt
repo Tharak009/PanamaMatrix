@@ -1,0 +1,8 @@
+Exception: C:\Users\p lakshmi swetha\.codex\worktrees\week2-day6\PanaMatrix\native\build-native.ps1:102
+Line |
+ 102 |      throw @"
+     |      ~~~~~~~~
+     | No 64-bit Windows C compiler found (32-bit MinGW 'mingw32' cannot target 64-bit Java 25). Install WinLibs 64-bit
+     | GCC (e.g. 'winget install BrechtSanders.WinLibs.POSIX.UCRT') or LLVM/MSVC and re-run.
+
+

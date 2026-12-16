@@ -1,0 +1,21 @@
+run_id,simulation_count,role,implementation_name,measured_trial,elapsed_nanoseconds
+43ef899f-1479-42ad-9abd-7675c7a0461a,1000000,reference,Prepared draws scalar float control,1,46110700
+43ef899f-1479-42ad-9abd-7675c7a0461a,1000000,reference,Prepared draws scalar float control,2,37576300
+43ef899f-1479-42ad-9abd-7675c7a0461a,1000000,reference,Prepared draws scalar float control,3,45213900
+43ef899f-1479-42ad-9abd-7675c7a0461a,1000000,reference,Prepared draws scalar float control,4,46520600
+43ef899f-1479-42ad-9abd-7675c7a0461a,1000000,reference,Prepared draws scalar float control,5,55816600
+43ef899f-1479-42ad-9abd-7675c7a0461a,1000000,reference,Prepared draws scalar float control,6,34932400
+43ef899f-1479-42ad-9abd-7675c7a0461a,1000000,reference,Prepared draws scalar float control,7,43477400
+43ef899f-1479-42ad-9abd-7675c7a0461a,1000000,reference,Prepared draws scalar float control,8,49526800
+43ef899f-1479-42ad-9abd-7675c7a0461a,1000000,reference,Prepared draws scalar float control,9,41865600
+43ef899f-1479-42ad-9abd-7675c7a0461a,1000000,reference,Prepared draws scalar float control,10,45686400
+43ef899f-1479-42ad-9abd-7675c7a0461a,1000000,candidate,Prepared draws float SIMD,1,4585100
+43ef899f-1479-42ad-9abd-7675c7a0461a,1000000,candidate,Prepared draws float SIMD,2,3882600
+43ef899f-1479-42ad-9abd-7675c7a0461a,1000000,candidate,Prepared draws float SIMD,3,5277200
+43ef899f-1479-42ad-9abd-7675c7a0461a,1000000,candidate,Prepared draws float SIMD,4,7418800
+43ef899f-1479-42ad-9abd-7675c7a0461a,1000000,candidate,Prepared draws float SIMD,5,5173200
+43ef899f-1479-42ad-9abd-7675c7a0461a,1000000,candidate,Prepared draws float SIMD,6,4912800
+43ef899f-1479-42ad-9abd-7675c7a0461a,1000000,candidate,Prepared draws float SIMD,7,5581700
+43ef899f-1479-42ad-9abd-7675c7a0461a,1000000,candidate,Prepared draws float SIMD,8,5174700
+43ef899f-1479-42ad-9abd-7675c7a0461a,1000000,candidate,Prepared draws float SIMD,9,4888800
+43ef899f-1479-42ad-9abd-7675c7a0461a,1000000,candidate,Prepared draws float SIMD,10,3788700
