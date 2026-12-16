@@ -34,7 +34,7 @@ public final class VectorMonteCarloPricer {
     static double tryVectorPrice(OptionParameters parameters, int simulationCount, long seed) {
         try {
             var coefficients = VectorOperations.GbmCoefficients.from(parameters);
-            double discount = Math.exp(-parameters.annualRiskFreeRate() * parameters.timeToMaturityYears());
+            double discount = StrictMath.exp(-parameters.annualRiskFreeRate() * parameters.timeToMaturityYears());
             if (!Double.isFinite(discount) || discount < Double.MIN_NORMAL) {
                 return Double.NaN;
             }
@@ -73,10 +73,10 @@ public final class VectorMonteCarloPricer {
         // operations. Use absolute coefficient terms so cancellation cannot hide error.
         double exponentError = driftError + scaleError
                 + 4 * FLOAT_UNIT_ROUNDOFF * magnitude + Float.MIN_VALUE;
-        double terminalCap = spot * Math.exp(drift + position + exponentError);
-        // EXP follows the equivalent Math operation's accuracy with float adaptation.
+        double terminalCap = spot * StrictMath.exp(drift + position + exponentError);
+        // The fused exponential uses a bounded FMA sequence or narrowed StrictMath.exp.
         // Reserve extra float roundoff for EXP, spot narrowing, scaling and subtraction.
-        double terminalError = terminalCap * (Math.expm1(exponentError) + 16 * FLOAT_UNIT_ROUNDOFF);
+        double terminalError = terminalCap * (StrictMath.expm1(exponentError) + 16 * FLOAT_UNIT_ROUNDOFF);
         double payoffError = terminalError + Math.abs(strike - (float) strike)
                 + 4 * FLOAT_UNIT_ROUNDOFF * (terminalCap + strike) + Float.MIN_VALUE;
         // max(x, 0) is 1-Lipschitz. A per-path absolute allowance also bounds

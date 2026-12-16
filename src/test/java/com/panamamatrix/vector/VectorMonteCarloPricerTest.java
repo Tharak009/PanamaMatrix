@@ -2,8 +2,15 @@ package com.panamamatrix.vector;
 
 import com.panamamatrix.OptionParameters;
 import com.panamamatrix.ScalarMonteCarloPricer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
+import java.util.concurrent.TimeUnit;
+import jdk.incubator.vector.FloatVector;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -177,6 +184,144 @@ class VectorMonteCarloPricerTest {
 
     private static double price(OptionParameters p, int count, long seed) {
         return VectorMonteCarloPricer.priceEuropeanCall(p, count, seed);
+    }
+
+    @Test
+    void freshJvmsAgreeAcrossTieredCompilation(@TempDir Path logs) throws Exception {
+        boolean windows = System.getProperty("os.name").startsWith("Windows");
+        String javaCommand = Path.of(System.getProperty("java.home"), "bin",
+                windows ? "java.exe" : "java").toString();
+        String classpath = System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"));
+        for (int count : new int[]{100_003, 1_000_000}) {
+            String firstRun = null;
+            for (int run = 0; run < 2; run++) {
+                Path log = logs.resolve(count + "-" + run + ".log");
+                var command = new ArrayList<>(List.of(javaCommand, "-Xmx512m", "-XX:+PrintCompilation",
+                        "--add-modules=jdk.incubator.vector", "-cp", classpath,
+                        RepeatabilityProbe.class.getName(), Integer.toString(count)));
+                if (run == 1) {
+                    command.add(1, "-Xbatch");
+                }
+                var child = new ProcessBuilder(command)
+                        .redirectErrorStream(true).redirectOutput(log.toFile()).start();
+                if (!child.waitFor(90, TimeUnit.SECONDS)) {
+                    child.destroyForcibly();
+                    fail("Repeatability probe timed out for " + count + " paths");
+                }
+                String output = Files.readString(log);
+                assertEquals(0, child.exitValue(), () -> output);
+                // Require an optimized compilation before the final repeated prices.
+                int warmed = output.indexOf("PROBE WARM");
+                assertTrue(warmed >= 0);
+                assertTrue(output.substring(0, warmed).lines().anyMatch(line ->
+                        line.matches("\\s*\\d+\\s+\\d+\\s+[%!bsn ]*4\\s+.*"
+                                + "(VectorOperations::sumCallPayoffs|VectorMonteCarloPricer::tryVectorPrice).*")),
+                        "pricing did not reach tier 4 before warm observations");
+                List<String> results = output.lines().filter(line -> line.startsWith("PROBE RESULT ")).toList();
+                assertEquals(1, results.size(), () -> output);
+                if (firstRun != null) {
+                    assertEquals(firstRun, results.getFirst());
+                }
+                firstRun = results.getFirst();
+            }
+            System.out.println(firstRun);
+        }
+    }
+
+    public static final class RepeatabilityProbe {
+        public static void main(String[] args) {
+            int count = Integer.parseInt(args[0]);
+            var exponents = fixedExponents();
+            float[] coldExponential = VectorOperations.deterministicExp(exponents).toArray();
+            double first = price(STANDARD, count, 42);
+            long bits = Double.doubleToRawLongBits(first);
+            for (int call = 2; call <= 35; call++) {
+                if (call == 31) {
+                    System.out.println("PROBE WARM");
+                }
+                long current = Double.doubleToRawLongBits(price(STANDARD, count, 42));
+                if (current != bits) {
+                    throw new AssertionError("Paths=" + count + " call=" + call + " first="
+                            + Long.toHexString(bits) + " actual=" + Long.toHexString(current));
+                }
+            }
+            for (int paths : new int[]{7, 8, 9, 4095, 4096, 4097}) {
+                double result = VectorMonteCarloPricer.tryVectorPrice(STANDARD, paths, 42);
+                assertTrue(Double.isFinite(result));
+                for (int repeat = 0; repeat < 3; repeat++) {
+                    assertEquals(Double.doubleToRawLongBits(result),
+                            Double.doubleToRawLongBits(price(STANDARD, paths, 42)));
+                }
+            }
+            assertEquals(bits, Double.doubleToRawLongBits(
+                    VectorMonteCarloPricer.tryVectorPrice(STANDARD, count, 42)));
+            assertRawFloatBits(coldExponential, VectorOperations.deterministicExp(exponents));
+            double scalar = ScalarMonteCarloPricer.priceEuropeanCall(STANDARD, count, 42);
+            double absolute = Math.abs(first - scalar);
+            double relative = absolute / scalar;
+            assertTrue(relative <= 1e-5);
+            System.out.println("PROBE RESULT paths=" + count + " vectorBits=" + Long.toHexString(bits)
+                    + " scalarBits=" + Long.toHexString(Double.doubleToRawLongBits(scalar))
+                    + " vector=" + first + " scalar=" + scalar + " abs=" + absolute + " rel=" + relative
+                    + " SIMD=true");
+        }
+    }
+
+    @Test
+    void fixedExponentsStayBitwiseIdenticalFromFirstCallThroughWarmup() {
+        var exponents = fixedExponents();
+        float[] first = VectorOperations.deterministicExp(exponents).toArray();
+        for (int lane = 0; lane < first.length; lane++) {
+            double reference = StrictMath.exp(exponents.lane(lane));
+            assertEquals(reference, first[lane], reference * (6 * 0x1p-24));
+        }
+        assertEquals(Float.floatToRawIntBits(VectorOperations.referenceExp(exponents.lane(0))),
+                Float.floatToRawIntBits(first[0]));
+        for (int call = 0; call < 20_000; call++) {
+            assertRawFloatBits(first, VectorOperations.deterministicExp(exponents));
+        }
+    }
+
+    private static FloatVector fixedExponents() {
+        float[] inputs = {0x1.1f03fap-3f, -87f, -.35f, -0.0f, .35f, 1f, 20f, 88f};
+        return FloatVector.fromArray(FloatVector.SPECIES_256, inputs, 0);
+    }
+
+    private static void assertRawFloatBits(float[] expected, FloatVector actual) {
+        for (int lane = 0; lane < expected.length; lane++) {
+            assertEquals(Float.floatToRawIntBits(expected[lane]), Float.floatToRawIntBits(actual.lane(lane)));
+        }
+    }
+
+    @Test
+    void matchesScalarAcrossFinancialScalesAndVolatility() {
+        OptionParameters[] cases = {
+            new OptionParameters(1e-30, 8e-31, -.05, .22, 1),
+            new OptionParameters(1e30, 1.2e30, .075, .65, 2),
+            new OptionParameters(100, 100, -.025, 1.5, 1),
+            new OptionParameters(100, 99.999999, .01, .2, 1e-12),
+            new OptionParameters(Double.MIN_NORMAL, Double.MIN_VALUE, .04, .3, 1)
+        };
+        int simdCases = 0;
+        int replayCases = 0;
+        for (OptionParameters p : cases) {
+            for (long seed : new long[]{42, 77}) {
+                int count = 4097;
+                double expected = ScalarMonteCarloPricer.priceEuropeanCall(p, count, seed);
+                double actual = price(p, count, seed);
+                double vector = VectorMonteCarloPricer.tryVectorPrice(p, count, seed);
+                assertTrue(Double.isFinite(actual) && actual >= 0);
+                if (Double.isNaN(vector)) {
+                    replayCases++;
+                    assertEquals(Double.doubleToRawLongBits(expected), Double.doubleToRawLongBits(actual));
+                } else {
+                    simdCases++;
+                    assertEquals(expected, actual, Math.abs(expected) * 1e-5);
+                }
+            }
+        }
+        assertTrue(simdCases > 0 && replayCases > 0);
+        System.out.println("Financial-scale fixtures: SIMD=" + simdCases + " scalar replay=" + replayCases);
     }
 
     private static double reference(OptionParameters p, int count, long seed) {

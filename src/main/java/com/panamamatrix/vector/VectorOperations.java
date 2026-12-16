@@ -4,6 +4,7 @@ import com.panamamatrix.OptionParameters;
 import java.util.Objects;
 import jdk.incubator.vector.DoubleVector;
 import jdk.incubator.vector.FloatVector;
+import jdk.incubator.vector.IntVector;
 import jdk.incubator.vector.VectorOperators;
 import jdk.incubator.vector.VectorSpecies;
 
@@ -16,6 +17,18 @@ import jdk.incubator.vector.VectorSpecies;
  */
 public final class VectorOperations {
     private static final VectorSpecies<Float> SPECIES = FloatVector.SPECIES_256;
+    // Build immutable vector splats once instead of recreating them for each block.
+    private static final FloatVector LOG2_E = FloatVector.broadcast(SPECIES, 1.4426950408889634f);
+    private static final FloatVector LN2_HIGH = FloatVector.broadcast(SPECIES, 0x1.62e4p-1f);
+    private static final FloatVector LN2_LOW = FloatVector.broadcast(SPECIES, 1.428606765330187e-6f);
+    private static final FloatVector C8 = FloatVector.broadcast(SPECIES, 1f / 40320f);
+    private static final FloatVector C7 = FloatVector.broadcast(SPECIES, 1f / 5040f);
+    private static final FloatVector C6 = FloatVector.broadcast(SPECIES, 1f / 720f);
+    private static final FloatVector C5 = FloatVector.broadcast(SPECIES, 1f / 120f);
+    private static final FloatVector C4 = FloatVector.broadcast(SPECIES, 1f / 24f);
+    private static final FloatVector C3 = FloatVector.broadcast(SPECIES, 1f / 6f);
+    private static final FloatVector C2 = FloatVector.broadcast(SPECIES, 0.5f);
+    private static final FloatVector C1 = FloatVector.broadcast(SPECIES, 1f);
 
     private VectorOperations() {}
 
@@ -160,8 +173,14 @@ public final class VectorOperations {
             if (!z.test(VectorOperators.IS_FINITE).allTrue()) {
                 throw new IllegalArgumentException("Gaussian draws must be finite");
             }
-            FloatVector exponential = z.fma(scale, drift).lanewise(VectorOperators.EXP);
-            if (!exponential.compare(VectorOperators.GE, Float.MIN_NORMAL)
+            FloatVector exponents = z.fma(scale, drift);
+            boolean fastRange = isFastExpRange(exponents);
+            FloatVector exponential = fastRange
+                    ? deterministicExpFast(exponents)
+                    : referenceExpVector(exponents);
+            // The fast interval's validated 6u bound keeps every result normal and finite.
+            // StrictMath's exceptional-block results still need the full range check.
+            if (!fastRange && !exponential.compare(VectorOperators.GE, Float.MIN_NORMAL)
                     .and(exponential.test(VectorOperators.IS_FINITE)).allTrue()) {
                 throw new UnsupportedFloatPath("GBM exponential outside the normal float range at block " + i);
             }
@@ -174,13 +193,14 @@ public final class VectorOperations {
             low = low.add((DoubleVector) payoff.convertShape(VectorOperators.F2D, doubles, 0));
             high = high.add((DoubleVector) payoff.convertShape(VectorOperators.F2D, doubles, 1));
         }
-        double sum = low.add(high).reduceLanes(VectorOperators.ADD);
+        DoubleVector lanes = low.add(high);
+        double sum = ((lanes.lane(0) + lanes.lane(1)) + lanes.lane(2)) + lanes.lane(3);
         for (; i < length; i++) {
             float z = draws[i];
             if (!Float.isFinite(z)) {
                 throw new IllegalArgumentException("Gaussian draws must be finite");
             }
-            float exponential = (float) Math.exp(Math.fma(z, scale, drift));
+            float exponential = referenceExp(Math.fma(z, scale, drift));
             if (!Float.isFinite(exponential) || exponential < Float.MIN_NORMAL) {
                 throw new UnsupportedFloatPath("GBM exponential outside the normal float range at index " + i);
             }
@@ -191,6 +211,64 @@ public final class VectorOperations {
             sum += Math.max(stock - strike, 0f);
         }
         return sum;
+    }
+
+    /** The deterministic control, also used for tails and exceptional vector blocks. */
+    static float referenceExp(float exponent) {
+        return (float) StrictMath.exp(exponent);
+    }
+
+    private static FloatVector referenceExpVector(FloatVector exponents) {
+        FloatVector result = FloatVector.zero(SPECIES);
+        for (int lane = 0; lane < SPECIES.length(); lane++) {
+            result = result.withLane(lane, referenceExp(exponents.lane(lane)));
+        }
+        return result;
+    }
+
+    private static boolean isFastExpRange(FloatVector exponents) {
+        return exponents.compare(VectorOperators.GE, -87f)
+                .and(exponents.compare(VectorOperators.LE, 88f)).allTrue();
+    }
+
+    /**
+     * Evaluate exp(x) as 2^n * exp(r) using explicit float FMA rounding.
+     * The fast interval keeps powers of two and the final results normal.
+     * Rounding x/log(2) to a nearby integer gives |r| < 0.347, including conversion error.
+     * The degree-eight Taylor remainder is below 2.85e-10 on this interval.
+     * Each split-ln(2) FMA rounds by at most 2^-26, and the split constant
+     * differs from ln(2) by less than 6e-14. With u = 2^-24, each inner
+     * Horner step contributes at most 2.2u from its coefficient and FMA.
+     * Propagating those errors with ratio 0.347, including the last FMA and
+     * the error in r, gives less than 6u relative error. Scaling by 2^n
+     * is exact here. This bounds the exponential step of the pricing screen.
+     */
+    static FloatVector deterministicExp(FloatVector exponents) {
+        if (!isFastExpRange(exponents)) {
+            return referenceExpVector(exponents);
+        }
+        return deterministicExpFast(exponents);
+    }
+
+    private static FloatVector deterministicExpFast(FloatVector exponents) {
+        FloatVector signedHalf = exponents.reinterpretAsInts()
+                .and(Integer.MIN_VALUE).or(0x3f000000).reinterpretAsFloats();
+        IntVector power = (IntVector) exponents.fma(LOG2_E, signedHalf)
+                .convert(VectorOperators.F2I, 0);
+        FloatVector negativePower = ((FloatVector) power.convert(VectorOperators.I2F, 0)).neg();
+        // Form x - n*ln(2) with two fused operations, retaining the low part.
+        FloatVector remainder = negativePower.fma(LN2_HIGH, exponents);
+        remainder = negativePower.fma(LN2_LOW, remainder);
+        FloatVector polynomial = C8.fma(remainder, C7)
+                .fma(remainder, C6)
+                .fma(remainder, C5)
+                .fma(remainder, C4)
+                .fma(remainder, C3)
+                .fma(remainder, C2)
+                .fma(remainder, C1)
+                .fma(remainder, C1);
+        FloatVector scale = power.add(127).lanewise(VectorOperators.LSHL, 23).reinterpretAsFloats();
+        return polynomial.mul(scale);
     }
 
     private static void checkBuffers(OptionParameters p, float[] input, float[] out) {
