@@ -33,6 +33,52 @@ class VectorMonteCarloPricerTest {
     private static final int BATCH = VectorMonteCarloPricer.BATCH_CAPACITY;
 
     @Test
+    void bufferedDrawsAndScreeningMaximumMatchRandomAcrossBlockBoundaries() {
+        for (long seed : new long[]{42, 77, -1, Long.MIN_VALUE, Long.MAX_VALUE}) {
+            for (int count : new int[]{32_767, 32_768, 32_769, 65_537, 100_003, 250_001}) {
+                var expected = new Random(seed);
+                var batches = new VectorMonteCarloPricer.GaussianBatches(seed, count);
+                float[] draws = new float[BATCH];
+                double peak = 0.0;
+                for (int remaining = count; remaining > 0; remaining -= BATCH) {
+                    int active = Math.min(remaining, BATCH);
+                    if (active < BATCH) {
+                        draws[active] = Float.NaN;
+                    }
+                    batches.fill(draws, active);
+                    for (int i = 0; i < active; i++) {
+                        double draw = expected.nextGaussian();
+                        assertEquals(Float.floatToRawIntBits((float) draw), Float.floatToRawIntBits(draws[i]));
+                        peak = Math.max(peak, Math.abs(draw));
+                    }
+                    if (active < BATCH) {
+                        assertTrue(Float.isNaN(draws[active]));
+                    }
+                }
+                assertEquals(Double.doubleToRawLongBits(peak), Double.doubleToRawLongBits(batches.maxAbsDraw()));
+            }
+        }
+    }
+
+    @Test
+    void preservesPublishedSeededPricesThroughTenMillionPaths() {
+        int[] counts = {100_003, 1_000_000, 10_000_000};
+        long[] bits = {0x4024e3b660c51b92L, 0x4024e388992f89c7L, 0x4024e630894c257aL};
+        for (int i = 0; i < counts.length; i++) {
+            assertEquals(bits[i], Double.doubleToRawLongBits(price(STANDARD, counts[i], 42)));
+        }
+    }
+
+    @Test
+    void replaysTheOriginalSeedWhenAPreparedRequestFailsScreening() {
+        var nearStrike = new OptionParameters(100, 99.999999, .01, .2, 1e-12);
+        int paths = 100_003;
+        assertTrue(Double.isNaN(VectorMonteCarloPricer.tryVectorPrice(nearStrike, paths, 77)));
+        assertEquals(Double.doubleToRawLongBits(ScalarMonteCarloPricer.priceEuropeanCall(nearStrike, paths, 77)),
+                Double.doubleToRawLongBits(price(nearStrike, paths, 77)));
+    }
+
+    @Test
     void validatesInputsLikeScalarPricer() {
         assertThrows(NullPointerException.class, () -> price(null, 1, 42));
         for (int count : new int[]{0, -1}) {

@@ -145,6 +145,19 @@ class VectorOperationsTest {
     }
 
     @Test
+    void rejectsNonFiniteDrawsInExceptionalBlocksEvenAtZeroScale() {
+        for (double scale : new double[]{0, .2}) {
+            var c = new VectorOperations.GbmCoefficients(100, 100, .03, scale);
+            for (float bad : new float[]{Float.NaN, Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY}) {
+                float[] draws = new float[16];
+                draws[13] = bad;
+                assertTrue(VectorOperations.sumCallPayoffs(draws, 8, c) > 0.0);
+                assertThrows(IllegalArgumentException.class, () -> VectorOperations.sumCallPayoffs(draws, 16, c));
+            }
+        }
+    }
+
+    @Test
     void fusedSumRejectsSubnormalExponentialsInBlocksAndTails() {
         var p = new OptionParameters(1e38, 1, .5, 1, 1);
         var coefficients = VectorOperations.GbmCoefficients.from(p);

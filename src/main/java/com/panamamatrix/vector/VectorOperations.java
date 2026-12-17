@@ -170,20 +170,12 @@ public final class VectorOperations {
         int i = 0;
         for (; i < bound; i += SPECIES.length()) {
             FloatVector z = FloatVector.fromArray(SPECIES, draws, i);
-            if (!z.test(VectorOperators.IS_FINITE).allTrue()) {
-                throw new IllegalArgumentException("Gaussian draws must be finite");
-            }
             FloatVector exponents = z.fma(scale, drift);
-            boolean fastRange = isFastExpRange(exponents);
-            FloatVector exponential = fastRange
+            // A non-finite draw cannot yield a finite FMA, even at zero scale.
+            // The fast interval also guarantees a normal, finite exponential.
+            FloatVector exponential = isFastExpRange(exponents)
                     ? deterministicExpFast(exponents)
-                    : referenceExpVector(exponents);
-            // The fast interval's validated 6u bound keeps every result normal and finite.
-            // StrictMath's exceptional-block results still need the full range check.
-            if (!fastRange && !exponential.compare(VectorOperators.GE, Float.MIN_NORMAL)
-                    .and(exponential.test(VectorOperators.IS_FINITE)).allTrue()) {
-                throw new UnsupportedFloatPath("GBM exponential outside the normal float range at block " + i);
-            }
+                    : checkedReferenceExp(z, exponents, i);
             FloatVector stock = exponential.mul(spot);
             if (!stock.compare(VectorOperators.GE, Float.MIN_NORMAL)
                     .and(stock.test(VectorOperators.IS_FINITE)).allTrue()) {
@@ -216,6 +208,18 @@ public final class VectorOperations {
     /** The deterministic control, also used for tails and exceptional vector blocks. */
     static float referenceExp(float exponent) {
         return (float) StrictMath.exp(exponent);
+    }
+
+    private static FloatVector checkedReferenceExp(FloatVector draws, FloatVector exponents, int index) {
+        if (!draws.test(VectorOperators.IS_FINITE).allTrue()) {
+            throw new IllegalArgumentException("Gaussian draws must be finite");
+        }
+        FloatVector result = referenceExpVector(exponents);
+        if (!result.compare(VectorOperators.GE, Float.MIN_NORMAL)
+                .and(result.test(VectorOperators.IS_FINITE)).allTrue()) {
+            throw new UnsupportedFloatPath("GBM exponential outside the normal float range at block " + index);
+        }
+        return result;
     }
 
     private static FloatVector referenceExpVector(FloatVector exponents) {
