@@ -1,6 +1,7 @@
 CC ?= gcc
 CFLAGS := -std=c11 -O2 -Wall -Wextra -Werror -pedantic
 SRC := ../src/main/c/native_math.c
+HEADER := ../src/main/c/native_math.h
 BUILD_DIR := build
 
 ifeq ($(OS),Windows_NT)
@@ -28,7 +29,7 @@ endif
 
 all: $(TARGET)
 
-$(TARGET): $(SRC)
+$(TARGET): $(SRC) $(HEADER)
 	@$(MKDIR_BUILD)
 	$(CC) $(CFLAGS) $(SHARED_FLAGS) -I../src/main/c $(SRC) -o $(TARGET) $(LDFLAGS)
 

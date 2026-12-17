@@ -38,7 +38,8 @@ public final class NativeMathFunctions implements AutoCloseable {
             ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE,
             ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE);
 
-    private final Arena ownedArena;
+    private final Arena lifetimeArena;
+    private final boolean ownsArena;
     private final MethodHandle multiplyValuesHandle;
     private final MethodHandle addValuesHandle;
     private final MethodHandle calculatePayoffHandle;
@@ -48,8 +49,10 @@ public final class NativeMathFunctions implements AutoCloseable {
     private final MethodHandle priceFromDoubleNormalsHandle;
     private final MethodHandle priceFromFloatNormalsHandle;
 
-    private NativeMathFunctions(Arena ownedArena, SymbolLookup lookup, Linker linker) {
-        this.ownedArena = ownedArena;
+    private NativeMathFunctions(
+            Arena lifetimeArena, boolean ownsArena, SymbolLookup lookup, Linker linker) {
+        this.lifetimeArena = lifetimeArena;
+        this.ownsArena = ownsArena;
         this.multiplyValuesHandle = downcall(linker, lookup, "multiply_values", BINARY_FLOAT_DESCRIPTOR);
         this.addValuesHandle = downcall(linker, lookup, "add_values", BINARY_FLOAT_DESCRIPTOR);
         this.calculatePayoffHandle = downcall(linker, lookup, "calculate_payoff", BINARY_FLOAT_DESCRIPTOR);
@@ -74,7 +77,7 @@ public final class NativeMathFunctions implements AutoCloseable {
         Arena arena = Arena.ofConfined();
         try {
             SymbolLookup lookup = NativeLibraryLoader.loadDefault(arena);
-            return new NativeMathFunctions(arena, lookup, Linker.nativeLinker());
+            return new NativeMathFunctions(arena, true, lookup, Linker.nativeLinker());
         } catch (Throwable failure) {
             arena.close();
             throw failure;
@@ -92,7 +95,7 @@ public final class NativeMathFunctions implements AutoCloseable {
         Arena arena = Arena.ofConfined();
         try {
             SymbolLookup lookup = NativeLibraryLoader.load(libraryPath, arena);
-            return new NativeMathFunctions(arena, lookup, Linker.nativeLinker());
+            return new NativeMathFunctions(arena, true, lookup, Linker.nativeLinker());
         } catch (Throwable failure) {
             arena.close();
             throw failure;
@@ -100,24 +103,43 @@ public final class NativeMathFunctions implements AutoCloseable {
     }
 
     /**
-     * Binds all exported symbols from a caller-managed {@link SymbolLookup}.
-     * The caller remains responsible for keeping the lookup's {@link Arena} alive during calls.
+     * Binds all exported symbols from a caller-managed {@link SymbolLookup} without tracking
+     * an {@link Arena}. Because the lookup's scope is not supplied, {@link #isOpen()} remains
+     * {@code true} and downcall lifetime remains the caller's responsibility; prefer
+     * {@link #bind(SymbolLookup, Arena)} when lifetime inspection is desired.
      *
      * @param lookup non-null {@link SymbolLookup} for {@code native_math}
      * @return a bound {@link NativeMathFunctions} instance without an owned {@link Arena}
      */
     public static NativeMathFunctions bind(SymbolLookup lookup) {
         Objects.requireNonNull(lookup, "lookup must not be null");
-        return new NativeMathFunctions(null, lookup, Linker.nativeLinker());
+        return new NativeMathFunctions(null, false, lookup, Linker.nativeLinker());
+    }
+
+    /**
+     * Binds all exported symbols from a caller-managed {@link SymbolLookup} and tracks
+     * {@code lookupArena}'s scope liveness without closing it on {@link #close()}.
+     *
+     * @param lookup      non-null {@link SymbolLookup} for {@code native_math}
+     * @param lookupArena live {@link Arena} whose scope backs {@code lookup}
+     * @return a bound {@link NativeMathFunctions} instance observing {@code lookupArena}
+     */
+    public static NativeMathFunctions bind(SymbolLookup lookup, Arena lookupArena) {
+        Objects.requireNonNull(lookup, "lookup must not be null");
+        Objects.requireNonNull(lookupArena, "lookupArena must not be null");
+        if (!lookupArena.scope().isAlive()) {
+            throw new IllegalStateException("lookupArena scope must be alive when binding native symbols.");
+        }
+        return new NativeMathFunctions(lookupArena, false, lookup, Linker.nativeLinker());
     }
 
     /**
      * Returns whether this binding instance is open for native downcalls.
      *
-     * @return {@code true} if backed by an open owned arena or caller-managed lookup
+     * @return {@code true} if no tracked arena is closed
      */
     public boolean isOpen() {
-        return ownedArena == null || ownedArena.scope().isAlive();
+        return lifetimeArena == null || lifetimeArena.scope().isAlive();
     }
 
     /**
@@ -282,8 +304,8 @@ public final class NativeMathFunctions implements AutoCloseable {
 
     @Override
     public void close() {
-        if (ownedArena != null && ownedArena.scope().isAlive()) {
-            ownedArena.close();
+        if (ownsArena && lifetimeArena.scope().isAlive()) {
+            lifetimeArena.close();
         }
     }
 
