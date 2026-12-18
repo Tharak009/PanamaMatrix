@@ -1,0 +1,4 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+D:\PanaMatrix\reports\week2-final-20261218\jvm-3\pricing paths=1000000 mean_speedup=3.242772 error=7.16739788e-08 accepted=true run=d02e430e-6962-436a-aa7b-7d3b36c8b118
+D:\PanaMatrix\reports\week2-final-20261218\jvm-3\math-double-1000000 paths=1000000 mean_speedup=11.413983 error=7.16739788e-08 accepted=true run=5261c041-597e-4725-8e7e-513de28cdaa4
+D:\PanaMatrix\reports\week2-final-20261218\jvm-3\math-float-1000000 paths=1000000 mean_speedup=11.362664 error=1.60749849e-08 accepted=true run=fc0d6186-9c91-455d-9e85-0f711bf9e169

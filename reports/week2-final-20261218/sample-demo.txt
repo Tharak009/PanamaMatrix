@@ -1,0 +1,7 @@
+PanamaMatrix sample mathematical workload
+Benchmark: Sum of square roots
+  Operations  Warm-up  Measured     Min (ms)     Max (ms)     Avg (ms)  Median (ms) Throughput (ops/s)
+       1,000        3         5     0.025500     0.027100     0.026180     0.026100      38,197,097.02
+      10,000        3         5     0.131000     0.484000     0.344020     0.410100      29,068,077.44
+     100,000        3         5     0.419700     0.656300     0.507760     0.472900     196,943,437.84
+   1,000,000        3         5     2.514900     2.644000     2.570240     2.568800     389,068,725.10
