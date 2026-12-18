@@ -94,7 +94,7 @@ public final class PricingComparisonCli {
                 config.warmup(),
                 config.measured());
         String runId = ComparisonCsvExporter.export(
-                config.outputDirectory(), DEFAULT_PARAMETERS, config.seed(), results);
+                config.outputDirectory(), DEFAULT_PARAMETERS, config.seed(), results, config.tolerance());
 
         printResults(results, config.tolerance(), out);
         Path normalizedDir = config.outputDirectory().toAbsolutePath().normalize();
@@ -105,7 +105,7 @@ public final class PricingComparisonCli {
         boolean allWithinTolerance = results.stream().allMatch(row -> row.isWithinTolerance(config.tolerance()));
         if (!allWithinTolerance) {
             err.printf(Locale.ROOT,
-                    "Candidate premium exceeded maximum absolute tolerance %.6g for at least one path count.%n",
+                    "Candidate premium exceeded maximum absolute tolerance %s for at least one path count.%n",
                     config.tolerance());
             return 1;
         }
@@ -210,7 +210,7 @@ public final class PricingComparisonCli {
         out.println("JVM arguments: " + ManagementFactory.getRuntimeMXBean().getInputArguments());
         out.println("Garbage collectors: " + collectors);
         out.println("Reference: " + referenceName + " | Candidate: " + candidateName);
-        out.printf(Locale.ROOT, "%s, seed %d, counts %s, %d warm-up and %d measured rounds, tolerance %.6g%n",
+        out.printf(Locale.ROOT, "%s, seed %d, counts %s, %d warm-up and %d measured rounds, tolerance %s%n",
                 DEFAULT_PARAMETERS, config.seed(), config.counts(), config.warmup(), config.measured(),
                 config.tolerance());
     }

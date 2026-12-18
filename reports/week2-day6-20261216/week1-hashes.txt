@@ -1,0 +1,7 @@
+
+Algorithm Hash                                                             Path
+--------- ----                                                             ----
+SHA256    60FE9AEDFB5A6217D6CDB4B80DBFEAF5499F41A6EC6D10289E57A316DCE3DD63 D:\PanaMatrix\reports\week1-baseline.csv
+SHA256    81D6755F047BC571A4C5DEF16712D3AE4D21BE8182DCD231F35BCB814D4732CF D:\PanaMatrix\reports\week1-baseline-trials.…
+
+

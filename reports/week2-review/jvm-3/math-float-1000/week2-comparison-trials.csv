@@ -1,0 +1,21 @@
+run_id,simulation_count,role,implementation_name,measured_trial,elapsed_nanoseconds
+c73e34d0-89a3-47a0-b0a7-e354dfaef28c,1000,reference,Prepared draws scalar float control,1,356900
+c73e34d0-89a3-47a0-b0a7-e354dfaef28c,1000,reference,Prepared draws scalar float control,2,340600
+c73e34d0-89a3-47a0-b0a7-e354dfaef28c,1000,reference,Prepared draws scalar float control,3,342300
+c73e34d0-89a3-47a0-b0a7-e354dfaef28c,1000,reference,Prepared draws scalar float control,4,357600
+c73e34d0-89a3-47a0-b0a7-e354dfaef28c,1000,reference,Prepared draws scalar float control,5,345500
+c73e34d0-89a3-47a0-b0a7-e354dfaef28c,1000,reference,Prepared draws scalar float control,6,334700
+c73e34d0-89a3-47a0-b0a7-e354dfaef28c,1000,reference,Prepared draws scalar float control,7,336500
+c73e34d0-89a3-47a0-b0a7-e354dfaef28c,1000,reference,Prepared draws scalar float control,8,354500
+c73e34d0-89a3-47a0-b0a7-e354dfaef28c,1000,reference,Prepared draws scalar float control,9,322300
+c73e34d0-89a3-47a0-b0a7-e354dfaef28c,1000,reference,Prepared draws scalar float control,10,424300
+c73e34d0-89a3-47a0-b0a7-e354dfaef28c,1000,candidate,Prepared draws float SIMD,1,1157100
+c73e34d0-89a3-47a0-b0a7-e354dfaef28c,1000,candidate,Prepared draws float SIMD,2,901200
+c73e34d0-89a3-47a0-b0a7-e354dfaef28c,1000,candidate,Prepared draws float SIMD,3,952100
+c73e34d0-89a3-47a0-b0a7-e354dfaef28c,1000,candidate,Prepared draws float SIMD,4,909400
+c73e34d0-89a3-47a0-b0a7-e354dfaef28c,1000,candidate,Prepared draws float SIMD,5,912700
+c73e34d0-89a3-47a0-b0a7-e354dfaef28c,1000,candidate,Prepared draws float SIMD,6,854700
+c73e34d0-89a3-47a0-b0a7-e354dfaef28c,1000,candidate,Prepared draws float SIMD,7,1181100
+c73e34d0-89a3-47a0-b0a7-e354dfaef28c,1000,candidate,Prepared draws float SIMD,8,870300
+c73e34d0-89a3-47a0-b0a7-e354dfaef28c,1000,candidate,Prepared draws float SIMD,9,2901000
+c73e34d0-89a3-47a0-b0a7-e354dfaef28c,1000,candidate,Prepared draws float SIMD,10,817800
