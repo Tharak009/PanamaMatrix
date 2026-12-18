@@ -6,6 +6,7 @@ import jdk.incubator.vector.DoubleVector;
 import jdk.incubator.vector.FloatVector;
 import jdk.incubator.vector.IntVector;
 import jdk.incubator.vector.VectorOperators;
+import jdk.incubator.vector.VectorShuffle;
 import jdk.incubator.vector.VectorSpecies;
 
 /**
@@ -17,6 +18,7 @@ import jdk.incubator.vector.VectorSpecies;
  */
 public final class VectorOperations {
     private static final VectorSpecies<Float> SPECIES = FloatVector.SPECIES_256;
+    private static final VectorShuffle<Float> HIGH_TO_LOW = SPECIES.iotaShuffle(4, 1, true);
     // Build immutable vector splats once instead of recreating them for each block.
     private static final FloatVector LOG2_E = FloatVector.broadcast(SPECIES, 1.4426950408889634f);
     private static final FloatVector LN2_HIGH = FloatVector.broadcast(SPECIES, 0x1.62e4p-1f);
@@ -181,9 +183,14 @@ public final class VectorOperations {
                     .and(stock.test(VectorOperators.IS_FINITE)).allTrue()) {
                 throw new UnsupportedFloatPath("Terminal price outside the normal float range at block " + i);
             }
-            FloatVector payoff = stock.sub(strike).max(0f);
+            // Both prices are positive finite floats, so the difference is finite.
+            // Negative floats (including -0) have negative signed bits. Integer max
+            // clears those lanes to +0 and preserves every positive float exactly.
+            FloatVector payoff = stock.sub(strike).reinterpretAsInts().max(0).reinterpretAsFloats();
             low = low.add((DoubleVector) payoff.convertShape(VectorOperators.F2D, doubles, 0));
-            high = high.add((DoubleVector) payoff.convertShape(VectorOperators.F2D, doubles, 1));
+            // Move lanes 4..7 to the bottom before widening; keep the original sum order.
+            high = high.add((DoubleVector) payoff.rearrange(HIGH_TO_LOW)
+                    .convertShape(VectorOperators.F2D, doubles, 0));
         }
         DoubleVector lanes = low.add(high);
         double sum = ((lanes.lane(0) + lanes.lane(1)) + lanes.lane(2)) + lanes.lane(3);

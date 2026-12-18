@@ -145,6 +145,41 @@ class VectorOperationsTest {
     }
 
     @Test
+    void payoffClampPreservesPositiveSubnormalsAndClearsLosses() {
+        float min = Float.MIN_NORMAL;
+        for (float spot : new float[]{min, Math.nextUp(min), 1f, Float.MAX_VALUE}) {
+            for (float strike : new float[]{min, Math.nextUp(min), 1f, Float.MAX_VALUE}) {
+                var c = new VectorOperations.GbmCoefficients(spot, strike, 0, 0);
+                double expected = 9.0 * Math.max(spot - strike, 0f);
+                assertEquals(Double.doubleToRawLongBits(expected),
+                        Double.doubleToRawLongBits(VectorOperations.sumCallPayoffs(new float[9], 9, c)));
+            }
+        }
+    }
+
+    @Test
+    void widensEachPayoffLaneOnceAndPreservesTheReductionOrder() {
+        var c = new VectorOperations.GbmCoefficients(1, 1, 0, 1);
+        float[] draws = {40, -1, 1, 2, 3, 4, 5, 6, 1, 39, -2, 3, 4, 5, 6, 7,
+                2, 3, 4, 5, 6, 7, 8, 38, 1};
+        double[] lanes = new double[8];
+        for (int i = 0; i < 24; i += 8) {
+            FloatVector exp = VectorOperations.deterministicExp(
+                    FloatVector.fromArray(FloatVector.SPECIES_256, draws, i));
+            for (int lane = 0; lane < 8; lane++) {
+                lanes[lane] += Math.max(exp.lane(lane) - 1f, 0f);
+            }
+        }
+        double expected = 0.0;
+        for (int lane = 0; lane < 4; lane++) {
+            expected += lanes[lane] + lanes[lane + 4];
+        }
+        expected += VectorOperations.referenceExp(draws[24]) - 1f;
+        assertEquals(Double.doubleToRawLongBits(expected),
+                Double.doubleToRawLongBits(VectorOperations.sumCallPayoffs(draws, draws.length, c)));
+    }
+
+    @Test
     void rejectsNonFiniteDrawsInExceptionalBlocksEvenAtZeroScale() {
         for (double scale : new double[]{0, .2}) {
             var c = new VectorOperations.GbmCoefficients(100, 100, .03, scale);
