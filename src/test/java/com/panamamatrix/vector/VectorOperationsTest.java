@@ -2,6 +2,7 @@ package com.panamamatrix.vector;
 
 import com.panamamatrix.OptionParameters;
 import java.util.Arrays;
+import jdk.incubator.vector.FloatVector;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -91,7 +92,8 @@ class VectorOperationsTest {
             VectorOperations.terminalPrices(OPTION, prefix, prices);
             VectorOperations.callPayoffs(OPTION, prices, prices);
             double sum = VectorOperations.sumCallPayoffs(draws, n, coefficients);
-            assertEquals(VectorMathEngine.sumToDouble(prices), sum);
+            // The staged kernel uses JDK EXP, whose last bits can differ from the fused kernel.
+            assertEquals(VectorMathEngine.sumToDouble(prices), sum, n * 2e-5);
             double reference = 0.0;
             for (float draw : prefix) {
                 reference += Math.max(100.0 * Math.exp(.03 + .2 * draw) - 100.0, 0.0);
@@ -99,6 +101,34 @@ class VectorOperationsTest {
             assertEquals(reference, sum, n * 2e-5);
         }
         assertEquals(-2f, draws[0]);
+    }
+
+    @Test
+    void deterministicExponentialsStayWithinTheReferenceErrorEnvelope() {
+        float[] exponents = new float[8];
+        double relativeBound = 6 * 0x1p-24;
+        for (int index = 0; index < 200_000; index += exponents.length) {
+            for (int lane = 0; lane < exponents.length; lane++) {
+                exponents[lane] = (float) (-87.0 + 175.0 * (index + lane) / 199_999);
+            }
+            var result = VectorOperations.deterministicExp(
+                    FloatVector.fromArray(FloatVector.SPECIES_256, exponents, 0));
+            for (int lane = 0; lane < exponents.length; lane++) {
+                double expected = StrictMath.exp(exponents[lane]);
+                assertTrue(Float.isFinite(result.lane(lane))
+                                && result.lane(lane) >= Float.MIN_NORMAL,
+                        "fast exponential must remain finite and normal at " + exponents[lane]);
+                assertEquals(expected, result.lane(lane), expected * relativeBound);
+            }
+        }
+        float[] boundaries = {-103f, -88f, Math.nextDown(-87f), 0f, 88f, Math.nextUp(88f),
+                89f, Float.NaN};
+        var result = VectorOperations.deterministicExp(
+                FloatVector.fromArray(FloatVector.SPECIES_256, boundaries, 0));
+        for (int lane = 0; lane < boundaries.length; lane++) {
+            assertEquals(Float.floatToIntBits((float) StrictMath.exp(boundaries[lane])),
+                    Float.floatToIntBits(result.lane(lane)));
+        }
     }
 
     @Test
@@ -112,6 +142,54 @@ class VectorOperationsTest {
                 () -> VectorOperations.sumCallPayoffs(draws, 10, coefficients));
         assertThrows(IndexOutOfBoundsException.class,
                 () -> VectorOperations.sumCallPayoffs(draws, 11, coefficients));
+    }
+
+    @Test
+    void payoffClampPreservesPositiveSubnormalsAndClearsLosses() {
+        float min = Float.MIN_NORMAL;
+        for (float spot : new float[]{min, Math.nextUp(min), 1f, Float.MAX_VALUE}) {
+            for (float strike : new float[]{min, Math.nextUp(min), 1f, Float.MAX_VALUE}) {
+                var c = new VectorOperations.GbmCoefficients(spot, strike, 0, 0);
+                double expected = 9.0 * Math.max(spot - strike, 0f);
+                assertEquals(Double.doubleToRawLongBits(expected),
+                        Double.doubleToRawLongBits(VectorOperations.sumCallPayoffs(new float[9], 9, c)));
+            }
+        }
+    }
+
+    @Test
+    void widensEachPayoffLaneOnceAndPreservesTheReductionOrder() {
+        var c = new VectorOperations.GbmCoefficients(1, 1, 0, 1);
+        float[] draws = {40, -1, 1, 2, 3, 4, 5, 6, 1, 39, -2, 3, 4, 5, 6, 7,
+                2, 3, 4, 5, 6, 7, 8, 38, 1};
+        double[] lanes = new double[8];
+        for (int i = 0; i < 24; i += 8) {
+            FloatVector exp = VectorOperations.deterministicExp(
+                    FloatVector.fromArray(FloatVector.SPECIES_256, draws, i));
+            for (int lane = 0; lane < 8; lane++) {
+                lanes[lane] += Math.max(exp.lane(lane) - 1f, 0f);
+            }
+        }
+        double expected = 0.0;
+        for (int lane = 0; lane < 4; lane++) {
+            expected += lanes[lane] + lanes[lane + 4];
+        }
+        expected += VectorOperations.referenceExp(draws[24]) - 1f;
+        assertEquals(Double.doubleToRawLongBits(expected),
+                Double.doubleToRawLongBits(VectorOperations.sumCallPayoffs(draws, draws.length, c)));
+    }
+
+    @Test
+    void rejectsNonFiniteDrawsInExceptionalBlocksEvenAtZeroScale() {
+        for (double scale : new double[]{0, .2}) {
+            var c = new VectorOperations.GbmCoefficients(100, 100, .03, scale);
+            for (float bad : new float[]{Float.NaN, Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY}) {
+                float[] draws = new float[16];
+                draws[13] = bad;
+                assertTrue(VectorOperations.sumCallPayoffs(draws, 8, c) > 0.0);
+                assertThrows(IllegalArgumentException.class, () -> VectorOperations.sumCallPayoffs(draws, 16, c));
+            }
+        }
     }
 
     @Test
