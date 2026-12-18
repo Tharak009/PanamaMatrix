@@ -1,5 +1,6 @@
 #include "native_math.h"
 
+#include <float.h>
 #include <math.h>
 #include <stddef.h>
 
@@ -66,8 +67,16 @@ static double panama_discount_average(double average_payoff, double rate, double
         return NAN;
     }
 
-    double premium = average_payoff * exp(discount_exponent);
-    if (!isfinite(premium)) {
+    double discount_factor = exp(discount_exponent);
+    double premium;
+    if (isfinite(discount_factor) && discount_factor >= DBL_MIN) {
+        premium = average_payoff * discount_factor;
+    } else {
+        // Recover representable discounted payoffs when exp(-rate * maturity) is subnormal or zero.
+        premium = exp(log(average_payoff) + discount_exponent);
+    }
+
+    if (!isfinite(premium) || premium == 0.0) {
         return NAN;
     }
     return premium;
