@@ -1,0 +1,150 @@
+{
+  "java": "openjdk version \"25.0.5.1\" 2026-11-17 LTS\r\nOpenJDK Runtime Environment Microsoft-16142610 (build 25.0.5.1+2-LTS)\r\nOpenJDK 64-Bit Server VM Microsoft-16142610 (build 25.0.5.1+2-LTS, mixed mode, sharing)\r\n",
+  "cpu_log": "[0.009s][info][os,cpu] CPU: total 12 (initial active 12) (6 cores per cpu, 2 threads per core) family 6 model 151 stepping 2 microcode 0x3a, cx8, cmov, fxsr, ht, mmx, 3dnowpref, sse, sse2, sse3, ssse3, sse4.1, sse4.2, popcnt, lzcnt, tsc, tscinvbit, avx, avx2, aes, erms, clmul, bmi1, bmi2, adx, sha, fma, vzeroupper, clflush, clflushopt, clwb, hv, serialize, rdtscp, rdpid, fsrm, gfni, f16c, cet_ibt, cet_ss\n[0.009s][info][os,cpu] Processor Information for the first 12 processors :\n[0.009s][info][os,cpu]   Max Mhz: 2400, Current Mhz: 2400, Mhz Limit: 2400\nopenjdk version \"25.0.5.1\" 2026-11-17 LTS\r\nOpenJDK Runtime Environment Microsoft-16142610 (build 25.0.5.1+2-LTS)\r\nOpenJDK 64-Bit Server VM Microsoft-16142610 (build 25.0.5.1+2-LTS, mixed mode, sharing)\r\n",
+  "allowed_mask": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "topology": [
+    {
+      "id": 256,
+      "group": 0,
+      "logical": 0,
+      "core": 0,
+      "cache": 0,
+      "node": 0,
+      "efficiency": 1
+    },
+    {
+      "id": 257,
+      "group": 0,
+      "logical": 1,
+      "core": 0,
+      "cache": 0,
+      "node": 0,
+      "efficiency": 1
+    },
+    {
+      "id": 258,
+      "group": 0,
+      "logical": 2,
+      "core": 2,
+      "cache": 0,
+      "node": 0,
+      "efficiency": 1
+    },
+    {
+      "id": 259,
+      "group": 0,
+      "logical": 3,
+      "core": 2,
+      "cache": 0,
+      "node": 0,
+      "efficiency": 1
+    },
+    {
+      "id": 260,
+      "group": 0,
+      "logical": 4,
+      "core": 4,
+      "cache": 0,
+      "node": 0,
+      "efficiency": 1
+    },
+    {
+      "id": 261,
+      "group": 0,
+      "logical": 5,
+      "core": 4,
+      "cache": 0,
+      "node": 0,
+      "efficiency": 1
+    },
+    {
+      "id": 262,
+      "group": 0,
+      "logical": 6,
+      "core": 6,
+      "cache": 0,
+      "node": 0,
+      "efficiency": 1
+    },
+    {
+      "id": 263,
+      "group": 0,
+      "logical": 7,
+      "core": 6,
+      "cache": 0,
+      "node": 0,
+      "efficiency": 1
+    },
+    {
+      "id": 264,
+      "group": 0,
+      "logical": 8,
+      "core": 8,
+      "cache": 0,
+      "node": 0,
+      "efficiency": 0
+    },
+    {
+      "id": 265,
+      "group": 0,
+      "logical": 9,
+      "core": 9,
+      "cache": 0,
+      "node": 0,
+      "efficiency": 0
+    },
+    {
+      "id": 266,
+      "group": 0,
+      "logical": 10,
+      "core": 10,
+      "cache": 0,
+      "node": 0,
+      "efficiency": 0
+    },
+    {
+      "id": 267,
+      "group": 0,
+      "logical": 11,
+      "core": 11,
+      "cache": 0,
+      "node": 0,
+      "efficiency": 0
+    }
+  ],
+  "battery": {
+    "percent": 100,
+    "secsleft": -2,
+    "power_plugged": true
+  },
+  "plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+  "ram": {
+    "total": 16873545728,
+    "available": 4284272640,
+    "percent": 74.6,
+    "used": 12589273088,
+    "free": 4284272640
+  },
+  "wpr_status": "\nMicrosoft Windows Performance Recorder Version 10.0.26100 (CoreSystem)\nCopyright (c) 2024 Microsoft Corporation. All rights reserved.\n\nWPR is not recording\n",
+  "telemetry_limit": "WPR status only; no existing synchronized scheduler/power trace was active. No global trace started. Worker Java ID and epoch/uptime markers plus sampled process affinity/CPU/host load retained. No worker residency, ready time, effective frequency or thermal evidence.",
+  "large_initial_admitted": true,
+  "protocol_label": "PROSPECTIVE v3 8GB LOW-MEMORY QUALIFICATION",
+  "admission_mib": 2560,
+  "heap_flags": [
+    "-Xms256m",
+    "-Xmx1280m"
+  ]
+}
