@@ -5,6 +5,7 @@ import com.panamamatrix.ScalarMonteCarloPricer;
 import java.util.Objects;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.RecursiveAction;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /** Seeded European call pricing with a guarded float SIMD path and a double scalar fallback. */
 public final class VectorMonteCarloPricer {
@@ -147,19 +148,28 @@ public final class VectorMonteCarloPricer {
 
     /**
      * Split polar attempts, not Gaussian outputs. Rejection changes how many pairs a
-     * block produces, but each attempt consumes exactly two nextDouble calls. Drain
-     * blocks in stream order so the pricing kernel sees its original batch boundaries.
+     * chunk produces, but each attempt consumes exactly two nextDouble calls.
+     * Workers steal independent chunks from a shared atomic index to minimize
+     * hybrid P/E-core barrier straggling while draining chunks in exact stream order
+     * so the pricing kernel sees its original batch boundaries and bit-exact outputs.
      */
     static final class GaussianBatches {
         private static final int PARALLEL_THRESHOLD = 32_768;
-        private static final int MAX_BLOCKS = 4;
-        private static final int MIN_ATTEMPTS = 2_048;
-        private static final int MAX_ATTEMPTS = 8_192;
+        private static final int MAX_WORKERS = 16;
+        private static final int MAX_CHUNKS = 64;
+        private static final int MIN_ATTEMPTS = 512;
+        private static final int MAX_ATTEMPTS = 2_048;
 
         private final GaussianSequence stream;
-        private final PolarBlock[] blocks;
+        private final int workerCount;
+        private final float[][] chunkBuffers;
+        private final int[] chunkSizes;
+        private final long[] chunkSeeds;
+        private final double[] chunkMaxAbs;
+        private final AtomicInteger nextChunk = new AtomicInteger();
+        private int activeChunks;
         private int ungenerated;
-        private int blockIndex;
+        private int chunkIndex;
         private int offset;
         // Includes any buffered pairs. Only used for screening after the last draw.
         private double maxAbsDraw;
@@ -173,37 +183,75 @@ public final class VectorMonteCarloPricer {
             ungenerated = paths;
             int parallelism = paths < PARALLEL_THRESHOLD ? 1 : ForkJoinPool.getCommonPoolParallelism();
             if (parallelism <= 1) {
-                blocks = null;
+                workerCount = 0;
+                chunkBuffers = null;
+                chunkSizes = null;
+                chunkSeeds = null;
+                chunkMaxAbs = null;
                 return;
             }
-            // The caller participates. Reuse at most 256 KiB of float storage per request.
-            blocks = new PolarBlock[Math.min(MAX_BLOCKS, parallelism + 1)];
-            int capacity = 2 * attemptsPerBlock();
-            for (int i = 0; i < blocks.length; i++) {
-                blocks[i] = new PolarBlock(capacity);
+            // The caller participates alongside common-pool workers.
+            workerCount = Math.min(MAX_WORKERS, parallelism + 1);
+            int maxChunks = chooseChunkCount(paths);
+            if (maxChunks <= 0) {
+                chunkBuffers = null;
+                chunkSizes = null;
+                chunkSeeds = null;
+                chunkMaxAbs = null;
+                return;
             }
-            blockIndex = blocks.length;
+            int attempts = attemptsForChunks(paths, maxChunks);
+            if (attempts < MIN_ATTEMPTS) {
+                chunkBuffers = null;
+                chunkSizes = null;
+                chunkSeeds = null;
+                chunkMaxAbs = null;
+                return;
+            }
+            // Bounded total float buffer: at most 64 * 4096 * 4 B = 1 MiB per request.
+            int capacity = 2 * attempts;
+            chunkBuffers = new float[maxChunks][capacity];
+            chunkSizes = new int[maxChunks];
+            chunkSeeds = new long[maxChunks];
+            chunkMaxAbs = new double[maxChunks];
+            activeChunks = 0;
+            chunkIndex = 0;
         }
 
-        private int attemptsPerBlock() {
-            // Leave enough paths for every candidate to succeed, even in the last group.
-            return Math.min(MAX_ATTEMPTS, Integer.highestOneBit(ungenerated / (2 * blocks.length)));
+        private int chooseChunkCount(int remainingPaths) {
+            int maxTotalAttempts = remainingPaths / 2;
+            int byMin = maxTotalAttempts / MIN_ATTEMPTS;
+            if (byMin < workerCount) {
+                return byMin >= 2 ? Integer.highestOneBit(byMin) : 0;
+            }
+            int target = Math.min(MAX_CHUNKS, Math.max(workerCount * 4, workerCount));
+            return Math.min(target, byMin);
+        }
+
+        private static int attemptsForChunks(int remainingPaths, int chunks) {
+            // Leave enough paths for every candidate to succeed, even in the last wave.
+            int perChunk = (remainingPaths / 2) / chunks;
+            int pow2 = Integer.highestOneBit(perChunk);
+            return Math.min(MAX_ATTEMPTS, pow2);
         }
 
         void fill(float[] draws, int length) {
             int i = 0;
-            while (i < length && blocks != null) {
-                if (blockIndex == blocks.length && !generateBlocks()) {
+            while (i < length && chunkBuffers != null) {
+                if (chunkIndex == activeChunks && !generateBlocks()) {
                     break;
                 }
-                PolarBlock block = blocks[blockIndex];
-                int count = Math.min(length - i, block.size - offset);
-                System.arraycopy(block.values, offset, draws, i, count);
-                offset += count;
-                i += count;
-                if (offset == block.size) {
+                float[] values = chunkBuffers[chunkIndex];
+                int size = chunkSizes[chunkIndex];
+                int count = Math.min(length - i, size - offset);
+                if (count > 0) {
+                    System.arraycopy(values, offset, draws, i, count);
+                    offset += count;
+                    i += count;
+                }
+                if (offset == size) {
                     offset = 0;
-                    blockIndex++;
+                    chunkIndex++;
                 }
             }
             // Small requests and the final partial group retain the serial spare cache.
@@ -215,58 +263,84 @@ public final class VectorMonteCarloPricer {
         }
 
         private boolean generateBlocks() {
-            int attempts = attemptsPerBlock();
+            int chunks = Math.min(chunkBuffers.length, chooseChunkCount(ungenerated));
+            if (chunks < 2) {
+                return false;
+            }
+            int attempts = Math.min(chunkBuffers[0].length / 2, attemptsForChunks(ungenerated, chunks));
             if (attempts < MIN_ATTEMPTS) {
                 return false;
             }
             // Square the affine LCG transition modulo 2^48 until it spans one
-            // power-of-two block. Each polar attempt takes four state transitions.
+            // power-of-two chunk. Each polar attempt takes four state transitions.
             long multiplier = GaussianSequence.MULTIPLIER;
             long addend = GaussianSequence.ADDEND;
             for (int steps = 1; steps < 4 * attempts; steps *= 2) {
                 addend = ((multiplier + 1) * addend) & GaussianSequence.MASK;
                 multiplier = (multiplier * multiplier) & GaussianSequence.MASK;
             }
-            for (PolarBlock block : blocks) {
-                block.reinitialize();
-                block.attempts = attempts;
-                block.source.seed = stream.seed;
+            for (int i = 0; i < chunks; i++) {
+                chunkSeeds[i] = stream.seed;
                 stream.seed = (stream.seed * multiplier + addend) & GaussianSequence.MASK;
             }
-            RecursiveAction.invokeAll(blocks);
-            for (PolarBlock block : blocks) {
-                ungenerated -= block.size;
-                maxAbsDraw = Math.max(maxAbsDraw, block.maxAbs);
+            nextChunk.set(0);
+            int workers = Math.min(workerCount, chunks);
+            PolarBlock[] tasks = new PolarBlock[workers];
+            for (int w = 0; w < workers; w++) {
+                // Reuse preallocated float[] buffers, never ForkJoinTask identity.
+                tasks[w] = new PolarBlock(nextChunk, chunks, attempts, chunkSeeds, chunkBuffers, chunkSizes, chunkMaxAbs);
             }
-            blockIndex = 0;
+            RecursiveAction.invokeAll(tasks);
+            for (int i = 0; i < chunks; i++) {
+                ungenerated -= chunkSizes[i];
+                maxAbsDraw = Math.max(maxAbsDraw, chunkMaxAbs[i]);
+            }
+            activeChunks = chunks;
+            chunkIndex = 0;
+            offset = 0;
             return true;
         }
     }
 
     private static final class PolarBlock extends RecursiveAction {
         private final GaussianSequence source = new GaussianSequence(0);
-        private final float[] values;
-        private int attempts;
-        private int size;
-        private double maxAbs;
+        private final AtomicInteger nextChunk;
+        private final int chunkCount;
+        private final int attempts;
+        private final long[] seeds;
+        private final float[][] buffers;
+        private final int[] sizes;
+        private final double[] maxAbs;
 
-        PolarBlock(int capacity) {
-            values = new float[capacity];
+        PolarBlock(AtomicInteger nextChunk, int chunkCount, int attempts,
+                   long[] seeds, float[][] buffers, int[] sizes, double[] maxAbs) {
+            this.nextChunk = nextChunk;
+            this.chunkCount = chunkCount;
+            this.attempts = attempts;
+            this.seeds = seeds;
+            this.buffers = buffers;
+            this.sizes = sizes;
+            this.maxAbs = maxAbs;
         }
 
         @Override
         protected void compute() {
-            int n = 0;
-            double peak = 0.0;
-            for (int i = 0; i < attempts; i++) {
-                if (source.tryPair()) {
-                    values[n++] = (float) source.first;
-                    values[n++] = (float) source.second;
-                    peak = Math.max(peak, Math.max(Math.abs(source.first), Math.abs(source.second)));
+            int idx;
+            while ((idx = nextChunk.getAndIncrement()) < chunkCount) {
+                source.seed = seeds[idx];
+                float[] values = buffers[idx];
+                int n = 0;
+                double peak = 0.0;
+                for (int i = 0; i < attempts; i++) {
+                    if (source.tryPair()) {
+                        values[n++] = (float) source.first;
+                        values[n++] = (float) source.second;
+                        peak = Math.max(peak, Math.max(Math.abs(source.first), Math.abs(source.second)));
+                    }
                 }
+                sizes[idx] = n;
+                maxAbs[idx] = peak;
             }
-            size = n;
-            maxAbs = peak;
         }
     }
 }

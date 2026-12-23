@@ -6,7 +6,6 @@ import jdk.incubator.vector.DoubleVector;
 import jdk.incubator.vector.FloatVector;
 import jdk.incubator.vector.IntVector;
 import jdk.incubator.vector.VectorOperators;
-import jdk.incubator.vector.VectorShuffle;
 import jdk.incubator.vector.VectorSpecies;
 
 /**
@@ -18,11 +17,16 @@ import jdk.incubator.vector.VectorSpecies;
  */
 public final class VectorOperations {
     private static final VectorSpecies<Float> SPECIES = FloatVector.SPECIES_256;
-    private static final VectorShuffle<Float> HIGH_TO_LOW = SPECIES.iotaShuffle(4, 1, true);
+    private static final VectorSpecies<Double> DOUBLE_SPECIES = DoubleVector.SPECIES_256;
+    private static final VectorSpecies<Integer> INT_SPECIES = IntVector.SPECIES_256;
     // Build immutable vector splats once instead of recreating them for each block.
     private static final FloatVector LOG2_E = FloatVector.broadcast(SPECIES, 1.4426950408889634f);
-    private static final FloatVector LN2_HIGH = FloatVector.broadcast(SPECIES, 0x1.62e4p-1f);
-    private static final FloatVector LN2_LOW = FloatVector.broadcast(SPECIES, 1.428606765330187e-6f);
+    private static final FloatVector NEG_LN2_HIGH = FloatVector.broadcast(SPECIES, -0x1.62e4p-1f);
+    private static final FloatVector NEG_LN2_LOW = FloatVector.broadcast(SPECIES, -1.428606765330187e-6f);
+    private static final IntVector SIGN_MASK = IntVector.broadcast(INT_SPECIES, Integer.MIN_VALUE);
+    private static final IntVector ABS_MASK = IntVector.broadcast(INT_SPECIES, 0x7fffffff);
+    private static final IntVector HALF_BITS = IntVector.broadcast(INT_SPECIES, 0x3f000000);
+    private static final IntVector EXP_BIAS = IntVector.broadcast(INT_SPECIES, 127);
     private static final FloatVector C8 = FloatVector.broadcast(SPECIES, 1f / 40320f);
     private static final FloatVector C7 = FloatVector.broadcast(SPECIES, 1f / 5040f);
     private static final FloatVector C6 = FloatVector.broadcast(SPECIES, 1f / 720f);
@@ -165,32 +169,71 @@ public final class VectorOperations {
         float strike = (float) coefficients.strike();
         float drift = (float) coefficients.drift();
         float scale = (float) coefficients.scale();
-        var doubles = DoubleVector.SPECIES_256;
+        var doubles = DOUBLE_SPECIES;
         DoubleVector low = DoubleVector.zero(doubles);
         DoubleVector high = DoubleVector.zero(doubles);
+        int zMaxBits = Float.floatToRawIntBits(safeAbsDrawLimit(spot, drift, scale));
         int bound = SPECIES.loopBound(length);
+        int unrollBound = (bound / 16) * 16;
         int i = 0;
+        // Two-way interleaved fused loop: one combined integer-max range check
+        // guarantees finite draws, fast-exp domain, and normal finite terminal prices
+        // with zero scratch allocation and exact lane-wise double accumulation order.
+        for (; i < unrollBound; i += 16) {
+            FloatVector z0 = FloatVector.fromArray(SPECIES, draws, i);
+            FloatVector z1 = FloatVector.fromArray(SPECIES, draws, i + 8);
+            IntVector maxAbs = z0.reinterpretAsInts().and(ABS_MASK)
+                    .max(z1.reinterpretAsInts().and(ABS_MASK));
+            FloatVector p0;
+            FloatVector p1;
+            if (maxAbs.compare(VectorOperators.LE, zMaxBits).allTrue()) {
+                FloatVector e0 = z0.fma(scale, drift);
+                FloatVector e1 = z1.fma(scale, drift);
+                FloatVector sh0 = e0.reinterpretAsInts().and(SIGN_MASK).or(HALF_BITS).reinterpretAsFloats();
+                FloatVector sh1 = e1.reinterpretAsInts().and(SIGN_MASK).or(HALF_BITS).reinterpretAsFloats();
+                IntVector pw0 = (IntVector) e0.fma(LOG2_E, sh0).convert(VectorOperators.F2I, 0);
+                IntVector pw1 = (IntVector) e1.fma(LOG2_E, sh1).convert(VectorOperators.F2I, 0);
+                FloatVector pf0 = (FloatVector) pw0.convert(VectorOperators.I2F, 0);
+                FloatVector pf1 = (FloatVector) pw1.convert(VectorOperators.I2F, 0);
+                // fma(p, -ln2, e) is bit-identical to fma(-p, ln2, e) in IEEE 754.
+                FloatVector r0 = pf0.fma(NEG_LN2_HIGH, e0);
+                FloatVector r1 = pf1.fma(NEG_LN2_HIGH, e1);
+                r0 = pf0.fma(NEG_LN2_LOW, r0);
+                r1 = pf1.fma(NEG_LN2_LOW, r1);
+                p0 = C8.fma(r0, C7);
+                p1 = C8.fma(r1, C7);
+                p0 = p0.fma(r0, C6);
+                p1 = p1.fma(r1, C6);
+                p0 = p0.fma(r0, C5);
+                p1 = p1.fma(r1, C5);
+                p0 = p0.fma(r0, C4);
+                p1 = p1.fma(r1, C4);
+                p0 = p0.fma(r0, C3);
+                p1 = p1.fma(r1, C3);
+                p0 = p0.fma(r0, C2);
+                p1 = p1.fma(r1, C2);
+                p0 = p0.fma(r0, C1);
+                p1 = p1.fma(r1, C1);
+                p0 = p0.fma(r0, C1);
+                p1 = p1.fma(r1, C1);
+                FloatVector sc0 = pw0.add(EXP_BIAS).lanewise(VectorOperators.LSHL, 23).reinterpretAsFloats();
+                FloatVector sc1 = pw1.add(EXP_BIAS).lanewise(VectorOperators.LSHL, 23).reinterpretAsFloats();
+                p0 = p0.mul(sc0).mul(spot).sub(strike).reinterpretAsInts().max(0).reinterpretAsFloats();
+                p1 = p1.mul(sc1).mul(spot).sub(strike).reinterpretAsInts().max(0).reinterpretAsFloats();
+            } else {
+                p0 = checkedPayoffBlock(z0, spot, strike, drift, scale, i);
+                p1 = checkedPayoffBlock(z1, spot, strike, drift, scale, i + 8);
+            }
+            low = low.add((DoubleVector) p0.convertShape(VectorOperators.F2D, doubles, 0))
+                    .add((DoubleVector) p1.convertShape(VectorOperators.F2D, doubles, 0));
+            high = high.add((DoubleVector) p0.convertShape(VectorOperators.F2D, doubles, 1))
+                    .add((DoubleVector) p1.convertShape(VectorOperators.F2D, doubles, 1));
+        }
         for (; i < bound; i += SPECIES.length()) {
             FloatVector z = FloatVector.fromArray(SPECIES, draws, i);
-            FloatVector exponents = z.fma(scale, drift);
-            // A non-finite draw cannot yield a finite FMA, even at zero scale.
-            // The fast interval also guarantees a normal, finite exponential.
-            FloatVector exponential = isFastExpRange(exponents)
-                    ? deterministicExpFast(exponents)
-                    : checkedReferenceExp(z, exponents, i);
-            FloatVector stock = exponential.mul(spot);
-            if (!stock.compare(VectorOperators.GE, Float.MIN_NORMAL)
-                    .and(stock.test(VectorOperators.IS_FINITE)).allTrue()) {
-                throw new UnsupportedFloatPath("Terminal price outside the normal float range at block " + i);
-            }
-            // Both prices are positive finite floats, so the difference is finite.
-            // Negative floats (including -0) have negative signed bits. Integer max
-            // clears those lanes to +0 and preserves every positive float exactly.
-            FloatVector payoff = stock.sub(strike).reinterpretAsInts().max(0).reinterpretAsFloats();
+            FloatVector payoff = checkedPayoffBlock(z, spot, strike, drift, scale, i);
             low = low.add((DoubleVector) payoff.convertShape(VectorOperators.F2D, doubles, 0));
-            // Move lanes 4..7 to the bottom before widening; keep the original sum order.
-            high = high.add((DoubleVector) payoff.rearrange(HIGH_TO_LOW)
-                    .convertShape(VectorOperators.F2D, doubles, 0));
+            high = high.add((DoubleVector) payoff.convertShape(VectorOperators.F2D, doubles, 1));
         }
         DoubleVector lanes = low.add(high);
         double sum = ((lanes.lane(0) + lanes.lane(1)) + lanes.lane(2)) + lanes.lane(3);
@@ -261,15 +304,46 @@ public final class VectorOperations {
         return deterministicExpFast(exponents);
     }
 
+    private static float safeAbsDrawLimit(float spot, float drift, float scale) {
+        if (!(scale > 0f)) {
+            return -1f;
+        }
+        double loSafe = Math.max(-87.0, Math.log((double) Float.MIN_NORMAL / spot) + 1.0);
+        double hiSafe = Math.min(88.0, Math.log((double) Float.MAX_VALUE / spot) - 1.0);
+        if (!(loSafe < drift && drift < hiSafe)) {
+            return -1f;
+        }
+        double limit = Math.min((drift - loSafe) / scale, (hiSafe - drift) / scale) * 0.99;
+        if (!(limit > 0.0) || !Double.isFinite(limit)) {
+            return -1f;
+        }
+        return (float) Math.min(limit, 1e30);
+    }
+
+    private static FloatVector checkedPayoffBlock(
+            FloatVector z, float spot, float strike, float drift, float scale, int index) {
+        FloatVector exponents = z.fma(scale, drift);
+        FloatVector exponential = isFastExpRange(exponents)
+                ? deterministicExpFast(exponents)
+                : checkedReferenceExp(z, exponents, index);
+        FloatVector stock = exponential.mul(spot);
+        if (!stock.compare(VectorOperators.GE, Float.MIN_NORMAL)
+                .and(stock.test(VectorOperators.IS_FINITE)).allTrue()) {
+            throw new UnsupportedFloatPath("Terminal price outside the normal float range at block " + index);
+        }
+        // Clear negative signed float bits to +0, preserving positive payoffs.
+        return stock.sub(strike).reinterpretAsInts().max(0).reinterpretAsFloats();
+    }
+
     private static FloatVector deterministicExpFast(FloatVector exponents) {
         FloatVector signedHalf = exponents.reinterpretAsInts()
-                .and(Integer.MIN_VALUE).or(0x3f000000).reinterpretAsFloats();
+                .and(SIGN_MASK).or(HALF_BITS).reinterpretAsFloats();
         IntVector power = (IntVector) exponents.fma(LOG2_E, signedHalf)
                 .convert(VectorOperators.F2I, 0);
-        FloatVector negativePower = ((FloatVector) power.convert(VectorOperators.I2F, 0)).neg();
+        FloatVector powerFloat = (FloatVector) power.convert(VectorOperators.I2F, 0);
         // Form x - n*ln(2) with two fused operations, retaining the low part.
-        FloatVector remainder = negativePower.fma(LN2_HIGH, exponents);
-        remainder = negativePower.fma(LN2_LOW, remainder);
+        FloatVector remainder = powerFloat.fma(NEG_LN2_HIGH, exponents);
+        remainder = powerFloat.fma(NEG_LN2_LOW, remainder);
         FloatVector polynomial = C8.fma(remainder, C7)
                 .fma(remainder, C6)
                 .fma(remainder, C5)
@@ -278,7 +352,7 @@ public final class VectorOperations {
                 .fma(remainder, C2)
                 .fma(remainder, C1)
                 .fma(remainder, C1);
-        FloatVector scale = power.add(127).lanewise(VectorOperators.LSHL, 23).reinterpretAsFloats();
+        FloatVector scale = power.add(EXP_BIAS).lanewise(VectorOperators.LSHL, 23).reinterpretAsFloats();
         return polynomial.mul(scale);
     }
 
