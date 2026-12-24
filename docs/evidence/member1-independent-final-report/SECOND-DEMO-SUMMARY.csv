@@ -1,0 +1,9 @@
+sub_campaign,workload_type,paths,heap_flags,admission_req,completed_pairs,eligible_pairs,scalar_min_ms,scalar_max_ms,scalar_median_ms,vector_min_ms,vector_max_ms,vector_median_ms,median_speedup_exact,ci_95_low,ci_95_high,official_4x,personal_6x,notes
+math,CorrectedMath,100003,-Xms256m -Xmx256m,none,5,5,0.485,0.491,0.487,0.066,0.073,0.069,7.015968,6.645775,7.436474,PASS,PASS,0xFF [0..7]; 0 measured GC pauses; exact bits
+math,CorrectedMath,1000000,-Xms256m -Xmx256m,none,5,5,4.845,4.984,4.860,0.679,0.716,0.687,7.067473,6.773125,7.297400,PASS,PASS,0xFF [0..7]; 0 measured GC pauses; exact bits
+math,CorrectedMath,10000000,-Xms256m -Xmx256m,none,5,5,49.012,49.662,49.345,7.043,7.459,7.346,6.741895,6.567662,7.031947,PASS,PASS,0xFF [0..7]; 0 measured GC pauses; exact bits
+math,CorrectedMath,100000000,-Xms1g -Xmx1g,2.00 GiB,5,5,491.789,497.000,495.424,71.212,75.957,73.898,6.704133,6.503464,6.976856,PASS,PASS,0xFF [0..7]; admitted 5.79 GiB; 0 measured GC pauses; exact bits
+pricing-standard,PublicPricing,100003,-Xms256m -Xmx256m,768 MiB,5,5,5.310,5.363,5.341,0.707,0.718,0.715,7.478278,7.402,7.552,PASS,N/A,0xFF [0..7]; 8 available CPUs / 7 FJP / 8 Gaussian workers
+pricing-standard,PublicPricing,1000000,-Xms256m -Xmx256m,768 MiB,5,5,52.923,53.149,52.987,6.175,6.253,6.204,8.543506,8.480,8.592,PASS,N/A,0xFF [0..7]; 8 available CPUs / 7 FJP / 8 Gaussian workers
+pricing-standard,PublicPricing,10000000,-Xms256m -Xmx256m,768 MiB,5,5,529.213,536.486,531.894,61.327,62.835,61.906,8.548689,8.505,8.663,PASS,N/A,0xFF [0..7]; 8 available CPUs / 7 FJP / 8 Gaussian workers
+pricing-100m-lowmem,PublicPricing,100000000,-Xms256m -Xmx1280m,2.50 GiB,5,5,5281.422,5323.061,5302.923,612.058,624.499,615.085,8.628321,8.499,8.704,PASS,N/A,0xFF [0..7]; admitted 5.64 GiB; 0 vector Full GCs; 30 scalar Full GCs

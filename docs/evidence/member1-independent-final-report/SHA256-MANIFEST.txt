@@ -1,0 +1,13 @@
+17756c8314d4c8827b6de3f966eddc0c8d099d807c8dacd14262896eaad72d28  src/main/java/com/panamamatrix/vector/VectorOperations.java
+6389f9ced29c0739a917fdd22167edc33bfcfcad6818713fa50f2d8b11b3102d  src/main/java/com/panamamatrix/vector/VectorMonteCarloPricer.java
+adec278074d3dac2b8caeb9f91a2f80694c9efbf7ca6a106480cc4af935add9d  src/main/java/com/panamamatrix/OptionParameters.java
+3fcb7088857c93d92b07a34dc452126a89e1acbe20149ffed9736fc278645b0c  src/main/java/com/panamamatrix/ScalarMonteCarloPricer.java
+24fa06fc6fe6d9a3bf39373a869d27a9b869a41b684827ac6183307c96c2933e  src/main/java/com/panamamatrix/vector/VectorMathEngine.java
+c23a7cd215b8d2727f37c72ad77b674aee788b1a678e339f1547351596116875  docs/evidence/member1-independent-final-report/MEMBER1-INDEPENDENT-FINAL-REPORT.md
+3d3de5b1997168150296250cc32b22176816753c9398a462bf033290fbd732b8  docs/evidence/member1-independent-final-report/README.md
+bfcdc7481385a9512025155245cd37c75469ca042f64522dd81a5e60de83e8f2  docs/evidence/member1-independent-final-report/SECOND-DEMO-SUMMARY.csv
+07eddd51d9e05c57bb9b2af1ea62820f97029036045757e3c426bcd67c63bb2d  docs/evidence/member1-independent-final-report/FIRST-VS-SECOND-COMPARISON.csv
+bad563283827fe3b24940df0b51ba868465f1ad1d212da0d4bed4d8d922dc1eb  docs/evidence/member1-independent-final-report/SECOND-DEMO-AUDIT-SUMMARY.json
+
+# External SECOND demonstration launcher (not stored in Git)
+48007a1084c0fce3b0e1cbd3fca713b0666af32421c0a2c8b7d51d974047249e  D:/panamatrix-v3-second-demo-pcore/pcore_spawn.py
