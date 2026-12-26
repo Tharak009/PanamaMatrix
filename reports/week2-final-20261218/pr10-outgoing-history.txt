@@ -1,0 +1,43 @@
+73fbd958fa4c2ac5b1741e28f2c94caa891a4831 Tharak009 2026-12-18T22:54:20+05:30 Merge remote-tracking branch 'origin/Member-C-Yash' into codex/week2-final-review
+4838ac2d20ae79556f7781862e338d1c122c6863 Tharak009 2026-12-18T22:53:37+05:30 Merge remote-tracking branch 'origin/Member-B-Thilak' into codex/week2-final-review
+783c3d0133fe6ef43648867fd1188510570d8706 Yash-Marathe91 2026-12-18T20:54:26+05:30 docs: document native library build and usage
+241006ef78cb2d43e4d20edc9b163af67f84888c thilakch95-gif 2026-12-18T16:06:40+05:30 perf(vector): optimize SIMD payoff clamping and lane widening
+561fa1a74534aa4be51ad1ecad3df07da6905d99 Yash-Marathe91 2026-12-17T23:27:21+05:30 test: validate native function outputs
+ce525740f589091cc8207ef93d40f1865280e453 thilakch95-gif 2026-12-17T10:52:27+05:30 perf(vector): parallelize seeded Gaussian batches for SIMD pricing
+4c7d5c1d63e4f597ededca0e59ed1b7a49d54f4e thilakch95-gif 2026-12-17T03:48:33+05:30 Fix JIT compilation probe output parsing in vector pricing tests
+71b5bc26e0e7273d8121743676d4e174da48ce98 thilakch95-gif 2026-12-17T02:41:49+05:30 Optimize seeded Gaussian generation for SIMD Monte Carlo pricing
+65ccfa6651402067645733a163b420997cd3111e Tharak009 2026-12-16T22:37:34+05:30 test(benchmark): verify Day 6 vector repeatability and integration evidence
+a7f83f07eee274904e71d646047f8febe4daccb8 Yash-Marathe91 2026-12-16T20:05:53+05:30 feat: connect Java pricing engine with native functions
+7ca65d688e1b320c6fa7e2fa052ea36560306c51 thilakch95-gif 2026-12-16T18:29:40+05:30 Week 2 Day 5: Stabilize deterministic SIMD pricing
+161111f481dfc9bc37ac1843b90cec6ff26d41c6 Tharak009 2026-12-15T23:55:33+05:30 feat(report): export preliminary Week 2 benchmark and trial CSVs
+2e9dd1cfd587d0efd5497ecd9b6a84133524f18d Tharak009 2026-12-15T23:46:28+05:30 docs: record diagnostic JFR profile and vector review handoff
+77d29c9951f8702f31cda85e432d2dd8ff45be50 Tharak009 2026-12-15T23:34:35+05:30 docs: record Week 2 candidate measurements and acceptance blockers
+11094a5c841b68b93d18b1822f2f174ff6250493 Tharak009 2026-12-15T23:34:33+05:30 test: apply declared premium budget across vector compilation tiers
+37eb1c1e1cc4b36f85f1a549e9a2ec91e21d5387 Tharak009 2026-12-15T23:32:00+05:30 feat(benchmark): measure prepared math and guarded SIMD pricing
+8f27fed9eb001d46f348d8624b42ef7f61371f70 Tharak009 2026-12-15T23:30:02+05:30 Merge Yash native loader for local Week 2 review
+4424ed3f11aef7111ed39ef72d1bc1de9b9971c2 Tharak009 2026-12-15T23:30:02+05:30 build: enable Java 25 vector module for integration verification
+788d2f16130b3a8dd921659ba9ed4523bd45697e Tharak009 2026-12-15T23:29:08+05:30 Merge Thilak vector pricing for local Week 2 review
+3e57352d7698702e04e262becd5f40c1a460a9b6 Tharak009 2026-12-15T23:29:08+05:30 Merge reviewed tolerance reporting into Week 2 candidate
+149ac3e369a0786ff6963c6b4958a0f7b38710ce Tharak009 2026-12-15T23:29:07+05:30 fix(benchmark): retain tolerance assessment in comparison reports
+5f9c783d95240e9abdaaeb3bdd512d1861051b94 Yash-Marathe91 2026-12-15T21:39:02+05:30 feat: implement Java native library loader
+29fb8004f558896bb87dea0da0ef425396ed56ff thilakch95-gif 2026-12-15T21:14:02+05:30 test(vector): verify pricing across batch and precision boundaries
+eda9e1b15ebb138e7978bcb91fec2b37af017feb thilakch95-gif 2026-12-15T21:13:36+05:30 feat(vector): price seeded Monte Carlo calls in reusable batches
+0a105d1d805552bfd0bef7fc842f576f2ce62f6d thilakch95-gif 2026-12-15T21:13:08+05:30 feat(vector): fuse GBM payoff calculation and reduction
+26f9f2b14792291161b84324dbc4ae572cb91c37 thilakch95-gif 2026-12-15T19:38:01+05:30 feat(vector): compute GBM terminal prices and call payoffs
+dbbd39f4b46e52b2191ad877bf1e6fe986b2ea24 thilakch95-gif 2026-12-15T19:37:36+05:30 feat(vector): widen float lanes before payoff reduction
+90be175af2f3cf7ad6c2bfeb024e7ca082361188 thilakch95-gif 2026-12-15T19:37:19+05:30 feat(vector): clamp negative payoff values to zero
+bbfe27371f0a8d1c7b999a1d49d286f60a47bb7b thilakch95-gif 2026-12-15T19:37:01+05:30 feat(vector): compute exponential values in SIMD blocks
+b1c9300a174a27bf8898a6294cd6e75c9642c2d8 thilakch95-gif 2026-12-15T19:36:42+05:30 test(vector): distinguish lane order and fused rounding
+20bd028dc5b56cba6d873bd71865389e208b4471 thilakch95-gif 2026-12-14T21:40:45+05:30 test(vector): verify fused scale-and-add behavior
+eaed43cb83c206f1dfa08e9ed215892ea1bb336d thilakch95-gif 2026-12-14T21:39:22+05:30 feat(vector): add fused GBM scale-and-add
+8867eafdd6c86edbdb8529655a91ca0c5e0105b0 thilakch95-gif 2026-12-14T21:37:35+05:30 test(vector): verify addition blocks, tails, and inputs
+73487543264fd82f78b0093d57b55c94e3850c8b Yash-Marathe91 2026-12-14T21:35:56+05:30 build: configure native shared library compilation
+59cf15e4271a14aaab3eb725aa5214377efa076e thilakch95-gif 2026-12-14T21:29:46+05:30 feat(vector): add SIMD array addition
+615f32ba933e5f5168ceb3b8b07c1c1f8839b5a9 Yash-Marathe91 2026-12-13T23:13:33+05:30 feat: implement native C mathematical functions
+5cba0fa8ee09de935e61d0d85dc21a163272c419 Yash-Marathe91 2026-12-13T23:11:18+05:30 Merge remote-tracking branch 'origin/main' into Member-C-Yash
+137b2e9ad4bda56dc08dce64ec166506dc29b35e thilakch95-gif 2026-12-13T20:46:23+05:30 test(vector): cover multiplication tails and input validation
+17c5a26244986ec05e64d7813f0343b169c10d53 thilakch95-gif 2026-12-13T20:43:51+05:30 test(vector): verify full-block multiplication
+b7064433f03855be2a195f98c7ba92466fc11acd thilakch95-gif 2026-12-13T20:41:19+05:30 feat(vector): add FloatVector multiplication kernel
+43e2b5c6fbc650e21674999449eecb4516b076ad thilakch95-gif 2026-12-12T23:31:14+05:30 Document Java-to-C native integration plan
+6690cf64013abca596bd624e8a48646c1520fe06 Tharak009 2026-12-12T22:34:54+05:30 Merge pull request #9 from Tharak009/testing-integration
+a475aec131e6f62ec046a053b8ae76883d7cd793 Yash-Marathe91 2026-12-12T22:19:48+05:30 docs: document Java Vector API implementation approach

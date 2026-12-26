@@ -1,0 +1,13 @@
+PanamaMatrix Week 1 scalar pricing baseline
+Run started at 2026-12-16T22:35:32.555481700+05:30[Asia/Calcutta]
+Java 25.0.5.1+2-LTS (Microsoft), Windows 11 10.0 amd64
+JVM processors: 8, max heap: 2101346304 bytes
+JVM arguments: []
+Garbage collectors: [G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+OptionParameters[currentStockPrice=100.0, strikePrice=100.0, annualRiskFreeRate=0.05, annualVolatility=0.2, timeToMaturityYears=1.0], seed 42, counts [1000, 10000, 100000, 1000000], 3 warm-up and 5 measured rounds per count
+       Paths  Warm-up  Measured     Est. premium     Min (ms)     Max (ms)     Avg (ms)  Median (ms) Throughput (paths/s)
+       1,000        3         5    11.1372444968     0.618800     0.801000     0.723740     0.715200       1,381,711.66
+      10,000        3         5    10.5396420397     2.325300     7.791300     4.906020     5.181400       2,038,312.11
+     100,000        3         5    10.4450640695    16.046800    19.363100    17.821380    18.144500       5,611,237.74
+   1,000,000        3         5    10.4444014663   144.560500   225.137100   175.622620   179.136200       5,694,027.34
+Reports written to D:\PanaMatrix\target\day6-reproduction

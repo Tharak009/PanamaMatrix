@@ -1,0 +1,7 @@
+Allocated memory: 1048576 bytes (262144 floats)
+Index 0 (byte offset 0): 100.5
+Index 1 (byte offset 4): 120.3
+Middle index 131072 (byte offset 524288): 256.75
+Last index 262143 (byte offset 1048572): 999.25
+Read verification: PASSED
+Arena closed: SUCCESS

@@ -1,0 +1,13 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+reports\week2-review\jvm-1\pricing paths=1000 mean_speedup=0.073228 error=4.67694043e-08 accepted=true run=d6c1e6ae-d814-418d-9e02-7a2a08e2caa7
+reports\week2-review\jvm-1\pricing paths=10000 mean_speedup=0.380424 error=2.41290827e-08 accepted=true run=d6c1e6ae-d814-418d-9e02-7a2a08e2caa7
+reports\week2-review\jvm-1\pricing paths=100000 mean_speedup=1.509450 error=8.76274715e-08 accepted=true run=d6c1e6ae-d814-418d-9e02-7a2a08e2caa7
+reports\week2-review\jvm-1\pricing paths=1000000 mean_speedup=1.400432 error=8.24728481e-08 accepted=true run=d6c1e6ae-d814-418d-9e02-7a2a08e2caa7
+reports\week2-review\jvm-1\math-double-1000 paths=1000 mean_speedup=0.389021 error=1.04828750e-08 accepted=true run=57ae8e17-16eb-4ce8-bcdd-e629b3546289
+reports\week2-review\jvm-1\math-float-1000 paths=1000 mean_speedup=0.454637 error=0.00000000 accepted=true run=9807d036-482e-4109-bf0e-7171060462b0
+reports\week2-review\jvm-1\math-double-10000 paths=10000 mean_speedup=0.198288 error=5.02553696e-08 accepted=true run=7c1fbc29-d6ee-49a2-bb88-cebdf339c8f2
+reports\week2-review\jvm-1\math-float-10000 paths=10000 mean_speedup=0.309376 error=0.00000000 accepted=true run=97ecb337-1efc-4e17-b1e6-c853e662464d
+reports\week2-review\jvm-1\math-double-100000 paths=100000 mean_speedup=2.318695 error=8.76273472e-08 accepted=true run=b5bae40a-8161-499d-8563-a2b0e1b529ba
+reports\week2-review\jvm-1\math-float-100000 paths=100000 mean_speedup=2.212714 error=1.23374218e-08 accepted=true run=0879f73e-ff5e-4b39-af7a-e28ed15a1fd7
+reports\week2-review\jvm-1\math-double-1000000 paths=1000000 mean_speedup=1.974633 error=8.24725177e-08 accepted=true run=492e25c1-e44a-4bbb-90dc-dc4a284af05f
+reports\week2-review\jvm-1\math-float-1000000 paths=1000000 mean_speedup=2.374179 error=5.27644595e-09 accepted=true run=26764624-6de4-4e3b-9582-3cdd2d16c919

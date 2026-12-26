@@ -1,0 +1,21 @@
+run_id,simulation_count,role,implementation_name,measured_trial,elapsed_nanoseconds
+51c0957b-bc99-438f-96cd-187b2e1941f4,1000000,reference,Prepared draws scalar float control,1,43569300
+51c0957b-bc99-438f-96cd-187b2e1941f4,1000000,reference,Prepared draws scalar float control,2,45291600
+51c0957b-bc99-438f-96cd-187b2e1941f4,1000000,reference,Prepared draws scalar float control,3,44261100
+51c0957b-bc99-438f-96cd-187b2e1941f4,1000000,reference,Prepared draws scalar float control,4,42208300
+51c0957b-bc99-438f-96cd-187b2e1941f4,1000000,reference,Prepared draws scalar float control,5,41250400
+51c0957b-bc99-438f-96cd-187b2e1941f4,1000000,reference,Prepared draws scalar float control,6,41448100
+51c0957b-bc99-438f-96cd-187b2e1941f4,1000000,reference,Prepared draws scalar float control,7,39327300
+51c0957b-bc99-438f-96cd-187b2e1941f4,1000000,reference,Prepared draws scalar float control,8,39520500
+51c0957b-bc99-438f-96cd-187b2e1941f4,1000000,reference,Prepared draws scalar float control,9,38559600
+51c0957b-bc99-438f-96cd-187b2e1941f4,1000000,reference,Prepared draws scalar float control,10,38952400
+51c0957b-bc99-438f-96cd-187b2e1941f4,1000000,candidate,Prepared draws float SIMD,1,19200600
+51c0957b-bc99-438f-96cd-187b2e1941f4,1000000,candidate,Prepared draws float SIMD,2,31423600
+51c0957b-bc99-438f-96cd-187b2e1941f4,1000000,candidate,Prepared draws float SIMD,3,17148500
+51c0957b-bc99-438f-96cd-187b2e1941f4,1000000,candidate,Prepared draws float SIMD,4,20303100
+51c0957b-bc99-438f-96cd-187b2e1941f4,1000000,candidate,Prepared draws float SIMD,5,15799300
+51c0957b-bc99-438f-96cd-187b2e1941f4,1000000,candidate,Prepared draws float SIMD,6,17622800
+51c0957b-bc99-438f-96cd-187b2e1941f4,1000000,candidate,Prepared draws float SIMD,7,15810200
+51c0957b-bc99-438f-96cd-187b2e1941f4,1000000,candidate,Prepared draws float SIMD,8,16528600
+51c0957b-bc99-438f-96cd-187b2e1941f4,1000000,candidate,Prepared draws float SIMD,9,15835000
+51c0957b-bc99-438f-96cd-187b2e1941f4,1000000,candidate,Prepared draws float SIMD,10,19688500

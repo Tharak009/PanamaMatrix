@@ -1,0 +1,21 @@
+run_id,simulation_count,role,implementation_name,measured_trial,elapsed_nanoseconds
+e780b41a-460f-4601-9876-27ebb9e32928,1000000,reference,Prepared draws scalar float control,1,44673200
+e780b41a-460f-4601-9876-27ebb9e32928,1000000,reference,Prepared draws scalar float control,2,45970200
+e780b41a-460f-4601-9876-27ebb9e32928,1000000,reference,Prepared draws scalar float control,3,72350000
+e780b41a-460f-4601-9876-27ebb9e32928,1000000,reference,Prepared draws scalar float control,4,92024000
+e780b41a-460f-4601-9876-27ebb9e32928,1000000,reference,Prepared draws scalar float control,5,73638800
+e780b41a-460f-4601-9876-27ebb9e32928,1000000,reference,Prepared draws scalar float control,6,81744100
+e780b41a-460f-4601-9876-27ebb9e32928,1000000,reference,Prepared draws scalar float control,7,73504400
+e780b41a-460f-4601-9876-27ebb9e32928,1000000,reference,Prepared draws scalar float control,8,70670600
+e780b41a-460f-4601-9876-27ebb9e32928,1000000,reference,Prepared draws scalar float control,9,70035800
+e780b41a-460f-4601-9876-27ebb9e32928,1000000,reference,Prepared draws scalar float control,10,79924900
+e780b41a-460f-4601-9876-27ebb9e32928,1000000,candidate,Prepared draws float SIMD,1,4589500
+e780b41a-460f-4601-9876-27ebb9e32928,1000000,candidate,Prepared draws float SIMD,2,4161400
+e780b41a-460f-4601-9876-27ebb9e32928,1000000,candidate,Prepared draws float SIMD,3,9121000
+e780b41a-460f-4601-9876-27ebb9e32928,1000000,candidate,Prepared draws float SIMD,4,8987200
+e780b41a-460f-4601-9876-27ebb9e32928,1000000,candidate,Prepared draws float SIMD,5,8286500
+e780b41a-460f-4601-9876-27ebb9e32928,1000000,candidate,Prepared draws float SIMD,6,9169100
+e780b41a-460f-4601-9876-27ebb9e32928,1000000,candidate,Prepared draws float SIMD,7,7178600
+e780b41a-460f-4601-9876-27ebb9e32928,1000000,candidate,Prepared draws float SIMD,8,7020700
+e780b41a-460f-4601-9876-27ebb9e32928,1000000,candidate,Prepared draws float SIMD,9,9882500
+e780b41a-460f-4601-9876-27ebb9e32928,1000000,candidate,Prepared draws float SIMD,10,10806300

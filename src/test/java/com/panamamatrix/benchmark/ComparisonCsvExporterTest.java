@@ -52,14 +52,15 @@ class ComparisonCsvExporterTest {
                         + "candidate_min_time_ms,candidate_max_time_ms,"
                         + "candidate_mean_time_ms,candidate_median_time_ms,"
                         + "candidate_throughput_paths_per_second,"
-                        + "mean_speedup_ratio,median_speedup_ratio,absolute_premium_difference",
+                        + "mean_speedup_ratio,median_speedup_ratio,absolute_premium_difference,"
+                        + "max_absolute_premium_difference,within_tolerance",
                 summary.getFirst());
         assertEquals("run_id,simulation_count,role,implementation_name,measured_trial,elapsed_nanoseconds",
                 raw.getFirst());
         assertEquals(3, summary.size());
         assertEquals(9, raw.size());
         for (String line : summary) {
-            assertEquals(31, line.split(",", -1).length);
+            assertEquals(33, line.split(",", -1).length);
         }
         for (String line : raw) {
             assertEquals(6, line.split(",", -1).length);
@@ -83,6 +84,8 @@ class ComparisonCsvExporterTest {
         assertEquals(4.0, Double.parseDouble(row1[28]), 1e-12); // mean speedup: 4.0 / 1.0
         assertEquals(2.0, Double.parseDouble(row1[29]), 1e-12); // median speedup: 2.0 / 1.0
         assertEquals(0.25, Double.parseDouble(row1[30]), 1e-12);
+        assertEquals("", row1[31]);
+        assertEquals("", row1[32]);
 
         assertEquals(List.of(
                 runId + ",200,reference,Scalar,1,1000000",
@@ -109,10 +112,22 @@ class ComparisonCsvExporterTest {
             String summary = Files.readString(temporaryDirectory.resolve(SUMMARY), StandardCharsets.UTF_8);
             assertTrue(summary.contains("\"Scalar, \"\"ref\"\"\r\nline2\",11.25,2.5,2.5,2.5,2.5,"));
             assertTrue(summary.contains("\"Vector (AVX2), \"\"cand\"\"\",11.0,1.25,1.25,1.25,1.25,"));
-            assertTrue(summary.endsWith(",2.0,2.0,0.25\r\n"));
+            assertTrue(summary.endsWith(",2.0,2.0,0.25,,\r\n"));
         } finally {
             Locale.setDefault(Locale.Category.FORMAT, original);
         }
+    }
+
+    @Test
+    void rejectsInvalidToleranceBeforeCreatingOutputDirectory() {
+        Path output = temporaryDirectory.resolve("invalid-tolerance");
+        var row = comparison("Scalar", 100, 10.0, List.of(20L), "Vector", 10.0, List.of(10L));
+
+        for (double tolerance : new double[]{-0.01, Double.NaN, Double.POSITIVE_INFINITY}) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> ComparisonCsvExporter.export(output, PARAMETERS, 42L, List.of(row), tolerance));
+        }
+        assertFalse(Files.exists(output));
     }
 
     @Test

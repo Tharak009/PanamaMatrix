@@ -1,0 +1,21 @@
+run_id,simulation_count,role,implementation_name,measured_trial,elapsed_nanoseconds
+1ec7213c-b1b8-4bc3-bcb0-a57ed261aaca,1000000,reference,Prepared draws scalar float control,1,24181000
+1ec7213c-b1b8-4bc3-bcb0-a57ed261aaca,1000000,reference,Prepared draws scalar float control,2,26500400
+1ec7213c-b1b8-4bc3-bcb0-a57ed261aaca,1000000,reference,Prepared draws scalar float control,3,26112500
+1ec7213c-b1b8-4bc3-bcb0-a57ed261aaca,1000000,reference,Prepared draws scalar float control,4,31234200
+1ec7213c-b1b8-4bc3-bcb0-a57ed261aaca,1000000,reference,Prepared draws scalar float control,5,33177000
+1ec7213c-b1b8-4bc3-bcb0-a57ed261aaca,1000000,reference,Prepared draws scalar float control,6,24091000
+1ec7213c-b1b8-4bc3-bcb0-a57ed261aaca,1000000,reference,Prepared draws scalar float control,7,32039300
+1ec7213c-b1b8-4bc3-bcb0-a57ed261aaca,1000000,reference,Prepared draws scalar float control,8,27434800
+1ec7213c-b1b8-4bc3-bcb0-a57ed261aaca,1000000,reference,Prepared draws scalar float control,9,32463800
+1ec7213c-b1b8-4bc3-bcb0-a57ed261aaca,1000000,reference,Prepared draws scalar float control,10,22186200
+1ec7213c-b1b8-4bc3-bcb0-a57ed261aaca,1000000,candidate,Prepared draws float SIMD,1,3281500
+1ec7213c-b1b8-4bc3-bcb0-a57ed261aaca,1000000,candidate,Prepared draws float SIMD,2,3282200
+1ec7213c-b1b8-4bc3-bcb0-a57ed261aaca,1000000,candidate,Prepared draws float SIMD,3,1991800
+1ec7213c-b1b8-4bc3-bcb0-a57ed261aaca,1000000,candidate,Prepared draws float SIMD,4,2102900
+1ec7213c-b1b8-4bc3-bcb0-a57ed261aaca,1000000,candidate,Prepared draws float SIMD,5,2749100
+1ec7213c-b1b8-4bc3-bcb0-a57ed261aaca,1000000,candidate,Prepared draws float SIMD,6,2225400
+1ec7213c-b1b8-4bc3-bcb0-a57ed261aaca,1000000,candidate,Prepared draws float SIMD,7,2958100
+1ec7213c-b1b8-4bc3-bcb0-a57ed261aaca,1000000,candidate,Prepared draws float SIMD,8,2936200
+1ec7213c-b1b8-4bc3-bcb0-a57ed261aaca,1000000,candidate,Prepared draws float SIMD,9,2152900
+1ec7213c-b1b8-4bc3-bcb0-a57ed261aaca,1000000,candidate,Prepared draws float SIMD,10,1892600

@@ -1,0 +1,21 @@
+run_id,simulation_count,role,implementation_name,measured_trial,elapsed_nanoseconds
+7ac1de3d-b3df-4a24-9f37-1c2083ad4fa3,1000000,reference,Prepared draws scalar float control,1,27583900
+7ac1de3d-b3df-4a24-9f37-1c2083ad4fa3,1000000,reference,Prepared draws scalar float control,2,24927000
+7ac1de3d-b3df-4a24-9f37-1c2083ad4fa3,1000000,reference,Prepared draws scalar float control,3,30228200
+7ac1de3d-b3df-4a24-9f37-1c2083ad4fa3,1000000,reference,Prepared draws scalar float control,4,26460700
+7ac1de3d-b3df-4a24-9f37-1c2083ad4fa3,1000000,reference,Prepared draws scalar float control,5,32038500
+7ac1de3d-b3df-4a24-9f37-1c2083ad4fa3,1000000,reference,Prepared draws scalar float control,6,30512500
+7ac1de3d-b3df-4a24-9f37-1c2083ad4fa3,1000000,reference,Prepared draws scalar float control,7,29386600
+7ac1de3d-b3df-4a24-9f37-1c2083ad4fa3,1000000,reference,Prepared draws scalar float control,8,30450000
+7ac1de3d-b3df-4a24-9f37-1c2083ad4fa3,1000000,reference,Prepared draws scalar float control,9,30338000
+7ac1de3d-b3df-4a24-9f37-1c2083ad4fa3,1000000,reference,Prepared draws scalar float control,10,31817500
+7ac1de3d-b3df-4a24-9f37-1c2083ad4fa3,1000000,candidate,Prepared draws float SIMD,1,3025300
+7ac1de3d-b3df-4a24-9f37-1c2083ad4fa3,1000000,candidate,Prepared draws float SIMD,2,2820900
+7ac1de3d-b3df-4a24-9f37-1c2083ad4fa3,1000000,candidate,Prepared draws float SIMD,3,2464800
+7ac1de3d-b3df-4a24-9f37-1c2083ad4fa3,1000000,candidate,Prepared draws float SIMD,4,2254800
+7ac1de3d-b3df-4a24-9f37-1c2083ad4fa3,1000000,candidate,Prepared draws float SIMD,5,3119500
+7ac1de3d-b3df-4a24-9f37-1c2083ad4fa3,1000000,candidate,Prepared draws float SIMD,6,3070200
+7ac1de3d-b3df-4a24-9f37-1c2083ad4fa3,1000000,candidate,Prepared draws float SIMD,7,3753500
+7ac1de3d-b3df-4a24-9f37-1c2083ad4fa3,1000000,candidate,Prepared draws float SIMD,8,3076400
+7ac1de3d-b3df-4a24-9f37-1c2083ad4fa3,1000000,candidate,Prepared draws float SIMD,9,2793500
+7ac1de3d-b3df-4a24-9f37-1c2083ad4fa3,1000000,candidate,Prepared draws float SIMD,10,3228500
