@@ -1,0 +1,2001 @@
+paths,block,method,phase,iteration,ms_op,source,status
+100003,1,scalarFloat,warmup,1,0.593,console rounded,completed
+100003,1,scalarFloat,warmup,2,0.501,console rounded,completed
+100003,1,scalarFloat,warmup,3,0.521,console rounded,completed
+100003,1,scalarFloat,warmup,4,0.491,console rounded,completed
+100003,1,scalarFloat,warmup,5,0.484,console rounded,completed
+100003,1,scalarFloat,warmup,6,0.487,console rounded,completed
+100003,1,scalarFloat,warmup,7,0.489,console rounded,completed
+100003,1,scalarFloat,warmup,8,0.49,console rounded,completed
+100003,1,scalarFloat,warmup,9,0.485,console rounded,completed
+100003,1,scalarFloat,warmup,10,0.487,console rounded,completed
+100003,1,scalarFloat,warmup,11,0.497,console rounded,completed
+100003,1,scalarFloat,warmup,12,0.504,console rounded,completed
+100003,1,scalarFloat,warmup,13,0.496,console rounded,completed
+100003,1,scalarFloat,warmup,14,0.51,console rounded,completed
+100003,1,scalarFloat,warmup,15,0.499,console rounded,completed
+100003,1,scalarFloat,warmup,16,0.495,console rounded,completed
+100003,1,scalarFloat,warmup,17,0.488,console rounded,completed
+100003,1,scalarFloat,warmup,18,0.485,console rounded,completed
+100003,1,scalarFloat,warmup,19,0.489,console rounded,completed
+100003,1,scalarFloat,warmup,20,0.488,console rounded,completed
+100003,1,scalarFloat,warmup,21,0.485,console rounded,completed
+100003,1,scalarFloat,warmup,22,0.491,console rounded,completed
+100003,1,scalarFloat,warmup,23,0.485,console rounded,completed
+100003,1,scalarFloat,warmup,24,0.498,console rounded,completed
+100003,1,scalarFloat,warmup,25,0.484,console rounded,completed
+100003,1,scalarFloat,warmup,26,0.495,console rounded,completed
+100003,1,scalarFloat,warmup,27,0.489,console rounded,completed
+100003,1,scalarFloat,warmup,28,0.484,console rounded,completed
+100003,1,scalarFloat,warmup,29,0.492,console rounded,completed
+100003,1,scalarFloat,warmup,30,0.503,console rounded,completed
+100003,1,scalarFloat,warmup,31,0.489,console rounded,completed
+100003,1,scalarFloat,warmup,32,0.489,console rounded,completed
+100003,1,scalarFloat,warmup,33,0.487,console rounded,completed
+100003,1,scalarFloat,warmup,34,0.491,console rounded,completed
+100003,1,scalarFloat,warmup,35,0.488,console rounded,completed
+100003,1,scalarFloat,warmup,36,0.49,console rounded,completed
+100003,1,scalarFloat,warmup,37,0.483,console rounded,completed
+100003,1,scalarFloat,warmup,38,0.489,console rounded,completed
+100003,1,scalarFloat,warmup,39,0.483,console rounded,completed
+100003,1,scalarFloat,warmup,40,0.485,console rounded,completed
+100003,1,scalarFloat,measurement,1,0.4912121449559256,JSON,completed
+100003,1,scalarFloat,measurement,2,0.4866118446601942,JSON,completed
+100003,1,scalarFloat,measurement,3,0.48628856589147285,JSON,completed
+100003,1,scalarFloat,measurement,4,0.48568588007736946,JSON,completed
+100003,1,scalarFloat,measurement,5,0.4828897880539499,JSON,completed
+100003,1,scalarFloat,measurement,6,0.48344576107899806,JSON,completed
+100003,1,scalarFloat,measurement,7,0.48127915465898174,JSON,completed
+100003,1,scalarFloat,measurement,8,0.48676627906976744,JSON,completed
+100003,1,scalarFloat,measurement,9,0.48513246124031006,JSON,completed
+100003,1,scalarFloat,measurement,10,0.49427352362204724,JSON,completed
+100003,1,vectorMath,warmup,1,0.416,console rounded,completed
+100003,1,vectorMath,warmup,2,0.07,console rounded,completed
+100003,1,vectorMath,warmup,3,0.069,console rounded,completed
+100003,1,vectorMath,warmup,4,0.069,console rounded,completed
+100003,1,vectorMath,warmup,5,0.068,console rounded,completed
+100003,1,vectorMath,warmup,6,0.069,console rounded,completed
+100003,1,vectorMath,warmup,7,0.07,console rounded,completed
+100003,1,vectorMath,warmup,8,0.069,console rounded,completed
+100003,1,vectorMath,warmup,9,0.069,console rounded,completed
+100003,1,vectorMath,warmup,10,0.068,console rounded,completed
+100003,1,vectorMath,warmup,11,0.069,console rounded,completed
+100003,1,vectorMath,warmup,12,0.071,console rounded,completed
+100003,1,vectorMath,warmup,13,0.069,console rounded,completed
+100003,1,vectorMath,warmup,14,0.069,console rounded,completed
+100003,1,vectorMath,warmup,15,0.07,console rounded,completed
+100003,1,vectorMath,warmup,16,0.07,console rounded,completed
+100003,1,vectorMath,warmup,17,0.071,console rounded,completed
+100003,1,vectorMath,warmup,18,0.07,console rounded,completed
+100003,1,vectorMath,warmup,19,0.07,console rounded,completed
+100003,1,vectorMath,warmup,20,0.07,console rounded,completed
+100003,1,vectorMath,warmup,21,0.069,console rounded,completed
+100003,1,vectorMath,warmup,22,0.071,console rounded,completed
+100003,1,vectorMath,warmup,23,0.071,console rounded,completed
+100003,1,vectorMath,warmup,24,0.069,console rounded,completed
+100003,1,vectorMath,warmup,25,0.07,console rounded,completed
+100003,1,vectorMath,warmup,26,0.07,console rounded,completed
+100003,1,vectorMath,warmup,27,0.07,console rounded,completed
+100003,1,vectorMath,warmup,28,0.069,console rounded,completed
+100003,1,vectorMath,warmup,29,0.071,console rounded,completed
+100003,1,vectorMath,warmup,30,0.07,console rounded,completed
+100003,1,vectorMath,warmup,31,0.069,console rounded,completed
+100003,1,vectorMath,warmup,32,0.069,console rounded,completed
+100003,1,vectorMath,warmup,33,0.071,console rounded,completed
+100003,1,vectorMath,warmup,34,0.07,console rounded,completed
+100003,1,vectorMath,warmup,35,0.07,console rounded,completed
+100003,1,vectorMath,warmup,36,0.071,console rounded,completed
+100003,1,vectorMath,warmup,37,0.069,console rounded,completed
+100003,1,vectorMath,warmup,38,0.07,console rounded,completed
+100003,1,vectorMath,warmup,39,0.072,console rounded,completed
+100003,1,vectorMath,warmup,40,0.071,console rounded,completed
+100003,1,vectorMath,measurement,1,0.07127365277975259,JSON,completed
+100003,1,vectorMath,measurement,2,0.07084743010449025,JSON,completed
+100003,1,vectorMath,measurement,3,0.06858907919978076,JSON,completed
+100003,1,vectorMath,measurement,4,0.06941590184389297,JSON,completed
+100003,1,vectorMath,measurement,5,0.06897249034749035,JSON,completed
+100003,1,vectorMath,measurement,6,0.06813813605442177,JSON,completed
+100003,1,vectorMath,measurement,7,0.0707542372881356,JSON,completed
+100003,1,vectorMath,measurement,8,0.06995955369595537,JSON,completed
+100003,1,vectorMath,measurement,9,0.06943985849056604,JSON,completed
+100003,1,vectorMath,measurement,10,0.07053599605522683,JSON,completed
+100003,2,scalarFloat,warmup,1,0.584,console rounded,completed
+100003,2,scalarFloat,warmup,2,0.485,console rounded,completed
+100003,2,scalarFloat,warmup,3,0.491,console rounded,completed
+100003,2,scalarFloat,warmup,4,0.488,console rounded,completed
+100003,2,scalarFloat,warmup,5,0.487,console rounded,completed
+100003,2,scalarFloat,warmup,6,0.494,console rounded,completed
+100003,2,scalarFloat,warmup,7,0.502,console rounded,completed
+100003,2,scalarFloat,warmup,8,0.489,console rounded,completed
+100003,2,scalarFloat,warmup,9,0.493,console rounded,completed
+100003,2,scalarFloat,warmup,10,0.493,console rounded,completed
+100003,2,scalarFloat,warmup,11,0.49,console rounded,completed
+100003,2,scalarFloat,warmup,12,0.487,console rounded,completed
+100003,2,scalarFloat,warmup,13,0.481,console rounded,completed
+100003,2,scalarFloat,warmup,14,0.487,console rounded,completed
+100003,2,scalarFloat,warmup,15,0.488,console rounded,completed
+100003,2,scalarFloat,warmup,16,0.494,console rounded,completed
+100003,2,scalarFloat,warmup,17,0.493,console rounded,completed
+100003,2,scalarFloat,warmup,18,0.493,console rounded,completed
+100003,2,scalarFloat,warmup,19,0.484,console rounded,completed
+100003,2,scalarFloat,warmup,20,0.487,console rounded,completed
+100003,2,scalarFloat,warmup,21,0.496,console rounded,completed
+100003,2,scalarFloat,warmup,22,0.482,console rounded,completed
+100003,2,scalarFloat,warmup,23,0.485,console rounded,completed
+100003,2,scalarFloat,warmup,24,0.492,console rounded,completed
+100003,2,scalarFloat,warmup,25,0.486,console rounded,completed
+100003,2,scalarFloat,warmup,26,0.496,console rounded,completed
+100003,2,scalarFloat,warmup,27,0.497,console rounded,completed
+100003,2,scalarFloat,warmup,28,0.489,console rounded,completed
+100003,2,scalarFloat,warmup,29,0.486,console rounded,completed
+100003,2,scalarFloat,warmup,30,0.484,console rounded,completed
+100003,2,scalarFloat,warmup,31,0.49,console rounded,completed
+100003,2,scalarFloat,warmup,32,0.492,console rounded,completed
+100003,2,scalarFloat,warmup,33,0.489,console rounded,completed
+100003,2,scalarFloat,warmup,34,0.489,console rounded,completed
+100003,2,scalarFloat,warmup,35,0.492,console rounded,completed
+100003,2,scalarFloat,warmup,36,0.494,console rounded,completed
+100003,2,scalarFloat,warmup,37,0.49,console rounded,completed
+100003,2,scalarFloat,warmup,38,0.487,console rounded,completed
+100003,2,scalarFloat,warmup,39,0.493,console rounded,completed
+100003,2,scalarFloat,warmup,40,0.49,console rounded,completed
+100003,2,scalarFloat,measurement,1,0.48918779296875,JSON,completed
+100003,2,scalarFloat,measurement,2,0.48847731256085686,JSON,completed
+100003,2,scalarFloat,measurement,3,0.48679834630350194,JSON,completed
+100003,2,scalarFloat,measurement,4,0.48958046875,JSON,completed
+100003,2,scalarFloat,measurement,5,0.4936472440944882,JSON,completed
+100003,2,scalarFloat,measurement,6,0.49151766437684,JSON,completed
+100003,2,scalarFloat,measurement,7,0.4977818632309217,JSON,completed
+100003,2,scalarFloat,measurement,8,0.4900038123167155,JSON,completed
+100003,2,scalarFloat,measurement,9,0.48778636806231745,JSON,completed
+100003,2,scalarFloat,measurement,10,0.489416015625,JSON,completed
+100003,2,vectorMath,warmup,1,0.407,console rounded,completed
+100003,2,vectorMath,warmup,2,0.073,console rounded,completed
+100003,2,vectorMath,warmup,3,0.07,console rounded,completed
+100003,2,vectorMath,warmup,4,0.073,console rounded,completed
+100003,2,vectorMath,warmup,5,0.074,console rounded,completed
+100003,2,vectorMath,warmup,6,0.071,console rounded,completed
+100003,2,vectorMath,warmup,7,0.07,console rounded,completed
+100003,2,vectorMath,warmup,8,0.071,console rounded,completed
+100003,2,vectorMath,warmup,9,0.07,console rounded,completed
+100003,2,vectorMath,warmup,10,0.073,console rounded,completed
+100003,2,vectorMath,warmup,11,0.071,console rounded,completed
+100003,2,vectorMath,warmup,12,0.073,console rounded,completed
+100003,2,vectorMath,warmup,13,0.072,console rounded,completed
+100003,2,vectorMath,warmup,14,0.073,console rounded,completed
+100003,2,vectorMath,warmup,15,0.073,console rounded,completed
+100003,2,vectorMath,warmup,16,0.073,console rounded,completed
+100003,2,vectorMath,warmup,17,0.075,console rounded,completed
+100003,2,vectorMath,warmup,18,0.074,console rounded,completed
+100003,2,vectorMath,warmup,19,0.073,console rounded,completed
+100003,2,vectorMath,warmup,20,0.073,console rounded,completed
+100003,2,vectorMath,warmup,21,0.072,console rounded,completed
+100003,2,vectorMath,warmup,22,0.073,console rounded,completed
+100003,2,vectorMath,warmup,23,0.073,console rounded,completed
+100003,2,vectorMath,warmup,24,0.074,console rounded,completed
+100003,2,vectorMath,warmup,25,0.071,console rounded,completed
+100003,2,vectorMath,warmup,26,0.074,console rounded,completed
+100003,2,vectorMath,warmup,27,0.074,console rounded,completed
+100003,2,vectorMath,warmup,28,0.07,console rounded,completed
+100003,2,vectorMath,warmup,29,0.071,console rounded,completed
+100003,2,vectorMath,warmup,30,0.075,console rounded,completed
+100003,2,vectorMath,warmup,31,0.072,console rounded,completed
+100003,2,vectorMath,warmup,32,0.073,console rounded,completed
+100003,2,vectorMath,warmup,33,0.073,console rounded,completed
+100003,2,vectorMath,warmup,34,0.073,console rounded,completed
+100003,2,vectorMath,warmup,35,0.073,console rounded,completed
+100003,2,vectorMath,warmup,36,0.072,console rounded,completed
+100003,2,vectorMath,warmup,37,0.075,console rounded,completed
+100003,2,vectorMath,warmup,38,0.074,console rounded,completed
+100003,2,vectorMath,warmup,39,0.073,console rounded,completed
+100003,2,vectorMath,warmup,40,0.074,console rounded,completed
+100003,2,vectorMath,measurement,1,0.07212840057636888,JSON,completed
+100003,2,vectorMath,measurement,2,0.07357113719735876,JSON,completed
+100003,2,vectorMath,measurement,3,0.0736304335047759,JSON,completed
+100003,2,vectorMath,measurement,4,0.07173912732474964,JSON,completed
+100003,2,vectorMath,measurement,5,0.07426472506299096,JSON,completed
+100003,2,vectorMath,measurement,6,0.0726542728852839,JSON,completed
+100003,2,vectorMath,measurement,7,0.0730116275681189,JSON,completed
+100003,2,vectorMath,measurement,8,0.07255714699913018,JSON,completed
+100003,2,vectorMath,measurement,9,0.0719912688172043,JSON,completed
+100003,2,vectorMath,measurement,10,0.07355122559812124,JSON,completed
+100003,3,scalarFloat,warmup,1,0.573,console rounded,completed
+100003,3,scalarFloat,warmup,2,0.482,console rounded,completed
+100003,3,scalarFloat,warmup,3,0.484,console rounded,completed
+100003,3,scalarFloat,warmup,4,0.482,console rounded,completed
+100003,3,scalarFloat,warmup,5,0.565,console rounded,completed
+100003,3,scalarFloat,warmup,6,0.488,console rounded,completed
+100003,3,scalarFloat,warmup,7,0.479,console rounded,completed
+100003,3,scalarFloat,warmup,8,0.543,console rounded,completed
+100003,3,scalarFloat,warmup,9,0.485,console rounded,completed
+100003,3,scalarFloat,warmup,10,0.481,console rounded,completed
+100003,3,scalarFloat,warmup,11,0.497,console rounded,completed
+100003,3,scalarFloat,warmup,12,0.505,console rounded,completed
+100003,3,scalarFloat,warmup,13,0.501,console rounded,completed
+100003,3,scalarFloat,warmup,14,0.504,console rounded,completed
+100003,3,scalarFloat,warmup,15,0.498,console rounded,completed
+100003,3,scalarFloat,warmup,16,0.494,console rounded,completed
+100003,3,scalarFloat,warmup,17,0.499,console rounded,completed
+100003,3,scalarFloat,warmup,18,0.493,console rounded,completed
+100003,3,scalarFloat,warmup,19,0.507,console rounded,completed
+100003,3,scalarFloat,warmup,20,0.494,console rounded,completed
+100003,3,scalarFloat,warmup,21,0.498,console rounded,completed
+100003,3,scalarFloat,warmup,22,0.488,console rounded,completed
+100003,3,scalarFloat,warmup,23,0.506,console rounded,completed
+100003,3,scalarFloat,warmup,24,0.495,console rounded,completed
+100003,3,scalarFloat,warmup,25,0.496,console rounded,completed
+100003,3,scalarFloat,warmup,26,0.503,console rounded,completed
+100003,3,scalarFloat,warmup,27,0.502,console rounded,completed
+100003,3,scalarFloat,warmup,28,0.496,console rounded,completed
+100003,3,scalarFloat,warmup,29,0.489,console rounded,completed
+100003,3,scalarFloat,warmup,30,0.491,console rounded,completed
+100003,3,scalarFloat,warmup,31,0.493,console rounded,completed
+100003,3,scalarFloat,warmup,32,0.495,console rounded,completed
+100003,3,scalarFloat,warmup,33,0.513,console rounded,completed
+100003,3,scalarFloat,warmup,34,0.502,console rounded,completed
+100003,3,scalarFloat,warmup,35,0.508,console rounded,completed
+100003,3,scalarFloat,warmup,36,0.49,console rounded,completed
+100003,3,scalarFloat,warmup,37,0.506,console rounded,completed
+100003,3,scalarFloat,warmup,38,0.506,console rounded,completed
+100003,3,scalarFloat,warmup,39,0.497,console rounded,completed
+100003,3,scalarFloat,warmup,40,0.489,console rounded,completed
+100003,3,scalarFloat,measurement,1,0.4920368989205103,JSON,completed
+100003,3,scalarFloat,measurement,2,0.5006408591408591,JSON,completed
+100003,3,scalarFloat,measurement,3,0.485153003875969,JSON,completed
+100003,3,scalarFloat,measurement,4,0.48334054054054054,JSON,completed
+100003,3,scalarFloat,measurement,5,0.4949461462450593,JSON,completed
+100003,3,scalarFloat,measurement,6,0.490367972575906,JSON,completed
+100003,3,scalarFloat,measurement,7,0.49157438665358194,JSON,completed
+100003,3,scalarFloat,measurement,8,0.4921,JSON,completed
+100003,3,scalarFloat,measurement,9,0.5059101917255298,JSON,completed
+100003,3,scalarFloat,measurement,10,0.4850538238141336,JSON,completed
+100003,3,vectorMath,warmup,1,0.542,console rounded,completed
+100003,3,vectorMath,warmup,2,0.069,console rounded,completed
+100003,3,vectorMath,warmup,3,0.071,console rounded,completed
+100003,3,vectorMath,warmup,4,0.07,console rounded,completed
+100003,3,vectorMath,warmup,5,0.072,console rounded,completed
+100003,3,vectorMath,warmup,6,0.072,console rounded,completed
+100003,3,vectorMath,warmup,7,0.068,console rounded,completed
+100003,3,vectorMath,warmup,8,0.071,console rounded,completed
+100003,3,vectorMath,warmup,9,0.071,console rounded,completed
+100003,3,vectorMath,warmup,10,0.07,console rounded,completed
+100003,3,vectorMath,warmup,11,0.069,console rounded,completed
+100003,3,vectorMath,warmup,12,0.069,console rounded,completed
+100003,3,vectorMath,warmup,13,0.071,console rounded,completed
+100003,3,vectorMath,warmup,14,0.073,console rounded,completed
+100003,3,vectorMath,warmup,15,0.069,console rounded,completed
+100003,3,vectorMath,warmup,16,0.07,console rounded,completed
+100003,3,vectorMath,warmup,17,0.07,console rounded,completed
+100003,3,vectorMath,warmup,18,0.068,console rounded,completed
+100003,3,vectorMath,warmup,19,0.069,console rounded,completed
+100003,3,vectorMath,warmup,20,0.071,console rounded,completed
+100003,3,vectorMath,warmup,21,0.071,console rounded,completed
+100003,3,vectorMath,warmup,22,0.072,console rounded,completed
+100003,3,vectorMath,warmup,23,0.071,console rounded,completed
+100003,3,vectorMath,warmup,24,0.072,console rounded,completed
+100003,3,vectorMath,warmup,25,0.07,console rounded,completed
+100003,3,vectorMath,warmup,26,0.07,console rounded,completed
+100003,3,vectorMath,warmup,27,0.069,console rounded,completed
+100003,3,vectorMath,warmup,28,0.073,console rounded,completed
+100003,3,vectorMath,warmup,29,0.072,console rounded,completed
+100003,3,vectorMath,warmup,30,0.072,console rounded,completed
+100003,3,vectorMath,warmup,31,0.07,console rounded,completed
+100003,3,vectorMath,warmup,32,0.07,console rounded,completed
+100003,3,vectorMath,warmup,33,0.07,console rounded,completed
+100003,3,vectorMath,warmup,34,0.071,console rounded,completed
+100003,3,vectorMath,warmup,35,0.07,console rounded,completed
+100003,3,vectorMath,warmup,36,0.071,console rounded,completed
+100003,3,vectorMath,warmup,37,0.069,console rounded,completed
+100003,3,vectorMath,warmup,38,0.07,console rounded,completed
+100003,3,vectorMath,warmup,39,0.071,console rounded,completed
+100003,3,vectorMath,warmup,40,0.069,console rounded,completed
+100003,3,vectorMath,measurement,1,0.0686074118913102,JSON,completed
+100003,3,vectorMath,measurement,2,0.06901395732966277,JSON,completed
+100003,3,vectorMath,measurement,3,0.07220748054194293,JSON,completed
+100003,3,vectorMath,measurement,4,0.06816369322817514,JSON,completed
+100003,3,vectorMath,measurement,5,0.07323755484059667,JSON,completed
+100003,3,vectorMath,measurement,6,0.07144168564920274,JSON,completed
+100003,3,vectorMath,measurement,7,0.06989073789928861,JSON,completed
+100003,3,vectorMath,measurement,8,0.06942209447291868,JSON,completed
+100003,3,vectorMath,measurement,9,0.07136496018202503,JSON,completed
+100003,3,vectorMath,measurement,10,0.06936959656176349,JSON,completed
+100003,4,scalarFloat,warmup,1,0.571,console rounded,completed
+100003,4,scalarFloat,warmup,2,0.488,console rounded,completed
+100003,4,scalarFloat,warmup,3,0.486,console rounded,completed
+100003,4,scalarFloat,warmup,4,0.498,console rounded,completed
+100003,4,scalarFloat,warmup,5,0.487,console rounded,completed
+100003,4,scalarFloat,warmup,6,0.491,console rounded,completed
+100003,4,scalarFloat,warmup,7,0.487,console rounded,completed
+100003,4,scalarFloat,warmup,8,0.491,console rounded,completed
+100003,4,scalarFloat,warmup,9,0.488,console rounded,completed
+100003,4,scalarFloat,warmup,10,0.487,console rounded,completed
+100003,4,scalarFloat,warmup,11,0.484,console rounded,completed
+100003,4,scalarFloat,warmup,12,0.482,console rounded,completed
+100003,4,scalarFloat,warmup,13,0.485,console rounded,completed
+100003,4,scalarFloat,warmup,14,0.491,console rounded,completed
+100003,4,scalarFloat,warmup,15,0.49,console rounded,completed
+100003,4,scalarFloat,warmup,16,0.494,console rounded,completed
+100003,4,scalarFloat,warmup,17,0.525,console rounded,completed
+100003,4,scalarFloat,warmup,18,0.488,console rounded,completed
+100003,4,scalarFloat,warmup,19,0.491,console rounded,completed
+100003,4,scalarFloat,warmup,20,0.484,console rounded,completed
+100003,4,scalarFloat,warmup,21,0.491,console rounded,completed
+100003,4,scalarFloat,warmup,22,0.493,console rounded,completed
+100003,4,scalarFloat,warmup,23,0.495,console rounded,completed
+100003,4,scalarFloat,warmup,24,0.494,console rounded,completed
+100003,4,scalarFloat,warmup,25,0.486,console rounded,completed
+100003,4,scalarFloat,warmup,26,0.497,console rounded,completed
+100003,4,scalarFloat,warmup,27,0.486,console rounded,completed
+100003,4,scalarFloat,warmup,28,0.488,console rounded,completed
+100003,4,scalarFloat,warmup,29,0.484,console rounded,completed
+100003,4,scalarFloat,warmup,30,0.489,console rounded,completed
+100003,4,scalarFloat,warmup,31,0.488,console rounded,completed
+100003,4,scalarFloat,warmup,32,0.49,console rounded,completed
+100003,4,scalarFloat,warmup,33,0.493,console rounded,completed
+100003,4,scalarFloat,warmup,34,0.484,console rounded,completed
+100003,4,scalarFloat,warmup,35,0.489,console rounded,completed
+100003,4,scalarFloat,warmup,36,0.491,console rounded,completed
+100003,4,scalarFloat,warmup,37,0.49,console rounded,completed
+100003,4,scalarFloat,warmup,38,0.488,console rounded,completed
+100003,4,scalarFloat,warmup,39,0.491,console rounded,completed
+100003,4,scalarFloat,warmup,40,0.486,console rounded,completed
+100003,4,scalarFloat,measurement,1,0.487167638483965,JSON,completed
+100003,4,scalarFloat,measurement,2,0.4854453578336557,JSON,completed
+100003,4,scalarFloat,measurement,3,0.48897560975609755,JSON,completed
+100003,4,scalarFloat,measurement,4,0.49781333333333333,JSON,completed
+100003,4,scalarFloat,measurement,5,0.4935440511307768,JSON,completed
+100003,4,scalarFloat,measurement,6,0.490613880742913,JSON,completed
+100003,4,scalarFloat,measurement,7,0.4936379310344828,JSON,completed
+100003,4,scalarFloat,measurement,8,0.49030636630754165,JSON,completed
+100003,4,scalarFloat,measurement,9,0.4912154598825832,JSON,completed
+100003,4,scalarFloat,measurement,10,0.4911470645792564,JSON,completed
+100003,4,vectorMath,warmup,1,0.447,console rounded,completed
+100003,4,vectorMath,warmup,2,0.072,console rounded,completed
+100003,4,vectorMath,warmup,3,0.071,console rounded,completed
+100003,4,vectorMath,warmup,4,0.07,console rounded,completed
+100003,4,vectorMath,warmup,5,0.073,console rounded,completed
+100003,4,vectorMath,warmup,6,0.072,console rounded,completed
+100003,4,vectorMath,warmup,7,0.071,console rounded,completed
+100003,4,vectorMath,warmup,8,0.071,console rounded,completed
+100003,4,vectorMath,warmup,9,0.069,console rounded,completed
+100003,4,vectorMath,warmup,10,0.068,console rounded,completed
+100003,4,vectorMath,warmup,11,0.071,console rounded,completed
+100003,4,vectorMath,warmup,12,0.073,console rounded,completed
+100003,4,vectorMath,warmup,13,0.07,console rounded,completed
+100003,4,vectorMath,warmup,14,0.079,console rounded,completed
+100003,4,vectorMath,warmup,15,0.069,console rounded,completed
+100003,4,vectorMath,warmup,16,0.069,console rounded,completed
+100003,4,vectorMath,warmup,17,0.071,console rounded,completed
+100003,4,vectorMath,warmup,18,0.073,console rounded,completed
+100003,4,vectorMath,warmup,19,0.073,console rounded,completed
+100003,4,vectorMath,warmup,20,0.07,console rounded,completed
+100003,4,vectorMath,warmup,21,0.072,console rounded,completed
+100003,4,vectorMath,warmup,22,0.069,console rounded,completed
+100003,4,vectorMath,warmup,23,0.069,console rounded,completed
+100003,4,vectorMath,warmup,24,0.071,console rounded,completed
+100003,4,vectorMath,warmup,25,0.069,console rounded,completed
+100003,4,vectorMath,warmup,26,0.069,console rounded,completed
+100003,4,vectorMath,warmup,27,0.07,console rounded,completed
+100003,4,vectorMath,warmup,28,0.069,console rounded,completed
+100003,4,vectorMath,warmup,29,0.069,console rounded,completed
+100003,4,vectorMath,warmup,30,0.068,console rounded,completed
+100003,4,vectorMath,warmup,31,0.071,console rounded,completed
+100003,4,vectorMath,warmup,32,0.07,console rounded,completed
+100003,4,vectorMath,warmup,33,0.071,console rounded,completed
+100003,4,vectorMath,warmup,34,0.07,console rounded,completed
+100003,4,vectorMath,warmup,35,0.069,console rounded,completed
+100003,4,vectorMath,warmup,36,0.07,console rounded,completed
+100003,4,vectorMath,warmup,37,0.071,console rounded,completed
+100003,4,vectorMath,warmup,38,0.069,console rounded,completed
+100003,4,vectorMath,warmup,39,0.07,console rounded,completed
+100003,4,vectorMath,warmup,40,0.072,console rounded,completed
+100003,4,vectorMath,measurement,1,0.06984488913680101,JSON,completed
+100003,4,vectorMath,measurement,2,0.06911614547458328,JSON,completed
+100003,4,vectorMath,measurement,3,0.07011542761319173,JSON,completed
+100003,4,vectorMath,measurement,4,0.07174445080910784,JSON,completed
+100003,4,vectorMath,measurement,5,0.07144247648902821,JSON,completed
+100003,4,vectorMath,measurement,6,0.07123175550817341,JSON,completed
+100003,4,vectorMath,measurement,7,0.07054469643611776,JSON,completed
+100003,4,vectorMath,measurement,8,0.06944232209737827,JSON,completed
+100003,4,vectorMath,measurement,9,0.0707614027660175,JSON,completed
+100003,4,vectorMath,measurement,10,0.06986479520757871,JSON,completed
+100003,5,scalarFloat,warmup,1,0.586,console rounded,completed
+100003,5,scalarFloat,warmup,2,0.491,console rounded,completed
+100003,5,scalarFloat,warmup,3,0.483,console rounded,completed
+100003,5,scalarFloat,warmup,4,0.479,console rounded,completed
+100003,5,scalarFloat,warmup,5,0.483,console rounded,completed
+100003,5,scalarFloat,warmup,6,0.484,console rounded,completed
+100003,5,scalarFloat,warmup,7,0.486,console rounded,completed
+100003,5,scalarFloat,warmup,8,0.496,console rounded,completed
+100003,5,scalarFloat,warmup,9,0.492,console rounded,completed
+100003,5,scalarFloat,warmup,10,0.493,console rounded,completed
+100003,5,scalarFloat,warmup,11,0.488,console rounded,completed
+100003,5,scalarFloat,warmup,12,0.487,console rounded,completed
+100003,5,scalarFloat,warmup,13,0.488,console rounded,completed
+100003,5,scalarFloat,warmup,14,0.491,console rounded,completed
+100003,5,scalarFloat,warmup,15,0.485,console rounded,completed
+100003,5,scalarFloat,warmup,16,0.481,console rounded,completed
+100003,5,scalarFloat,warmup,17,0.488,console rounded,completed
+100003,5,scalarFloat,warmup,18,0.483,console rounded,completed
+100003,5,scalarFloat,warmup,19,0.487,console rounded,completed
+100003,5,scalarFloat,warmup,20,0.484,console rounded,completed
+100003,5,scalarFloat,warmup,21,0.502,console rounded,completed
+100003,5,scalarFloat,warmup,22,0.495,console rounded,completed
+100003,5,scalarFloat,warmup,23,0.485,console rounded,completed
+100003,5,scalarFloat,warmup,24,0.485,console rounded,completed
+100003,5,scalarFloat,warmup,25,0.485,console rounded,completed
+100003,5,scalarFloat,warmup,26,0.489,console rounded,completed
+100003,5,scalarFloat,warmup,27,0.486,console rounded,completed
+100003,5,scalarFloat,warmup,28,0.495,console rounded,completed
+100003,5,scalarFloat,warmup,29,0.493,console rounded,completed
+100003,5,scalarFloat,warmup,30,0.48,console rounded,completed
+100003,5,scalarFloat,warmup,31,0.497,console rounded,completed
+100003,5,scalarFloat,warmup,32,0.49,console rounded,completed
+100003,5,scalarFloat,warmup,33,0.491,console rounded,completed
+100003,5,scalarFloat,warmup,34,0.497,console rounded,completed
+100003,5,scalarFloat,warmup,35,0.496,console rounded,completed
+100003,5,scalarFloat,warmup,36,0.499,console rounded,completed
+100003,5,scalarFloat,warmup,37,0.488,console rounded,completed
+100003,5,scalarFloat,warmup,38,0.487,console rounded,completed
+100003,5,scalarFloat,warmup,39,0.491,console rounded,completed
+100003,5,scalarFloat,warmup,40,0.49,console rounded,completed
+100003,5,scalarFloat,measurement,1,0.48768881322957197,JSON,completed
+100003,5,scalarFloat,measurement,2,0.4910030392156863,JSON,completed
+100003,5,scalarFloat,measurement,3,0.48504937076476284,JSON,completed
+100003,5,scalarFloat,measurement,4,0.48463568665377177,JSON,completed
+100003,5,scalarFloat,measurement,5,0.49976726546906186,JSON,completed
+100003,5,scalarFloat,measurement,6,0.48435261121856865,JSON,completed
+100003,5,scalarFloat,measurement,7,0.4899777886497065,JSON,completed
+100003,5,scalarFloat,measurement,8,0.49878177290836656,JSON,completed
+100003,5,scalarFloat,measurement,9,0.4936848275862069,JSON,completed
+100003,5,scalarFloat,measurement,10,0.5029885656970913,JSON,completed
+100003,5,vectorMath,warmup,1,0.373,console rounded,completed
+100003,5,vectorMath,warmup,2,0.068,console rounded,completed
+100003,5,vectorMath,warmup,3,0.067,console rounded,completed
+100003,5,vectorMath,warmup,4,0.067,console rounded,completed
+100003,5,vectorMath,warmup,5,0.067,console rounded,completed
+100003,5,vectorMath,warmup,6,0.065,console rounded,completed
+100003,5,vectorMath,warmup,7,0.066,console rounded,completed
+100003,5,vectorMath,warmup,8,0.067,console rounded,completed
+100003,5,vectorMath,warmup,9,0.067,console rounded,completed
+100003,5,vectorMath,warmup,10,0.066,console rounded,completed
+100003,5,vectorMath,warmup,11,0.066,console rounded,completed
+100003,5,vectorMath,warmup,12,0.068,console rounded,completed
+100003,5,vectorMath,warmup,13,0.066,console rounded,completed
+100003,5,vectorMath,warmup,14,0.065,console rounded,completed
+100003,5,vectorMath,warmup,15,0.066,console rounded,completed
+100003,5,vectorMath,warmup,16,0.064,console rounded,completed
+100003,5,vectorMath,warmup,17,0.065,console rounded,completed
+100003,5,vectorMath,warmup,18,0.063,console rounded,completed
+100003,5,vectorMath,warmup,19,0.065,console rounded,completed
+100003,5,vectorMath,warmup,20,0.065,console rounded,completed
+100003,5,vectorMath,warmup,21,0.066,console rounded,completed
+100003,5,vectorMath,warmup,22,0.065,console rounded,completed
+100003,5,vectorMath,warmup,23,0.065,console rounded,completed
+100003,5,vectorMath,warmup,24,0.066,console rounded,completed
+100003,5,vectorMath,warmup,25,0.068,console rounded,completed
+100003,5,vectorMath,warmup,26,0.067,console rounded,completed
+100003,5,vectorMath,warmup,27,0.067,console rounded,completed
+100003,5,vectorMath,warmup,28,0.067,console rounded,completed
+100003,5,vectorMath,warmup,29,0.066,console rounded,completed
+100003,5,vectorMath,warmup,30,0.067,console rounded,completed
+100003,5,vectorMath,warmup,31,0.065,console rounded,completed
+100003,5,vectorMath,warmup,32,0.067,console rounded,completed
+100003,5,vectorMath,warmup,33,0.068,console rounded,completed
+100003,5,vectorMath,warmup,34,0.07,console rounded,completed
+100003,5,vectorMath,warmup,35,0.067,console rounded,completed
+100003,5,vectorMath,warmup,36,0.067,console rounded,completed
+100003,5,vectorMath,warmup,37,0.067,console rounded,completed
+100003,5,vectorMath,warmup,38,0.067,console rounded,completed
+100003,5,vectorMath,warmup,39,0.067,console rounded,completed
+100003,5,vectorMath,warmup,40,0.067,console rounded,completed
+100003,5,vectorMath,measurement,1,0.0670526597882889,JSON,completed
+100003,5,vectorMath,measurement,2,0.06760239989213968,JSON,completed
+100003,5,vectorMath,measurement,3,0.06660172757475083,JSON,completed
+100003,5,vectorMath,measurement,4,0.0679351289009498,JSON,completed
+100003,5,vectorMath,measurement,5,0.06820740992522094,JSON,completed
+100003,5,vectorMath,measurement,6,0.06653391742997478,JSON,completed
+100003,5,vectorMath,measurement,7,0.06416254321936228,JSON,completed
+100003,5,vectorMath,measurement,8,0.06415279415534478,JSON,completed
+100003,5,vectorMath,measurement,9,0.06729927468099396,JSON,completed
+100003,5,vectorMath,measurement,10,0.06659370256956464,JSON,completed
+1000000,1,scalarFloat,warmup,1,5.441,console rounded,completed
+1000000,1,scalarFloat,warmup,2,4.978,console rounded,completed
+1000000,1,scalarFloat,warmup,3,4.876,console rounded,completed
+1000000,1,scalarFloat,warmup,4,5.014,console rounded,completed
+1000000,1,scalarFloat,warmup,5,5.005,console rounded,completed
+1000000,1,scalarFloat,warmup,6,4.908,console rounded,completed
+1000000,1,scalarFloat,warmup,7,4.92,console rounded,completed
+1000000,1,scalarFloat,warmup,8,4.912,console rounded,completed
+1000000,1,scalarFloat,warmup,9,4.859,console rounded,completed
+1000000,1,scalarFloat,warmup,10,4.836,console rounded,completed
+1000000,1,scalarFloat,warmup,11,4.913,console rounded,completed
+1000000,1,scalarFloat,warmup,12,4.878,console rounded,completed
+1000000,1,scalarFloat,warmup,13,5.012,console rounded,completed
+1000000,1,scalarFloat,warmup,14,4.885,console rounded,completed
+1000000,1,scalarFloat,warmup,15,4.841,console rounded,completed
+1000000,1,scalarFloat,warmup,16,4.921,console rounded,completed
+1000000,1,scalarFloat,warmup,17,4.876,console rounded,completed
+1000000,1,scalarFloat,warmup,18,4.896,console rounded,completed
+1000000,1,scalarFloat,warmup,19,4.955,console rounded,completed
+1000000,1,scalarFloat,warmup,20,4.885,console rounded,completed
+1000000,1,scalarFloat,warmup,21,4.874,console rounded,completed
+1000000,1,scalarFloat,warmup,22,4.85,console rounded,completed
+1000000,1,scalarFloat,warmup,23,4.867,console rounded,completed
+1000000,1,scalarFloat,warmup,24,4.85,console rounded,completed
+1000000,1,scalarFloat,warmup,25,4.837,console rounded,completed
+1000000,1,scalarFloat,warmup,26,4.891,console rounded,completed
+1000000,1,scalarFloat,warmup,27,4.836,console rounded,completed
+1000000,1,scalarFloat,warmup,28,4.845,console rounded,completed
+1000000,1,scalarFloat,warmup,29,4.826,console rounded,completed
+1000000,1,scalarFloat,warmup,30,4.873,console rounded,completed
+1000000,1,scalarFloat,warmup,31,4.828,console rounded,completed
+1000000,1,scalarFloat,warmup,32,4.835,console rounded,completed
+1000000,1,scalarFloat,warmup,33,4.909,console rounded,completed
+1000000,1,scalarFloat,warmup,34,4.856,console rounded,completed
+1000000,1,scalarFloat,warmup,35,4.851,console rounded,completed
+1000000,1,scalarFloat,warmup,36,4.887,console rounded,completed
+1000000,1,scalarFloat,warmup,37,4.877,console rounded,completed
+1000000,1,scalarFloat,warmup,38,4.929,console rounded,completed
+1000000,1,scalarFloat,warmup,39,4.917,console rounded,completed
+1000000,1,scalarFloat,warmup,40,5.014,console rounded,completed
+1000000,1,scalarFloat,measurement,1,4.853814423076923,JSON,completed
+1000000,1,scalarFloat,measurement,2,4.8992038834951455,JSON,completed
+1000000,1,scalarFloat,measurement,3,4.915628155339806,JSON,completed
+1000000,1,scalarFloat,measurement,4,4.834143269230769,JSON,completed
+1000000,1,scalarFloat,measurement,5,4.839741346153846,JSON,completed
+1000000,1,scalarFloat,measurement,6,4.850966346153847,JSON,completed
+1000000,1,scalarFloat,measurement,7,4.848536538461539,JSON,completed
+1000000,1,scalarFloat,measurement,8,4.8811126213592235,JSON,completed
+1000000,1,scalarFloat,measurement,9,4.912457281553398,JSON,completed
+1000000,1,scalarFloat,measurement,10,4.891905825242718,JSON,completed
+1000000,1,vectorMath,warmup,1,1.65,console rounded,completed
+1000000,1,vectorMath,warmup,2,0.682,console rounded,completed
+1000000,1,vectorMath,warmup,3,0.677,console rounded,completed
+1000000,1,vectorMath,warmup,4,0.675,console rounded,completed
+1000000,1,vectorMath,warmup,5,0.675,console rounded,completed
+1000000,1,vectorMath,warmup,6,0.677,console rounded,completed
+1000000,1,vectorMath,warmup,7,0.681,console rounded,completed
+1000000,1,vectorMath,warmup,8,0.686,console rounded,completed
+1000000,1,vectorMath,warmup,9,0.699,console rounded,completed
+1000000,1,vectorMath,warmup,10,0.691,console rounded,completed
+1000000,1,vectorMath,warmup,11,0.69,console rounded,completed
+1000000,1,vectorMath,warmup,12,0.708,console rounded,completed
+1000000,1,vectorMath,warmup,13,0.694,console rounded,completed
+1000000,1,vectorMath,warmup,14,0.691,console rounded,completed
+1000000,1,vectorMath,warmup,15,0.689,console rounded,completed
+1000000,1,vectorMath,warmup,16,0.687,console rounded,completed
+1000000,1,vectorMath,warmup,17,0.701,console rounded,completed
+1000000,1,vectorMath,warmup,18,0.684,console rounded,completed
+1000000,1,vectorMath,warmup,19,0.693,console rounded,completed
+1000000,1,vectorMath,warmup,20,0.686,console rounded,completed
+1000000,1,vectorMath,warmup,21,0.694,console rounded,completed
+1000000,1,vectorMath,warmup,22,0.692,console rounded,completed
+1000000,1,vectorMath,warmup,23,0.696,console rounded,completed
+1000000,1,vectorMath,warmup,24,0.689,console rounded,completed
+1000000,1,vectorMath,warmup,25,0.683,console rounded,completed
+1000000,1,vectorMath,warmup,26,0.687,console rounded,completed
+1000000,1,vectorMath,warmup,27,0.697,console rounded,completed
+1000000,1,vectorMath,warmup,28,0.681,console rounded,completed
+1000000,1,vectorMath,warmup,29,0.683,console rounded,completed
+1000000,1,vectorMath,warmup,30,0.695,console rounded,completed
+1000000,1,vectorMath,warmup,31,0.689,console rounded,completed
+1000000,1,vectorMath,warmup,32,0.684,console rounded,completed
+1000000,1,vectorMath,warmup,33,0.691,console rounded,completed
+1000000,1,vectorMath,warmup,34,0.687,console rounded,completed
+1000000,1,vectorMath,warmup,35,0.687,console rounded,completed
+1000000,1,vectorMath,warmup,36,0.69,console rounded,completed
+1000000,1,vectorMath,warmup,37,0.682,console rounded,completed
+1000000,1,vectorMath,warmup,38,0.682,console rounded,completed
+1000000,1,vectorMath,warmup,39,0.709,console rounded,completed
+1000000,1,vectorMath,warmup,40,0.686,console rounded,completed
+1000000,1,vectorMath,measurement,1,0.6847207366984993,JSON,completed
+1000000,1,vectorMath,measurement,2,0.6929161825726141,JSON,completed
+1000000,1,vectorMath,measurement,3,0.6875663923182441,JSON,completed
+1000000,1,vectorMath,measurement,4,0.6984961002785516,JSON,completed
+1000000,1,vectorMath,measurement,5,0.6819638095238095,JSON,completed
+1000000,1,vectorMath,measurement,6,0.6930366022099448,JSON,completed
+1000000,1,vectorMath,measurement,7,0.6809948299319728,JSON,completed
+1000000,1,vectorMath,measurement,8,0.6940261049723757,JSON,completed
+1000000,1,vectorMath,measurement,9,0.68739561042524,JSON,completed
+1000000,1,vectorMath,measurement,10,0.6859097260273973,JSON,completed
+1000000,2,scalarFloat,warmup,1,5.328,console rounded,completed
+1000000,2,scalarFloat,warmup,2,4.872,console rounded,completed
+1000000,2,scalarFloat,warmup,3,4.955,console rounded,completed
+1000000,2,scalarFloat,warmup,4,4.906,console rounded,completed
+1000000,2,scalarFloat,warmup,5,4.846,console rounded,completed
+1000000,2,scalarFloat,warmup,6,4.981,console rounded,completed
+1000000,2,scalarFloat,warmup,7,4.867,console rounded,completed
+1000000,2,scalarFloat,warmup,8,4.822,console rounded,completed
+1000000,2,scalarFloat,warmup,9,4.843,console rounded,completed
+1000000,2,scalarFloat,warmup,10,4.922,console rounded,completed
+1000000,2,scalarFloat,warmup,11,4.854,console rounded,completed
+1000000,2,scalarFloat,warmup,12,4.87,console rounded,completed
+1000000,2,scalarFloat,warmup,13,4.933,console rounded,completed
+1000000,2,scalarFloat,warmup,14,4.89,console rounded,completed
+1000000,2,scalarFloat,warmup,15,4.825,console rounded,completed
+1000000,2,scalarFloat,warmup,16,4.878,console rounded,completed
+1000000,2,scalarFloat,warmup,17,4.977,console rounded,completed
+1000000,2,scalarFloat,warmup,18,4.977,console rounded,completed
+1000000,2,scalarFloat,warmup,19,4.869,console rounded,completed
+1000000,2,scalarFloat,warmup,20,4.852,console rounded,completed
+1000000,2,scalarFloat,warmup,21,4.841,console rounded,completed
+1000000,2,scalarFloat,warmup,22,4.83,console rounded,completed
+1000000,2,scalarFloat,warmup,23,4.892,console rounded,completed
+1000000,2,scalarFloat,warmup,24,4.877,console rounded,completed
+1000000,2,scalarFloat,warmup,25,4.849,console rounded,completed
+1000000,2,scalarFloat,warmup,26,5.031,console rounded,completed
+1000000,2,scalarFloat,warmup,27,4.948,console rounded,completed
+1000000,2,scalarFloat,warmup,28,4.788,console rounded,completed
+1000000,2,scalarFloat,warmup,29,4.849,console rounded,completed
+1000000,2,scalarFloat,warmup,30,4.936,console rounded,completed
+1000000,2,scalarFloat,warmup,31,4.84,console rounded,completed
+1000000,2,scalarFloat,warmup,32,4.9,console rounded,completed
+1000000,2,scalarFloat,warmup,33,4.888,console rounded,completed
+1000000,2,scalarFloat,warmup,34,4.862,console rounded,completed
+1000000,2,scalarFloat,warmup,35,4.842,console rounded,completed
+1000000,2,scalarFloat,warmup,36,4.884,console rounded,completed
+1000000,2,scalarFloat,warmup,37,4.863,console rounded,completed
+1000000,2,scalarFloat,warmup,38,4.88,console rounded,completed
+1000000,2,scalarFloat,warmup,39,4.891,console rounded,completed
+1000000,2,scalarFloat,warmup,40,4.847,console rounded,completed
+1000000,2,scalarFloat,measurement,1,4.859066990291262,JSON,completed
+1000000,2,scalarFloat,measurement,2,5.036197,JSON,completed
+1000000,2,scalarFloat,measurement,3,5.067363636363637,JSON,completed
+1000000,2,scalarFloat,measurement,4,4.924845098039215,JSON,completed
+1000000,2,scalarFloat,measurement,5,4.918799019607843,JSON,completed
+1000000,2,scalarFloat,measurement,6,4.970721568627451,JSON,completed
+1000000,2,scalarFloat,measurement,7,4.884295145631068,JSON,completed
+1000000,2,scalarFloat,measurement,8,4.818320192307692,JSON,completed
+1000000,2,scalarFloat,measurement,9,4.820605769230769,JSON,completed
+1000000,2,scalarFloat,measurement,10,4.830701923076923,JSON,completed
+1000000,2,vectorMath,warmup,1,1.547,console rounded,completed
+1000000,2,vectorMath,warmup,2,0.72,console rounded,completed
+1000000,2,vectorMath,warmup,3,0.709,console rounded,completed
+1000000,2,vectorMath,warmup,4,0.711,console rounded,completed
+1000000,2,vectorMath,warmup,5,0.712,console rounded,completed
+1000000,2,vectorMath,warmup,6,0.718,console rounded,completed
+1000000,2,vectorMath,warmup,7,0.707,console rounded,completed
+1000000,2,vectorMath,warmup,8,0.714,console rounded,completed
+1000000,2,vectorMath,warmup,9,0.707,console rounded,completed
+1000000,2,vectorMath,warmup,10,0.723,console rounded,completed
+1000000,2,vectorMath,warmup,11,0.711,console rounded,completed
+1000000,2,vectorMath,warmup,12,0.704,console rounded,completed
+1000000,2,vectorMath,warmup,13,0.708,console rounded,completed
+1000000,2,vectorMath,warmup,14,0.72,console rounded,completed
+1000000,2,vectorMath,warmup,15,0.73,console rounded,completed
+1000000,2,vectorMath,warmup,16,0.721,console rounded,completed
+1000000,2,vectorMath,warmup,17,0.756,console rounded,completed
+1000000,2,vectorMath,warmup,18,0.723,console rounded,completed
+1000000,2,vectorMath,warmup,19,0.716,console rounded,completed
+1000000,2,vectorMath,warmup,20,0.698,console rounded,completed
+1000000,2,vectorMath,warmup,21,0.726,console rounded,completed
+1000000,2,vectorMath,warmup,22,0.723,console rounded,completed
+1000000,2,vectorMath,warmup,23,0.746,console rounded,completed
+1000000,2,vectorMath,warmup,24,0.71,console rounded,completed
+1000000,2,vectorMath,warmup,25,0.717,console rounded,completed
+1000000,2,vectorMath,warmup,26,0.722,console rounded,completed
+1000000,2,vectorMath,warmup,27,0.714,console rounded,completed
+1000000,2,vectorMath,warmup,28,0.696,console rounded,completed
+1000000,2,vectorMath,warmup,29,0.735,console rounded,completed
+1000000,2,vectorMath,warmup,30,0.724,console rounded,completed
+1000000,2,vectorMath,warmup,31,0.711,console rounded,completed
+1000000,2,vectorMath,warmup,32,0.703,console rounded,completed
+1000000,2,vectorMath,warmup,33,0.694,console rounded,completed
+1000000,2,vectorMath,warmup,34,0.731,console rounded,completed
+1000000,2,vectorMath,warmup,35,0.717,console rounded,completed
+1000000,2,vectorMath,warmup,36,0.712,console rounded,completed
+1000000,2,vectorMath,warmup,37,0.718,console rounded,completed
+1000000,2,vectorMath,warmup,38,0.696,console rounded,completed
+1000000,2,vectorMath,warmup,39,0.706,console rounded,completed
+1000000,2,vectorMath,warmup,40,0.715,console rounded,completed
+1000000,2,vectorMath,measurement,1,0.7045928270042194,JSON,completed
+1000000,2,vectorMath,measurement,2,0.7092975954738331,JSON,completed
+1000000,2,vectorMath,measurement,3,0.7287740902474527,JSON,completed
+1000000,2,vectorMath,measurement,4,0.7135281027104137,JSON,completed
+1000000,2,vectorMath,measurement,5,0.7136061079545455,JSON,completed
+1000000,2,vectorMath,measurement,6,0.7207050287356321,JSON,completed
+1000000,2,vectorMath,measurement,7,0.7040481012658227,JSON,completed
+1000000,2,vectorMath,measurement,8,0.7133900284900285,JSON,completed
+1000000,2,vectorMath,measurement,9,0.7172319027181688,JSON,completed
+1000000,2,vectorMath,measurement,10,0.7290831395348837,JSON,completed
+1000000,3,scalarFloat,warmup,1,5.326,console rounded,completed
+1000000,3,scalarFloat,warmup,2,4.831,console rounded,completed
+1000000,3,scalarFloat,warmup,3,4.884,console rounded,completed
+1000000,3,scalarFloat,warmup,4,4.887,console rounded,completed
+1000000,3,scalarFloat,warmup,5,4.854,console rounded,completed
+1000000,3,scalarFloat,warmup,6,4.876,console rounded,completed
+1000000,3,scalarFloat,warmup,7,4.894,console rounded,completed
+1000000,3,scalarFloat,warmup,8,4.859,console rounded,completed
+1000000,3,scalarFloat,warmup,9,5.039,console rounded,completed
+1000000,3,scalarFloat,warmup,10,4.85,console rounded,completed
+1000000,3,scalarFloat,warmup,11,4.919,console rounded,completed
+1000000,3,scalarFloat,warmup,12,4.798,console rounded,completed
+1000000,3,scalarFloat,warmup,13,4.909,console rounded,completed
+1000000,3,scalarFloat,warmup,14,4.811,console rounded,completed
+1000000,3,scalarFloat,warmup,15,4.884,console rounded,completed
+1000000,3,scalarFloat,warmup,16,4.872,console rounded,completed
+1000000,3,scalarFloat,warmup,17,4.788,console rounded,completed
+1000000,3,scalarFloat,warmup,18,4.918,console rounded,completed
+1000000,3,scalarFloat,warmup,19,4.902,console rounded,completed
+1000000,3,scalarFloat,warmup,20,4.849,console rounded,completed
+1000000,3,scalarFloat,warmup,21,4.864,console rounded,completed
+1000000,3,scalarFloat,warmup,22,4.813,console rounded,completed
+1000000,3,scalarFloat,warmup,23,4.913,console rounded,completed
+1000000,3,scalarFloat,warmup,24,4.844,console rounded,completed
+1000000,3,scalarFloat,warmup,25,4.822,console rounded,completed
+1000000,3,scalarFloat,warmup,26,4.833,console rounded,completed
+1000000,3,scalarFloat,warmup,27,4.897,console rounded,completed
+1000000,3,scalarFloat,warmup,28,4.84,console rounded,completed
+1000000,3,scalarFloat,warmup,29,4.956,console rounded,completed
+1000000,3,scalarFloat,warmup,30,4.871,console rounded,completed
+1000000,3,scalarFloat,warmup,31,4.905,console rounded,completed
+1000000,3,scalarFloat,warmup,32,4.889,console rounded,completed
+1000000,3,scalarFloat,warmup,33,4.858,console rounded,completed
+1000000,3,scalarFloat,warmup,34,4.865,console rounded,completed
+1000000,3,scalarFloat,warmup,35,4.857,console rounded,completed
+1000000,3,scalarFloat,warmup,36,4.933,console rounded,completed
+1000000,3,scalarFloat,warmup,37,4.906,console rounded,completed
+1000000,3,scalarFloat,warmup,38,4.812,console rounded,completed
+1000000,3,scalarFloat,warmup,39,4.845,console rounded,completed
+1000000,3,scalarFloat,warmup,40,4.799,console rounded,completed
+1000000,3,scalarFloat,measurement,1,4.856757692307692,JSON,completed
+1000000,3,scalarFloat,measurement,2,4.832995192307692,JSON,completed
+1000000,3,scalarFloat,measurement,3,4.849842307692308,JSON,completed
+1000000,3,scalarFloat,measurement,4,4.811639047619048,JSON,completed
+1000000,3,scalarFloat,measurement,5,4.888406796116505,JSON,completed
+1000000,3,scalarFloat,measurement,6,5.141713265306122,JSON,completed
+1000000,3,scalarFloat,measurement,7,4.873542718446602,JSON,completed
+1000000,3,scalarFloat,measurement,8,4.9866148514851485,JSON,completed
+1000000,3,scalarFloat,measurement,9,4.8968194174757285,JSON,completed
+1000000,3,scalarFloat,measurement,10,4.822764761904762,JSON,completed
+1000000,3,vectorMath,warmup,1,1.505,console rounded,completed
+1000000,3,vectorMath,warmup,2,0.694,console rounded,completed
+1000000,3,vectorMath,warmup,3,0.724,console rounded,completed
+1000000,3,vectorMath,warmup,4,0.704,console rounded,completed
+1000000,3,vectorMath,warmup,5,0.7,console rounded,completed
+1000000,3,vectorMath,warmup,6,0.698,console rounded,completed
+1000000,3,vectorMath,warmup,7,0.712,console rounded,completed
+1000000,3,vectorMath,warmup,8,0.718,console rounded,completed
+1000000,3,vectorMath,warmup,9,0.714,console rounded,completed
+1000000,3,vectorMath,warmup,10,0.702,console rounded,completed
+1000000,3,vectorMath,warmup,11,0.712,console rounded,completed
+1000000,3,vectorMath,warmup,12,0.748,console rounded,completed
+1000000,3,vectorMath,warmup,13,0.717,console rounded,completed
+1000000,3,vectorMath,warmup,14,0.721,console rounded,completed
+1000000,3,vectorMath,warmup,15,0.717,console rounded,completed
+1000000,3,vectorMath,warmup,16,0.726,console rounded,completed
+1000000,3,vectorMath,warmup,17,0.716,console rounded,completed
+1000000,3,vectorMath,warmup,18,0.72,console rounded,completed
+1000000,3,vectorMath,warmup,19,0.72,console rounded,completed
+1000000,3,vectorMath,warmup,20,0.727,console rounded,completed
+1000000,3,vectorMath,warmup,21,0.728,console rounded,completed
+1000000,3,vectorMath,warmup,22,0.727,console rounded,completed
+1000000,3,vectorMath,warmup,23,0.727,console rounded,completed
+1000000,3,vectorMath,warmup,24,0.722,console rounded,completed
+1000000,3,vectorMath,warmup,25,0.713,console rounded,completed
+1000000,3,vectorMath,warmup,26,0.715,console rounded,completed
+1000000,3,vectorMath,warmup,27,0.702,console rounded,completed
+1000000,3,vectorMath,warmup,28,0.711,console rounded,completed
+1000000,3,vectorMath,warmup,29,0.714,console rounded,completed
+1000000,3,vectorMath,warmup,30,0.714,console rounded,completed
+1000000,3,vectorMath,warmup,31,0.714,console rounded,completed
+1000000,3,vectorMath,warmup,32,0.778,console rounded,completed
+1000000,3,vectorMath,warmup,33,0.706,console rounded,completed
+1000000,3,vectorMath,warmup,34,0.7,console rounded,completed
+1000000,3,vectorMath,warmup,35,0.699,console rounded,completed
+1000000,3,vectorMath,warmup,36,0.719,console rounded,completed
+1000000,3,vectorMath,warmup,37,0.728,console rounded,completed
+1000000,3,vectorMath,warmup,38,0.73,console rounded,completed
+1000000,3,vectorMath,warmup,39,0.719,console rounded,completed
+1000000,3,vectorMath,warmup,40,0.728,console rounded,completed
+1000000,3,vectorMath,measurement,1,0.7177941344778255,JSON,completed
+1000000,3,vectorMath,measurement,2,0.7253658465991317,JSON,completed
+1000000,3,vectorMath,measurement,3,0.7315525547445255,JSON,completed
+1000000,3,vectorMath,measurement,4,0.7124269230769231,JSON,completed
+1000000,3,vectorMath,measurement,5,0.723998986975398,JSON,completed
+1000000,3,vectorMath,measurement,6,0.7359206744868035,JSON,completed
+1000000,3,vectorMath,measurement,7,0.7063060563380281,JSON,completed
+1000000,3,vectorMath,measurement,8,0.7247310245310246,JSON,completed
+1000000,3,vectorMath,measurement,9,0.7317782481751824,JSON,completed
+1000000,3,vectorMath,measurement,10,0.7369540381791483,JSON,completed
+1000000,4,scalarFloat,warmup,1,5.417,console rounded,completed
+1000000,4,scalarFloat,warmup,2,4.879,console rounded,completed
+1000000,4,scalarFloat,warmup,3,4.859,console rounded,completed
+1000000,4,scalarFloat,warmup,4,4.861,console rounded,completed
+1000000,4,scalarFloat,warmup,5,4.862,console rounded,completed
+1000000,4,scalarFloat,warmup,6,4.864,console rounded,completed
+1000000,4,scalarFloat,warmup,7,4.891,console rounded,completed
+1000000,4,scalarFloat,warmup,8,5.165,console rounded,completed
+1000000,4,scalarFloat,warmup,9,4.922,console rounded,completed
+1000000,4,scalarFloat,warmup,10,4.939,console rounded,completed
+1000000,4,scalarFloat,warmup,11,4.959,console rounded,completed
+1000000,4,scalarFloat,warmup,12,4.899,console rounded,completed
+1000000,4,scalarFloat,warmup,13,4.965,console rounded,completed
+1000000,4,scalarFloat,warmup,14,4.863,console rounded,completed
+1000000,4,scalarFloat,warmup,15,4.868,console rounded,completed
+1000000,4,scalarFloat,warmup,16,4.839,console rounded,completed
+1000000,4,scalarFloat,warmup,17,4.912,console rounded,completed
+1000000,4,scalarFloat,warmup,18,4.877,console rounded,completed
+1000000,4,scalarFloat,warmup,19,4.975,console rounded,completed
+1000000,4,scalarFloat,warmup,20,4.925,console rounded,completed
+1000000,4,scalarFloat,warmup,21,4.888,console rounded,completed
+1000000,4,scalarFloat,warmup,22,4.851,console rounded,completed
+1000000,4,scalarFloat,warmup,23,4.882,console rounded,completed
+1000000,4,scalarFloat,warmup,24,4.903,console rounded,completed
+1000000,4,scalarFloat,warmup,25,4.892,console rounded,completed
+1000000,4,scalarFloat,warmup,26,4.866,console rounded,completed
+1000000,4,scalarFloat,warmup,27,4.897,console rounded,completed
+1000000,4,scalarFloat,warmup,28,4.872,console rounded,completed
+1000000,4,scalarFloat,warmup,29,5.014,console rounded,completed
+1000000,4,scalarFloat,warmup,30,4.86,console rounded,completed
+1000000,4,scalarFloat,warmup,31,4.898,console rounded,completed
+1000000,4,scalarFloat,warmup,32,4.821,console rounded,completed
+1000000,4,scalarFloat,warmup,33,4.937,console rounded,completed
+1000000,4,scalarFloat,warmup,34,4.862,console rounded,completed
+1000000,4,scalarFloat,warmup,35,4.885,console rounded,completed
+1000000,4,scalarFloat,warmup,36,4.868,console rounded,completed
+1000000,4,scalarFloat,warmup,37,4.892,console rounded,completed
+1000000,4,scalarFloat,warmup,38,4.943,console rounded,completed
+1000000,4,scalarFloat,warmup,39,4.916,console rounded,completed
+1000000,4,scalarFloat,warmup,40,4.839,console rounded,completed
+1000000,4,scalarFloat,measurement,1,4.854920192307692,JSON,completed
+1000000,4,scalarFloat,measurement,2,4.908831067961165,JSON,completed
+1000000,4,scalarFloat,measurement,3,4.9076436893203885,JSON,completed
+1000000,4,scalarFloat,measurement,4,4.894854368932039,JSON,completed
+1000000,4,scalarFloat,measurement,5,4.946411764705882,JSON,completed
+1000000,4,scalarFloat,measurement,6,4.960217821782178,JSON,completed
+1000000,4,scalarFloat,measurement,7,4.9360156862745095,JSON,completed
+1000000,4,scalarFloat,measurement,8,4.921232352941177,JSON,completed
+1000000,4,scalarFloat,measurement,9,4.899938834951456,JSON,completed
+1000000,4,scalarFloat,measurement,10,4.9283029411764705,JSON,completed
+1000000,4,vectorMath,warmup,1,1.541,console rounded,completed
+1000000,4,vectorMath,warmup,2,0.69,console rounded,completed
+1000000,4,vectorMath,warmup,3,0.676,console rounded,completed
+1000000,4,vectorMath,warmup,4,0.684,console rounded,completed
+1000000,4,vectorMath,warmup,5,0.677,console rounded,completed
+1000000,4,vectorMath,warmup,6,0.677,console rounded,completed
+1000000,4,vectorMath,warmup,7,0.677,console rounded,completed
+1000000,4,vectorMath,warmup,8,0.68,console rounded,completed
+1000000,4,vectorMath,warmup,9,0.681,console rounded,completed
+1000000,4,vectorMath,warmup,10,0.681,console rounded,completed
+1000000,4,vectorMath,warmup,11,0.681,console rounded,completed
+1000000,4,vectorMath,warmup,12,0.691,console rounded,completed
+1000000,4,vectorMath,warmup,13,0.69,console rounded,completed
+1000000,4,vectorMath,warmup,14,0.677,console rounded,completed
+1000000,4,vectorMath,warmup,15,0.712,console rounded,completed
+1000000,4,vectorMath,warmup,16,0.679,console rounded,completed
+1000000,4,vectorMath,warmup,17,0.674,console rounded,completed
+1000000,4,vectorMath,warmup,18,0.683,console rounded,completed
+1000000,4,vectorMath,warmup,19,0.68,console rounded,completed
+1000000,4,vectorMath,warmup,20,0.681,console rounded,completed
+1000000,4,vectorMath,warmup,21,0.682,console rounded,completed
+1000000,4,vectorMath,warmup,22,0.681,console rounded,completed
+1000000,4,vectorMath,warmup,23,0.679,console rounded,completed
+1000000,4,vectorMath,warmup,24,0.677,console rounded,completed
+1000000,4,vectorMath,warmup,25,0.674,console rounded,completed
+1000000,4,vectorMath,warmup,26,0.674,console rounded,completed
+1000000,4,vectorMath,warmup,27,0.673,console rounded,completed
+1000000,4,vectorMath,warmup,28,0.668,console rounded,completed
+1000000,4,vectorMath,warmup,29,0.677,console rounded,completed
+1000000,4,vectorMath,warmup,30,0.681,console rounded,completed
+1000000,4,vectorMath,warmup,31,0.682,console rounded,completed
+1000000,4,vectorMath,warmup,32,0.678,console rounded,completed
+1000000,4,vectorMath,warmup,33,0.678,console rounded,completed
+1000000,4,vectorMath,warmup,34,0.682,console rounded,completed
+1000000,4,vectorMath,warmup,35,0.692,console rounded,completed
+1000000,4,vectorMath,warmup,36,0.698,console rounded,completed
+1000000,4,vectorMath,warmup,37,0.677,console rounded,completed
+1000000,4,vectorMath,warmup,38,0.678,console rounded,completed
+1000000,4,vectorMath,warmup,39,0.678,console rounded,completed
+1000000,4,vectorMath,warmup,40,0.679,console rounded,completed
+1000000,4,vectorMath,measurement,1,0.6726660402684563,JSON,completed
+1000000,4,vectorMath,measurement,2,0.6899290633608816,JSON,completed
+1000000,4,vectorMath,measurement,3,0.6798658536585366,JSON,completed
+1000000,4,vectorMath,measurement,4,0.6712218498659518,JSON,completed
+1000000,4,vectorMath,measurement,5,0.6778353658536586,JSON,completed
+1000000,4,vectorMath,measurement,6,0.6862168493150685,JSON,completed
+1000000,4,vectorMath,measurement,7,0.6839042291950886,JSON,completed
+1000000,4,vectorMath,measurement,8,0.6860228454172367,JSON,completed
+1000000,4,vectorMath,measurement,9,0.6733487903225807,JSON,completed
+1000000,4,vectorMath,measurement,10,0.675459379217274,JSON,completed
+1000000,5,scalarFloat,warmup,1,5.337,console rounded,completed
+1000000,5,scalarFloat,warmup,2,4.932,console rounded,completed
+1000000,5,scalarFloat,warmup,3,4.97,console rounded,completed
+1000000,5,scalarFloat,warmup,4,4.959,console rounded,completed
+1000000,5,scalarFloat,warmup,5,4.854,console rounded,completed
+1000000,5,scalarFloat,warmup,6,4.91,console rounded,completed
+1000000,5,scalarFloat,warmup,7,4.867,console rounded,completed
+1000000,5,scalarFloat,warmup,8,4.906,console rounded,completed
+1000000,5,scalarFloat,warmup,9,4.912,console rounded,completed
+1000000,5,scalarFloat,warmup,10,4.899,console rounded,completed
+1000000,5,scalarFloat,warmup,11,4.924,console rounded,completed
+1000000,5,scalarFloat,warmup,12,4.867,console rounded,completed
+1000000,5,scalarFloat,warmup,13,4.821,console rounded,completed
+1000000,5,scalarFloat,warmup,14,4.889,console rounded,completed
+1000000,5,scalarFloat,warmup,15,4.826,console rounded,completed
+1000000,5,scalarFloat,warmup,16,4.914,console rounded,completed
+1000000,5,scalarFloat,warmup,17,4.884,console rounded,completed
+1000000,5,scalarFloat,warmup,18,4.892,console rounded,completed
+1000000,5,scalarFloat,warmup,19,4.912,console rounded,completed
+1000000,5,scalarFloat,warmup,20,4.897,console rounded,completed
+1000000,5,scalarFloat,warmup,21,4.821,console rounded,completed
+1000000,5,scalarFloat,warmup,22,4.893,console rounded,completed
+1000000,5,scalarFloat,warmup,23,4.916,console rounded,completed
+1000000,5,scalarFloat,warmup,24,4.83,console rounded,completed
+1000000,5,scalarFloat,warmup,25,4.891,console rounded,completed
+1000000,5,scalarFloat,warmup,26,4.916,console rounded,completed
+1000000,5,scalarFloat,warmup,27,4.897,console rounded,completed
+1000000,5,scalarFloat,warmup,28,4.832,console rounded,completed
+1000000,5,scalarFloat,warmup,29,4.891,console rounded,completed
+1000000,5,scalarFloat,warmup,30,4.869,console rounded,completed
+1000000,5,scalarFloat,warmup,31,4.866,console rounded,completed
+1000000,5,scalarFloat,warmup,32,4.927,console rounded,completed
+1000000,5,scalarFloat,warmup,33,4.979,console rounded,completed
+1000000,5,scalarFloat,warmup,34,4.786,console rounded,completed
+1000000,5,scalarFloat,warmup,35,4.9,console rounded,completed
+1000000,5,scalarFloat,warmup,36,4.876,console rounded,completed
+1000000,5,scalarFloat,warmup,37,5.018,console rounded,completed
+1000000,5,scalarFloat,warmup,38,4.917,console rounded,completed
+1000000,5,scalarFloat,warmup,39,4.973,console rounded,completed
+1000000,5,scalarFloat,warmup,40,4.949,console rounded,completed
+1000000,5,scalarFloat,measurement,1,4.930986274509804,JSON,completed
+1000000,5,scalarFloat,measurement,2,4.947778431372549,JSON,completed
+1000000,5,scalarFloat,measurement,3,4.942721568627451,JSON,completed
+1000000,5,scalarFloat,measurement,4,4.964139603960396,JSON,completed
+1000000,5,scalarFloat,measurement,5,4.879778640776699,JSON,completed
+1000000,5,scalarFloat,measurement,6,4.9299107843137255,JSON,completed
+1000000,5,scalarFloat,measurement,7,4.83971826923077,JSON,completed
+1000000,5,scalarFloat,measurement,8,4.978584158415842,JSON,completed
+1000000,5,scalarFloat,measurement,9,4.930260784313726,JSON,completed
+1000000,5,scalarFloat,measurement,10,4.965785148514851,JSON,completed
+1000000,5,vectorMath,warmup,1,1.565,console rounded,completed
+1000000,5,vectorMath,warmup,2,0.747,console rounded,completed
+1000000,5,vectorMath,warmup,3,0.75,console rounded,completed
+1000000,5,vectorMath,warmup,4,0.713,console rounded,completed
+1000000,5,vectorMath,warmup,5,0.733,console rounded,completed
+1000000,5,vectorMath,warmup,6,0.736,console rounded,completed
+1000000,5,vectorMath,warmup,7,0.738,console rounded,completed
+1000000,5,vectorMath,warmup,8,0.748,console rounded,completed
+1000000,5,vectorMath,warmup,9,0.737,console rounded,completed
+1000000,5,vectorMath,warmup,10,0.72,console rounded,completed
+1000000,5,vectorMath,warmup,11,0.697,console rounded,completed
+1000000,5,vectorMath,warmup,12,0.717,console rounded,completed
+1000000,5,vectorMath,warmup,13,0.701,console rounded,completed
+1000000,5,vectorMath,warmup,14,0.708,console rounded,completed
+1000000,5,vectorMath,warmup,15,0.712,console rounded,completed
+1000000,5,vectorMath,warmup,16,0.715,console rounded,completed
+1000000,5,vectorMath,warmup,17,0.73,console rounded,completed
+1000000,5,vectorMath,warmup,18,0.708,console rounded,completed
+1000000,5,vectorMath,warmup,19,0.721,console rounded,completed
+1000000,5,vectorMath,warmup,20,0.722,console rounded,completed
+1000000,5,vectorMath,warmup,21,0.704,console rounded,completed
+1000000,5,vectorMath,warmup,22,0.71,console rounded,completed
+1000000,5,vectorMath,warmup,23,0.709,console rounded,completed
+1000000,5,vectorMath,warmup,24,0.715,console rounded,completed
+1000000,5,vectorMath,warmup,25,0.71,console rounded,completed
+1000000,5,vectorMath,warmup,26,0.712,console rounded,completed
+1000000,5,vectorMath,warmup,27,0.708,console rounded,completed
+1000000,5,vectorMath,warmup,28,0.711,console rounded,completed
+1000000,5,vectorMath,warmup,29,0.719,console rounded,completed
+1000000,5,vectorMath,warmup,30,0.707,console rounded,completed
+1000000,5,vectorMath,warmup,31,0.711,console rounded,completed
+1000000,5,vectorMath,warmup,32,0.702,console rounded,completed
+1000000,5,vectorMath,warmup,33,0.722,console rounded,completed
+1000000,5,vectorMath,warmup,34,0.713,console rounded,completed
+1000000,5,vectorMath,warmup,35,0.721,console rounded,completed
+1000000,5,vectorMath,warmup,36,0.717,console rounded,completed
+1000000,5,vectorMath,warmup,37,0.702,console rounded,completed
+1000000,5,vectorMath,warmup,38,0.717,console rounded,completed
+1000000,5,vectorMath,warmup,39,0.713,console rounded,completed
+1000000,5,vectorMath,warmup,40,0.707,console rounded,completed
+1000000,5,vectorMath,measurement,1,0.7080059238363893,JSON,completed
+1000000,5,vectorMath,measurement,2,0.7033591036414566,JSON,completed
+1000000,5,vectorMath,measurement,3,0.6978760111576011,JSON,completed
+1000000,5,vectorMath,measurement,4,0.6934515905947441,JSON,completed
+1000000,5,vectorMath,measurement,5,0.6999148251748252,JSON,completed
+1000000,5,vectorMath,measurement,6,0.7041845505617977,JSON,completed
+1000000,5,vectorMath,measurement,7,0.7133032763532764,JSON,completed
+1000000,5,vectorMath,measurement,8,0.7035526685393259,JSON,completed
+1000000,5,vectorMath,measurement,9,0.69947350069735,JSON,completed
+1000000,5,vectorMath,measurement,10,0.712473721590909,JSON,completed
+10000000,1,scalarFloat,warmup,1,54.196,console rounded,completed
+10000000,1,scalarFloat,warmup,2,49.096,console rounded,completed
+10000000,1,scalarFloat,warmup,3,49.677,console rounded,completed
+10000000,1,scalarFloat,warmup,4,48.898,console rounded,completed
+10000000,1,scalarFloat,warmup,5,49.432,console rounded,completed
+10000000,1,scalarFloat,warmup,6,50.14,console rounded,completed
+10000000,1,scalarFloat,warmup,7,49.855,console rounded,completed
+10000000,1,scalarFloat,warmup,8,49.269,console rounded,completed
+10000000,1,scalarFloat,warmup,9,49.56,console rounded,completed
+10000000,1,scalarFloat,warmup,10,49.269,console rounded,completed
+10000000,1,scalarFloat,warmup,11,49.671,console rounded,completed
+10000000,1,scalarFloat,warmup,12,49.712,console rounded,completed
+10000000,1,scalarFloat,warmup,13,50.201,console rounded,completed
+10000000,1,scalarFloat,warmup,14,49.332,console rounded,completed
+10000000,1,scalarFloat,warmup,15,48.905,console rounded,completed
+10000000,1,scalarFloat,warmup,16,49.199,console rounded,completed
+10000000,1,scalarFloat,warmup,17,49.442,console rounded,completed
+10000000,1,scalarFloat,warmup,18,49.01,console rounded,completed
+10000000,1,scalarFloat,warmup,19,50.4,console rounded,completed
+10000000,1,scalarFloat,warmup,20,48.551,console rounded,completed
+10000000,1,scalarFloat,warmup,21,47.903,console rounded,completed
+10000000,1,scalarFloat,warmup,22,49.193,console rounded,completed
+10000000,1,scalarFloat,warmup,23,49.096,console rounded,completed
+10000000,1,scalarFloat,warmup,24,50.255,console rounded,completed
+10000000,1,scalarFloat,warmup,25,49.184,console rounded,completed
+10000000,1,scalarFloat,warmup,26,50.352,console rounded,completed
+10000000,1,scalarFloat,warmup,27,49.75,console rounded,completed
+10000000,1,scalarFloat,warmup,28,49.12,console rounded,completed
+10000000,1,scalarFloat,warmup,29,48.604,console rounded,completed
+10000000,1,scalarFloat,warmup,30,49.273,console rounded,completed
+10000000,1,scalarFloat,warmup,31,48.86,console rounded,completed
+10000000,1,scalarFloat,warmup,32,49.392,console rounded,completed
+10000000,1,scalarFloat,warmup,33,49.605,console rounded,completed
+10000000,1,scalarFloat,warmup,34,48.667,console rounded,completed
+10000000,1,scalarFloat,warmup,35,49.285,console rounded,completed
+10000000,1,scalarFloat,warmup,36,51.632,console rounded,completed
+10000000,1,scalarFloat,warmup,37,50.924,console rounded,completed
+10000000,1,scalarFloat,warmup,38,49.78,console rounded,completed
+10000000,1,scalarFloat,warmup,39,49.203,console rounded,completed
+10000000,1,scalarFloat,warmup,40,49.203,console rounded,completed
+10000000,1,scalarFloat,measurement,1,50.19929,JSON,completed
+10000000,1,scalarFloat,measurement,2,50.21327,JSON,completed
+10000000,1,scalarFloat,measurement,3,49.87784545454546,JSON,completed
+10000000,1,scalarFloat,measurement,4,49.48922727272727,JSON,completed
+10000000,1,scalarFloat,measurement,5,50.06889090909091,JSON,completed
+10000000,1,scalarFloat,measurement,6,50.29596,JSON,completed
+10000000,1,scalarFloat,measurement,7,49.67474545454545,JSON,completed
+10000000,1,scalarFloat,measurement,8,50.63813,JSON,completed
+10000000,1,scalarFloat,measurement,9,49.71396363636364,JSON,completed
+10000000,1,scalarFloat,measurement,10,48.79781818181818,JSON,completed
+10000000,1,vectorMath,warmup,1,29.573,console rounded,completed
+10000000,1,vectorMath,warmup,2,7.44,console rounded,completed
+10000000,1,vectorMath,warmup,3,7.293,console rounded,completed
+10000000,1,vectorMath,warmup,4,7.356,console rounded,completed
+10000000,1,vectorMath,warmup,5,7.389,console rounded,completed
+10000000,1,vectorMath,warmup,6,7.072,console rounded,completed
+10000000,1,vectorMath,warmup,7,7.264,console rounded,completed
+10000000,1,vectorMath,warmup,8,7.122,console rounded,completed
+10000000,1,vectorMath,warmup,9,7.065,console rounded,completed
+10000000,1,vectorMath,warmup,10,7.377,console rounded,completed
+10000000,1,vectorMath,warmup,11,7.13,console rounded,completed
+10000000,1,vectorMath,warmup,12,7.151,console rounded,completed
+10000000,1,vectorMath,warmup,13,7.211,console rounded,completed
+10000000,1,vectorMath,warmup,14,7.096,console rounded,completed
+10000000,1,vectorMath,warmup,15,7.219,console rounded,completed
+10000000,1,vectorMath,warmup,16,7.384,console rounded,completed
+10000000,1,vectorMath,warmup,17,7.236,console rounded,completed
+10000000,1,vectorMath,warmup,18,7.092,console rounded,completed
+10000000,1,vectorMath,warmup,19,7.138,console rounded,completed
+10000000,1,vectorMath,warmup,20,7.48,console rounded,completed
+10000000,1,vectorMath,warmup,21,7.288,console rounded,completed
+10000000,1,vectorMath,warmup,22,7.084,console rounded,completed
+10000000,1,vectorMath,warmup,23,7.071,console rounded,completed
+10000000,1,vectorMath,warmup,24,7.118,console rounded,completed
+10000000,1,vectorMath,warmup,25,7.357,console rounded,completed
+10000000,1,vectorMath,warmup,26,7.105,console rounded,completed
+10000000,1,vectorMath,warmup,27,7.032,console rounded,completed
+10000000,1,vectorMath,warmup,28,7.083,console rounded,completed
+10000000,1,vectorMath,warmup,29,6.995,console rounded,completed
+10000000,1,vectorMath,warmup,30,7.015,console rounded,completed
+10000000,1,vectorMath,warmup,31,7.157,console rounded,completed
+10000000,1,vectorMath,warmup,32,7.154,console rounded,completed
+10000000,1,vectorMath,warmup,33,7.024,console rounded,completed
+10000000,1,vectorMath,warmup,34,7.089,console rounded,completed
+10000000,1,vectorMath,warmup,35,7.177,console rounded,completed
+10000000,1,vectorMath,warmup,36,7.026,console rounded,completed
+10000000,1,vectorMath,warmup,37,7.035,console rounded,completed
+10000000,1,vectorMath,warmup,38,7.024,console rounded,completed
+10000000,1,vectorMath,warmup,39,7.022,console rounded,completed
+10000000,1,vectorMath,warmup,40,6.938,console rounded,completed
+10000000,1,vectorMath,measurement,1,6.9667055555555555,JSON,completed
+10000000,1,vectorMath,measurement,2,7.002876388888889,JSON,completed
+10000000,1,vectorMath,measurement,3,6.980375,JSON,completed
+10000000,1,vectorMath,measurement,4,7.060686111111111,JSON,completed
+10000000,1,vectorMath,measurement,5,7.089946478873239,JSON,completed
+10000000,1,vectorMath,measurement,6,7.077002816901408,JSON,completed
+10000000,1,vectorMath,measurement,7,6.932391780821918,JSON,completed
+10000000,1,vectorMath,measurement,8,7.106266197183099,JSON,completed
+10000000,1,vectorMath,measurement,9,6.948817808219178,JSON,completed
+10000000,1,vectorMath,measurement,10,7.1222,JSON,completed
+10000000,2,scalarFloat,warmup,1,56.166,console rounded,completed
+10000000,2,scalarFloat,warmup,2,49.718,console rounded,completed
+10000000,2,scalarFloat,warmup,3,49.363,console rounded,completed
+10000000,2,scalarFloat,warmup,4,49.799,console rounded,completed
+10000000,2,scalarFloat,warmup,5,49.214,console rounded,completed
+10000000,2,scalarFloat,warmup,6,51.206,console rounded,completed
+10000000,2,scalarFloat,warmup,7,49.41,console rounded,completed
+10000000,2,scalarFloat,warmup,8,50.055,console rounded,completed
+10000000,2,scalarFloat,warmup,9,50.236,console rounded,completed
+10000000,2,scalarFloat,warmup,10,49.77,console rounded,completed
+10000000,2,scalarFloat,warmup,11,50.477,console rounded,completed
+10000000,2,scalarFloat,warmup,12,50.753,console rounded,completed
+10000000,2,scalarFloat,warmup,13,49.808,console rounded,completed
+10000000,2,scalarFloat,warmup,14,49.567,console rounded,completed
+10000000,2,scalarFloat,warmup,15,50.297,console rounded,completed
+10000000,2,scalarFloat,warmup,16,50.94,console rounded,completed
+10000000,2,scalarFloat,warmup,17,50.469,console rounded,completed
+10000000,2,scalarFloat,warmup,18,50.118,console rounded,completed
+10000000,2,scalarFloat,warmup,19,50.22,console rounded,completed
+10000000,2,scalarFloat,warmup,20,50.542,console rounded,completed
+10000000,2,scalarFloat,warmup,21,49.046,console rounded,completed
+10000000,2,scalarFloat,warmup,22,51.153,console rounded,completed
+10000000,2,scalarFloat,warmup,23,49.778,console rounded,completed
+10000000,2,scalarFloat,warmup,24,49.812,console rounded,completed
+10000000,2,scalarFloat,warmup,25,50.822,console rounded,completed
+10000000,2,scalarFloat,warmup,26,49.851,console rounded,completed
+10000000,2,scalarFloat,warmup,27,50.463,console rounded,completed
+10000000,2,scalarFloat,warmup,28,49.009,console rounded,completed
+10000000,2,scalarFloat,warmup,29,51.218,console rounded,completed
+10000000,2,scalarFloat,warmup,30,48.778,console rounded,completed
+10000000,2,scalarFloat,warmup,31,49.397,console rounded,completed
+10000000,2,scalarFloat,warmup,32,50.051,console rounded,completed
+10000000,2,scalarFloat,warmup,33,50.161,console rounded,completed
+10000000,2,scalarFloat,warmup,34,50.213,console rounded,completed
+10000000,2,scalarFloat,warmup,35,49.865,console rounded,completed
+10000000,2,scalarFloat,warmup,36,49.014,console rounded,completed
+10000000,2,scalarFloat,warmup,37,57.942,console rounded,completed
+10000000,2,scalarFloat,warmup,38,49.442,console rounded,completed
+10000000,2,scalarFloat,warmup,39,51.289,console rounded,completed
+10000000,2,scalarFloat,warmup,40,49.845,console rounded,completed
+10000000,2,scalarFloat,measurement,1,49.333090909090906,JSON,completed
+10000000,2,scalarFloat,measurement,2,50.113018181818184,JSON,completed
+10000000,2,scalarFloat,measurement,3,50.45605,JSON,completed
+10000000,2,scalarFloat,measurement,4,50.10675,JSON,completed
+10000000,2,scalarFloat,measurement,5,50.337545454545456,JSON,completed
+10000000,2,scalarFloat,measurement,6,51.27061,JSON,completed
+10000000,2,scalarFloat,measurement,7,50.98995,JSON,completed
+10000000,2,scalarFloat,measurement,8,50.91984,JSON,completed
+10000000,2,scalarFloat,measurement,9,50.35166,JSON,completed
+10000000,2,scalarFloat,measurement,10,50.89381,JSON,completed
+10000000,2,vectorMath,warmup,1,25.451,console rounded,completed
+10000000,2,vectorMath,warmup,2,7.237,console rounded,completed
+10000000,2,vectorMath,warmup,3,7.039,console rounded,completed
+10000000,2,vectorMath,warmup,4,7.013,console rounded,completed
+10000000,2,vectorMath,warmup,5,7.238,console rounded,completed
+10000000,2,vectorMath,warmup,6,7.261,console rounded,completed
+10000000,2,vectorMath,warmup,7,7.595,console rounded,completed
+10000000,2,vectorMath,warmup,8,7.244,console rounded,completed
+10000000,2,vectorMath,warmup,9,7.196,console rounded,completed
+10000000,2,vectorMath,warmup,10,7.346,console rounded,completed
+10000000,2,vectorMath,warmup,11,7.207,console rounded,completed
+10000000,2,vectorMath,warmup,12,7.284,console rounded,completed
+10000000,2,vectorMath,warmup,13,7.274,console rounded,completed
+10000000,2,vectorMath,warmup,14,7.345,console rounded,completed
+10000000,2,vectorMath,warmup,15,7.548,console rounded,completed
+10000000,2,vectorMath,warmup,16,7.37,console rounded,completed
+10000000,2,vectorMath,warmup,17,7.289,console rounded,completed
+10000000,2,vectorMath,warmup,18,7.366,console rounded,completed
+10000000,2,vectorMath,warmup,19,7.279,console rounded,completed
+10000000,2,vectorMath,warmup,20,7.25,console rounded,completed
+10000000,2,vectorMath,warmup,21,7.368,console rounded,completed
+10000000,2,vectorMath,warmup,22,7.382,console rounded,completed
+10000000,2,vectorMath,warmup,23,7.43,console rounded,completed
+10000000,2,vectorMath,warmup,24,7.332,console rounded,completed
+10000000,2,vectorMath,warmup,25,7.282,console rounded,completed
+10000000,2,vectorMath,warmup,26,7.266,console rounded,completed
+10000000,2,vectorMath,warmup,27,7.445,console rounded,completed
+10000000,2,vectorMath,warmup,28,7.398,console rounded,completed
+10000000,2,vectorMath,warmup,29,7.261,console rounded,completed
+10000000,2,vectorMath,warmup,30,7.379,console rounded,completed
+10000000,2,vectorMath,warmup,31,7.308,console rounded,completed
+10000000,2,vectorMath,warmup,32,7.427,console rounded,completed
+10000000,2,vectorMath,warmup,33,7.343,console rounded,completed
+10000000,2,vectorMath,warmup,34,7.531,console rounded,completed
+10000000,2,vectorMath,warmup,35,7.334,console rounded,completed
+10000000,2,vectorMath,warmup,36,7.246,console rounded,completed
+10000000,2,vectorMath,warmup,37,7.282,console rounded,completed
+10000000,2,vectorMath,warmup,38,7.23,console rounded,completed
+10000000,2,vectorMath,warmup,39,7.417,console rounded,completed
+10000000,2,vectorMath,warmup,40,7.368,console rounded,completed
+10000000,2,vectorMath,measurement,1,7.346463768115942,JSON,completed
+10000000,2,vectorMath,measurement,2,7.317204347826087,JSON,completed
+10000000,2,vectorMath,measurement,3,7.364355072463768,JSON,completed
+10000000,2,vectorMath,measurement,4,7.346866666666667,JSON,completed
+10000000,2,vectorMath,measurement,5,7.344240579710145,JSON,completed
+10000000,2,vectorMath,measurement,6,7.283289855072463,JSON,completed
+10000000,2,vectorMath,measurement,7,7.430860294117647,JSON,completed
+10000000,2,vectorMath,measurement,8,7.287682608695652,JSON,completed
+10000000,2,vectorMath,measurement,9,7.2856695652173915,JSON,completed
+10000000,2,vectorMath,measurement,10,7.235035714285714,JSON,completed
+10000000,3,scalarFloat,warmup,1,55.061,console rounded,completed
+10000000,3,scalarFloat,warmup,2,50.58,console rounded,completed
+10000000,3,scalarFloat,warmup,3,49.971,console rounded,completed
+10000000,3,scalarFloat,warmup,4,49.646,console rounded,completed
+10000000,3,scalarFloat,warmup,5,51.145,console rounded,completed
+10000000,3,scalarFloat,warmup,6,51.563,console rounded,completed
+10000000,3,scalarFloat,warmup,7,51.179,console rounded,completed
+10000000,3,scalarFloat,warmup,8,49.988,console rounded,completed
+10000000,3,scalarFloat,warmup,9,49.774,console rounded,completed
+10000000,3,scalarFloat,warmup,10,50.33,console rounded,completed
+10000000,3,scalarFloat,warmup,11,50.438,console rounded,completed
+10000000,3,scalarFloat,warmup,12,51.292,console rounded,completed
+10000000,3,scalarFloat,warmup,13,50.584,console rounded,completed
+10000000,3,scalarFloat,warmup,14,51.439,console rounded,completed
+10000000,3,scalarFloat,warmup,15,51.192,console rounded,completed
+10000000,3,scalarFloat,warmup,16,49.573,console rounded,completed
+10000000,3,scalarFloat,warmup,17,49.725,console rounded,completed
+10000000,3,scalarFloat,warmup,18,51.19,console rounded,completed
+10000000,3,scalarFloat,warmup,19,51.421,console rounded,completed
+10000000,3,scalarFloat,warmup,20,50.462,console rounded,completed
+10000000,3,scalarFloat,warmup,21,50.047,console rounded,completed
+10000000,3,scalarFloat,warmup,22,50.09,console rounded,completed
+10000000,3,scalarFloat,warmup,23,50.043,console rounded,completed
+10000000,3,scalarFloat,warmup,24,50.256,console rounded,completed
+10000000,3,scalarFloat,warmup,25,50.554,console rounded,completed
+10000000,3,scalarFloat,warmup,26,51.137,console rounded,completed
+10000000,3,scalarFloat,warmup,27,53.019,console rounded,completed
+10000000,3,scalarFloat,warmup,28,50.419,console rounded,completed
+10000000,3,scalarFloat,warmup,29,50.125,console rounded,completed
+10000000,3,scalarFloat,warmup,30,50.862,console rounded,completed
+10000000,3,scalarFloat,warmup,31,50.537,console rounded,completed
+10000000,3,scalarFloat,warmup,32,49.848,console rounded,completed
+10000000,3,scalarFloat,warmup,33,49.793,console rounded,completed
+10000000,3,scalarFloat,warmup,34,50.484,console rounded,completed
+10000000,3,scalarFloat,warmup,35,49.875,console rounded,completed
+10000000,3,scalarFloat,warmup,36,51.078,console rounded,completed
+10000000,3,scalarFloat,warmup,37,51.046,console rounded,completed
+10000000,3,scalarFloat,warmup,38,53.306,console rounded,completed
+10000000,3,scalarFloat,warmup,39,50.175,console rounded,completed
+10000000,3,scalarFloat,warmup,40,49.781,console rounded,completed
+10000000,3,scalarFloat,measurement,1,49.944072727272726,JSON,completed
+10000000,3,scalarFloat,measurement,2,49.39329090909091,JSON,completed
+10000000,3,scalarFloat,measurement,3,51.4152,JSON,completed
+10000000,3,scalarFloat,measurement,4,49.709272727272726,JSON,completed
+10000000,3,scalarFloat,measurement,5,50.22773,JSON,completed
+10000000,3,scalarFloat,measurement,6,49.71147272727273,JSON,completed
+10000000,3,scalarFloat,measurement,7,50.58177,JSON,completed
+10000000,3,scalarFloat,measurement,8,48.8304,JSON,completed
+10000000,3,scalarFloat,measurement,9,50.94089,JSON,completed
+10000000,3,scalarFloat,measurement,10,49.78858181818182,JSON,completed
+10000000,3,vectorMath,warmup,1,29.475,console rounded,completed
+10000000,3,vectorMath,warmup,2,7.678,console rounded,completed
+10000000,3,vectorMath,warmup,3,7.249,console rounded,completed
+10000000,3,vectorMath,warmup,4,7.2,console rounded,completed
+10000000,3,vectorMath,warmup,5,7.281,console rounded,completed
+10000000,3,vectorMath,warmup,6,7.516,console rounded,completed
+10000000,3,vectorMath,warmup,7,7.43,console rounded,completed
+10000000,3,vectorMath,warmup,8,7.343,console rounded,completed
+10000000,3,vectorMath,warmup,9,7.37,console rounded,completed
+10000000,3,vectorMath,warmup,10,7.34,console rounded,completed
+10000000,3,vectorMath,warmup,11,7.281,console rounded,completed
+10000000,3,vectorMath,warmup,12,7.29,console rounded,completed
+10000000,3,vectorMath,warmup,13,7.434,console rounded,completed
+10000000,3,vectorMath,warmup,14,7.319,console rounded,completed
+10000000,3,vectorMath,warmup,15,7.408,console rounded,completed
+10000000,3,vectorMath,warmup,16,7.333,console rounded,completed
+10000000,3,vectorMath,warmup,17,7.648,console rounded,completed
+10000000,3,vectorMath,warmup,18,7.718,console rounded,completed
+10000000,3,vectorMath,warmup,19,7.569,console rounded,completed
+10000000,3,vectorMath,warmup,20,7.305,console rounded,completed
+10000000,3,vectorMath,warmup,21,7.358,console rounded,completed
+10000000,3,vectorMath,warmup,22,7.5,console rounded,completed
+10000000,3,vectorMath,warmup,23,7.518,console rounded,completed
+10000000,3,vectorMath,warmup,24,7.451,console rounded,completed
+10000000,3,vectorMath,warmup,25,7.285,console rounded,completed
+10000000,3,vectorMath,warmup,26,7.266,console rounded,completed
+10000000,3,vectorMath,warmup,27,7.368,console rounded,completed
+10000000,3,vectorMath,warmup,28,7.483,console rounded,completed
+10000000,3,vectorMath,warmup,29,7.337,console rounded,completed
+10000000,3,vectorMath,warmup,30,7.384,console rounded,completed
+10000000,3,vectorMath,warmup,31,7.316,console rounded,completed
+10000000,3,vectorMath,warmup,32,7.259,console rounded,completed
+10000000,3,vectorMath,warmup,33,7.278,console rounded,completed
+10000000,3,vectorMath,warmup,34,7.327,console rounded,completed
+10000000,3,vectorMath,warmup,35,7.355,console rounded,completed
+10000000,3,vectorMath,warmup,36,7.719,console rounded,completed
+10000000,3,vectorMath,warmup,37,7.251,console rounded,completed
+10000000,3,vectorMath,warmup,38,7.251,console rounded,completed
+10000000,3,vectorMath,warmup,39,7.359,console rounded,completed
+10000000,3,vectorMath,warmup,40,7.353,console rounded,completed
+10000000,3,vectorMath,measurement,1,7.29822463768116,JSON,completed
+10000000,3,vectorMath,measurement,2,7.4306632352941175,JSON,completed
+10000000,3,vectorMath,measurement,3,7.2801202898550725,JSON,completed
+10000000,3,vectorMath,measurement,4,7.308192753623189,JSON,completed
+10000000,3,vectorMath,measurement,5,7.2124114285714285,JSON,completed
+10000000,3,vectorMath,measurement,6,7.310973913043478,JSON,completed
+10000000,3,vectorMath,measurement,7,7.287646376811594,JSON,completed
+10000000,3,vectorMath,measurement,8,7.287059420289855,JSON,completed
+10000000,3,vectorMath,measurement,9,7.354266666666667,JSON,completed
+10000000,3,vectorMath,measurement,10,7.242522857142857,JSON,completed
+10000000,4,scalarFloat,warmup,1,53.199,console rounded,completed
+10000000,4,scalarFloat,warmup,2,50.006,console rounded,completed
+10000000,4,scalarFloat,warmup,3,50.486,console rounded,completed
+10000000,4,scalarFloat,warmup,4,49.326,console rounded,completed
+10000000,4,scalarFloat,warmup,5,48.212,console rounded,completed
+10000000,4,scalarFloat,warmup,6,49.659,console rounded,completed
+10000000,4,scalarFloat,warmup,7,49.703,console rounded,completed
+10000000,4,scalarFloat,warmup,8,49.389,console rounded,completed
+10000000,4,scalarFloat,warmup,9,49.713,console rounded,completed
+10000000,4,scalarFloat,warmup,10,50.345,console rounded,completed
+10000000,4,scalarFloat,warmup,11,49.979,console rounded,completed
+10000000,4,scalarFloat,warmup,12,49.593,console rounded,completed
+10000000,4,scalarFloat,warmup,13,49.534,console rounded,completed
+10000000,4,scalarFloat,warmup,14,50.343,console rounded,completed
+10000000,4,scalarFloat,warmup,15,49.647,console rounded,completed
+10000000,4,scalarFloat,warmup,16,49.002,console rounded,completed
+10000000,4,scalarFloat,warmup,17,49.573,console rounded,completed
+10000000,4,scalarFloat,warmup,18,48.751,console rounded,completed
+10000000,4,scalarFloat,warmup,19,49.964,console rounded,completed
+10000000,4,scalarFloat,warmup,20,49.229,console rounded,completed
+10000000,4,scalarFloat,warmup,21,48.881,console rounded,completed
+10000000,4,scalarFloat,warmup,22,48.348,console rounded,completed
+10000000,4,scalarFloat,warmup,23,49.976,console rounded,completed
+10000000,4,scalarFloat,warmup,24,48.899,console rounded,completed
+10000000,4,scalarFloat,warmup,25,50.229,console rounded,completed
+10000000,4,scalarFloat,warmup,26,50.181,console rounded,completed
+10000000,4,scalarFloat,warmup,27,50.451,console rounded,completed
+10000000,4,scalarFloat,warmup,28,50.605,console rounded,completed
+10000000,4,scalarFloat,warmup,29,49.435,console rounded,completed
+10000000,4,scalarFloat,warmup,30,48.86,console rounded,completed
+10000000,4,scalarFloat,warmup,31,49.122,console rounded,completed
+10000000,4,scalarFloat,warmup,32,49.768,console rounded,completed
+10000000,4,scalarFloat,warmup,33,48.644,console rounded,completed
+10000000,4,scalarFloat,warmup,34,50.71,console rounded,completed
+10000000,4,scalarFloat,warmup,35,49.116,console rounded,completed
+10000000,4,scalarFloat,warmup,36,49.305,console rounded,completed
+10000000,4,scalarFloat,warmup,37,50.4,console rounded,completed
+10000000,4,scalarFloat,warmup,38,50.808,console rounded,completed
+10000000,4,scalarFloat,warmup,39,49.856,console rounded,completed
+10000000,4,scalarFloat,warmup,40,49.427,console rounded,completed
+10000000,4,scalarFloat,measurement,1,49.487418181818185,JSON,completed
+10000000,4,scalarFloat,measurement,2,49.40398181818182,JSON,completed
+10000000,4,scalarFloat,measurement,3,50.45424,JSON,completed
+10000000,4,scalarFloat,measurement,4,49.448,JSON,completed
+10000000,4,scalarFloat,measurement,5,49.26653636363636,JSON,completed
+10000000,4,scalarFloat,measurement,6,49.07955454545455,JSON,completed
+10000000,4,scalarFloat,measurement,7,50.93031,JSON,completed
+10000000,4,scalarFloat,measurement,8,49.90106363636364,JSON,completed
+10000000,4,scalarFloat,measurement,9,50.81679,JSON,completed
+10000000,4,scalarFloat,measurement,10,49.03884545454545,JSON,completed
+10000000,4,vectorMath,warmup,1,26.377,console rounded,completed
+10000000,4,vectorMath,warmup,2,7.289,console rounded,completed
+10000000,4,vectorMath,warmup,3,7.274,console rounded,completed
+10000000,4,vectorMath,warmup,4,7.275,console rounded,completed
+10000000,4,vectorMath,warmup,5,7.306,console rounded,completed
+10000000,4,vectorMath,warmup,6,7.072,console rounded,completed
+10000000,4,vectorMath,warmup,7,7.053,console rounded,completed
+10000000,4,vectorMath,warmup,8,7.219,console rounded,completed
+10000000,4,vectorMath,warmup,9,7.114,console rounded,completed
+10000000,4,vectorMath,warmup,10,6.981,console rounded,completed
+10000000,4,vectorMath,warmup,11,7.044,console rounded,completed
+10000000,4,vectorMath,warmup,12,7.072,console rounded,completed
+10000000,4,vectorMath,warmup,13,7.053,console rounded,completed
+10000000,4,vectorMath,warmup,14,7.214,console rounded,completed
+10000000,4,vectorMath,warmup,15,7.086,console rounded,completed
+10000000,4,vectorMath,warmup,16,7.039,console rounded,completed
+10000000,4,vectorMath,warmup,17,7.114,console rounded,completed
+10000000,4,vectorMath,warmup,18,6.977,console rounded,completed
+10000000,4,vectorMath,warmup,19,6.958,console rounded,completed
+10000000,4,vectorMath,warmup,20,7.083,console rounded,completed
+10000000,4,vectorMath,warmup,21,7.086,console rounded,completed
+10000000,4,vectorMath,warmup,22,7.028,console rounded,completed
+10000000,4,vectorMath,warmup,23,7.101,console rounded,completed
+10000000,4,vectorMath,warmup,24,6.991,console rounded,completed
+10000000,4,vectorMath,warmup,25,7.103,console rounded,completed
+10000000,4,vectorMath,warmup,26,7.095,console rounded,completed
+10000000,4,vectorMath,warmup,27,7.006,console rounded,completed
+10000000,4,vectorMath,warmup,28,7.392,console rounded,completed
+10000000,4,vectorMath,warmup,29,7.091,console rounded,completed
+10000000,4,vectorMath,warmup,30,7.061,console rounded,completed
+10000000,4,vectorMath,warmup,31,7.007,console rounded,completed
+10000000,4,vectorMath,warmup,32,7.184,console rounded,completed
+10000000,4,vectorMath,warmup,33,7.12,console rounded,completed
+10000000,4,vectorMath,warmup,34,7.099,console rounded,completed
+10000000,4,vectorMath,warmup,35,7.078,console rounded,completed
+10000000,4,vectorMath,warmup,36,7.091,console rounded,completed
+10000000,4,vectorMath,warmup,37,6.956,console rounded,completed
+10000000,4,vectorMath,warmup,38,7.234,console rounded,completed
+10000000,4,vectorMath,warmup,39,7.335,console rounded,completed
+10000000,4,vectorMath,warmup,40,7.248,console rounded,completed
+10000000,4,vectorMath,measurement,1,7.074660563380282,JSON,completed
+10000000,4,vectorMath,measurement,2,7.212135714285714,JSON,completed
+10000000,4,vectorMath,measurement,3,7.19862,JSON,completed
+10000000,4,vectorMath,measurement,4,7.332104347826087,JSON,completed
+10000000,4,vectorMath,measurement,5,7.101298591549296,JSON,completed
+10000000,4,vectorMath,measurement,6,7.074998591549296,JSON,completed
+10000000,4,vectorMath,measurement,7,7.137708450704225,JSON,completed
+10000000,4,vectorMath,measurement,8,7.331082608695652,JSON,completed
+10000000,4,vectorMath,measurement,9,7.2163328571428575,JSON,completed
+10000000,4,vectorMath,measurement,10,7.232648571428571,JSON,completed
+10000000,5,scalarFloat,warmup,1,53.54,console rounded,completed
+10000000,5,scalarFloat,warmup,2,48.792,console rounded,completed
+10000000,5,scalarFloat,warmup,3,49.45,console rounded,completed
+10000000,5,scalarFloat,warmup,4,49.027,console rounded,completed
+10000000,5,scalarFloat,warmup,5,48.986,console rounded,completed
+10000000,5,scalarFloat,warmup,6,49.291,console rounded,completed
+10000000,5,scalarFloat,warmup,7,49.19,console rounded,completed
+10000000,5,scalarFloat,warmup,8,49.463,console rounded,completed
+10000000,5,scalarFloat,warmup,9,49.445,console rounded,completed
+10000000,5,scalarFloat,warmup,10,51.775,console rounded,completed
+10000000,5,scalarFloat,warmup,11,49.627,console rounded,completed
+10000000,5,scalarFloat,warmup,12,50.037,console rounded,completed
+10000000,5,scalarFloat,warmup,13,49.694,console rounded,completed
+10000000,5,scalarFloat,warmup,14,49.66,console rounded,completed
+10000000,5,scalarFloat,warmup,15,49.096,console rounded,completed
+10000000,5,scalarFloat,warmup,16,49.257,console rounded,completed
+10000000,5,scalarFloat,warmup,17,48.899,console rounded,completed
+10000000,5,scalarFloat,warmup,18,49.198,console rounded,completed
+10000000,5,scalarFloat,warmup,19,49.056,console rounded,completed
+10000000,5,scalarFloat,warmup,20,50.105,console rounded,completed
+10000000,5,scalarFloat,warmup,21,49.276,console rounded,completed
+10000000,5,scalarFloat,warmup,22,49.15,console rounded,completed
+10000000,5,scalarFloat,warmup,23,49.105,console rounded,completed
+10000000,5,scalarFloat,warmup,24,49.4,console rounded,completed
+10000000,5,scalarFloat,warmup,25,49.598,console rounded,completed
+10000000,5,scalarFloat,warmup,26,49.074,console rounded,completed
+10000000,5,scalarFloat,warmup,27,49.345,console rounded,completed
+10000000,5,scalarFloat,warmup,28,49.097,console rounded,completed
+10000000,5,scalarFloat,warmup,29,49.628,console rounded,completed
+10000000,5,scalarFloat,warmup,30,49.151,console rounded,completed
+10000000,5,scalarFloat,warmup,31,49.068,console rounded,completed
+10000000,5,scalarFloat,warmup,32,49.352,console rounded,completed
+10000000,5,scalarFloat,warmup,33,48.875,console rounded,completed
+10000000,5,scalarFloat,warmup,34,49.16,console rounded,completed
+10000000,5,scalarFloat,warmup,35,49.297,console rounded,completed
+10000000,5,scalarFloat,warmup,36,50.528,console rounded,completed
+10000000,5,scalarFloat,warmup,37,49.368,console rounded,completed
+10000000,5,scalarFloat,warmup,38,49.906,console rounded,completed
+10000000,5,scalarFloat,warmup,39,49.656,console rounded,completed
+10000000,5,scalarFloat,warmup,40,50.476,console rounded,completed
+10000000,5,scalarFloat,measurement,1,49.323645454545456,JSON,completed
+10000000,5,scalarFloat,measurement,2,50.57941,JSON,completed
+10000000,5,scalarFloat,measurement,3,49.8436,JSON,completed
+10000000,5,scalarFloat,measurement,4,50.16946,JSON,completed
+10000000,5,scalarFloat,measurement,5,51.19314,JSON,completed
+10000000,5,scalarFloat,measurement,6,51.09321,JSON,completed
+10000000,5,scalarFloat,measurement,7,49.99305454545455,JSON,completed
+10000000,5,scalarFloat,measurement,8,49.824054545454544,JSON,completed
+10000000,5,scalarFloat,measurement,9,49.47185454545455,JSON,completed
+10000000,5,scalarFloat,measurement,10,49.79934545454545,JSON,completed
+10000000,5,vectorMath,warmup,1,27.962,console rounded,completed
+10000000,5,vectorMath,warmup,2,7.462,console rounded,completed
+10000000,5,vectorMath,warmup,3,7.654,console rounded,completed
+10000000,5,vectorMath,warmup,4,7.622,console rounded,completed
+10000000,5,vectorMath,warmup,5,7.332,console rounded,completed
+10000000,5,vectorMath,warmup,6,7.328,console rounded,completed
+10000000,5,vectorMath,warmup,7,7.046,console rounded,completed
+10000000,5,vectorMath,warmup,8,7.349,console rounded,completed
+10000000,5,vectorMath,warmup,9,7.307,console rounded,completed
+10000000,5,vectorMath,warmup,10,7.139,console rounded,completed
+10000000,5,vectorMath,warmup,11,7.24,console rounded,completed
+10000000,5,vectorMath,warmup,12,6.993,console rounded,completed
+10000000,5,vectorMath,warmup,13,7.134,console rounded,completed
+10000000,5,vectorMath,warmup,14,7.133,console rounded,completed
+10000000,5,vectorMath,warmup,15,7.187,console rounded,completed
+10000000,5,vectorMath,warmup,16,7.043,console rounded,completed
+10000000,5,vectorMath,warmup,17,7.379,console rounded,completed
+10000000,5,vectorMath,warmup,18,7.447,console rounded,completed
+10000000,5,vectorMath,warmup,19,7.389,console rounded,completed
+10000000,5,vectorMath,warmup,20,7.028,console rounded,completed
+10000000,5,vectorMath,warmup,21,7.293,console rounded,completed
+10000000,5,vectorMath,warmup,22,7.372,console rounded,completed
+10000000,5,vectorMath,warmup,23,7.13,console rounded,completed
+10000000,5,vectorMath,warmup,24,7.089,console rounded,completed
+10000000,5,vectorMath,warmup,25,7.264,console rounded,completed
+10000000,5,vectorMath,warmup,26,7.104,console rounded,completed
+10000000,5,vectorMath,warmup,27,7.228,console rounded,completed
+10000000,5,vectorMath,warmup,28,7.295,console rounded,completed
+10000000,5,vectorMath,warmup,29,7.104,console rounded,completed
+10000000,5,vectorMath,warmup,30,7.11,console rounded,completed
+10000000,5,vectorMath,warmup,31,6.973,console rounded,completed
+10000000,5,vectorMath,warmup,32,7.015,console rounded,completed
+10000000,5,vectorMath,warmup,33,7.053,console rounded,completed
+10000000,5,vectorMath,warmup,34,7.13,console rounded,completed
+10000000,5,vectorMath,warmup,35,7.108,console rounded,completed
+10000000,5,vectorMath,warmup,36,6.946,console rounded,completed
+10000000,5,vectorMath,warmup,37,7.174,console rounded,completed
+10000000,5,vectorMath,warmup,38,6.944,console rounded,completed
+10000000,5,vectorMath,warmup,39,7.025,console rounded,completed
+10000000,5,vectorMath,warmup,40,7.08,console rounded,completed
+10000000,5,vectorMath,measurement,1,7.002198611111111,JSON,completed
+10000000,5,vectorMath,measurement,2,7.043409722222222,JSON,completed
+10000000,5,vectorMath,measurement,3,7.067476056338029,JSON,completed
+10000000,5,vectorMath,measurement,4,7.032111111111111,JSON,completed
+10000000,5,vectorMath,measurement,5,7.3233565217391305,JSON,completed
+10000000,5,vectorMath,measurement,6,7.101208450704226,JSON,completed
+10000000,5,vectorMath,measurement,7,7.061142253521127,JSON,completed
+10000000,5,vectorMath,measurement,8,6.960645205479452,JSON,completed
+10000000,5,vectorMath,measurement,9,7.100901408450704,JSON,completed
+10000000,5,vectorMath,measurement,10,7.038469444444444,JSON,completed
+100000000,1,scalarFloat,warmup,1,541.594,console rounded,completed
+100000000,1,scalarFloat,warmup,2,492.101,console rounded,completed
+100000000,1,scalarFloat,warmup,3,489.214,console rounded,completed
+100000000,1,scalarFloat,warmup,4,488.558,console rounded,completed
+100000000,1,scalarFloat,warmup,5,490.797,console rounded,completed
+100000000,1,scalarFloat,warmup,6,485.318,console rounded,completed
+100000000,1,scalarFloat,warmup,7,496.529,console rounded,completed
+100000000,1,scalarFloat,warmup,8,492.954,console rounded,completed
+100000000,1,scalarFloat,warmup,9,493.639,console rounded,completed
+100000000,1,scalarFloat,warmup,10,489.731,console rounded,completed
+100000000,1,scalarFloat,warmup,11,491.226,console rounded,completed
+100000000,1,scalarFloat,warmup,12,493.523,console rounded,completed
+100000000,1,scalarFloat,warmup,13,487.867,console rounded,completed
+100000000,1,scalarFloat,warmup,14,488.425,console rounded,completed
+100000000,1,scalarFloat,warmup,15,501.971,console rounded,completed
+100000000,1,scalarFloat,warmup,16,492.051,console rounded,completed
+100000000,1,scalarFloat,warmup,17,493.878,console rounded,completed
+100000000,1,scalarFloat,warmup,18,495.191,console rounded,completed
+100000000,1,scalarFloat,warmup,19,495.444,console rounded,completed
+100000000,1,scalarFloat,warmup,20,490.285,console rounded,completed
+100000000,1,scalarFloat,warmup,21,489.23,console rounded,completed
+100000000,1,scalarFloat,warmup,22,488.742,console rounded,completed
+100000000,1,scalarFloat,warmup,23,492.395,console rounded,completed
+100000000,1,scalarFloat,warmup,24,490.597,console rounded,completed
+100000000,1,scalarFloat,warmup,25,493.787,console rounded,completed
+100000000,1,scalarFloat,warmup,26,488.0,console rounded,completed
+100000000,1,scalarFloat,warmup,27,490.372,console rounded,completed
+100000000,1,scalarFloat,warmup,28,489.162,console rounded,completed
+100000000,1,scalarFloat,warmup,29,489.347,console rounded,completed
+100000000,1,scalarFloat,warmup,30,489.344,console rounded,completed
+100000000,1,scalarFloat,warmup,31,490.017,console rounded,completed
+100000000,1,scalarFloat,warmup,32,494.972,console rounded,completed
+100000000,1,scalarFloat,warmup,33,495.189,console rounded,completed
+100000000,1,scalarFloat,warmup,34,493.69,console rounded,completed
+100000000,1,scalarFloat,warmup,35,489.589,console rounded,completed
+100000000,1,scalarFloat,warmup,36,492.536,console rounded,completed
+100000000,1,scalarFloat,warmup,37,497.863,console rounded,completed
+100000000,1,scalarFloat,warmup,38,497.3,console rounded,completed
+100000000,1,scalarFloat,warmup,39,493.882,console rounded,completed
+100000000,1,scalarFloat,warmup,40,502.596,console rounded,completed
+100000000,1,scalarFloat,measurement,1,497.03685,JSON,completed
+100000000,1,scalarFloat,measurement,2,489.7168,JSON,completed
+100000000,1,scalarFloat,measurement,3,495.7019,JSON,completed
+100000000,1,scalarFloat,measurement,4,492.01095,JSON,completed
+100000000,1,scalarFloat,measurement,5,498.40225,JSON,completed
+100000000,1,scalarFloat,measurement,6,494.04595,JSON,completed
+100000000,1,scalarFloat,measurement,7,494.91555,JSON,completed
+100000000,1,scalarFloat,measurement,8,493.4562,JSON,completed
+100000000,1,scalarFloat,measurement,9,487.41745,JSON,completed
+100000000,1,scalarFloat,measurement,10,494.9457,JSON,completed
+100000000,1,vectorMath,warmup,1,1027.289,console rounded,completed
+100000000,1,vectorMath,warmup,2,73.244,console rounded,completed
+100000000,1,vectorMath,warmup,3,74.482,console rounded,completed
+100000000,1,vectorMath,warmup,4,75.016,console rounded,completed
+100000000,1,vectorMath,warmup,5,74.396,console rounded,completed
+100000000,1,vectorMath,warmup,6,73.48,console rounded,completed
+100000000,1,vectorMath,warmup,7,75.413,console rounded,completed
+100000000,1,vectorMath,warmup,8,74.732,console rounded,completed
+100000000,1,vectorMath,warmup,9,74.29,console rounded,completed
+100000000,1,vectorMath,warmup,10,74.538,console rounded,completed
+100000000,1,vectorMath,warmup,11,75.017,console rounded,completed
+100000000,1,vectorMath,warmup,12,75.606,console rounded,completed
+100000000,1,vectorMath,warmup,13,74.043,console rounded,completed
+100000000,1,vectorMath,warmup,14,75.326,console rounded,completed
+100000000,1,vectorMath,warmup,15,76.118,console rounded,completed
+100000000,1,vectorMath,warmup,16,73.638,console rounded,completed
+100000000,1,vectorMath,warmup,17,74.727,console rounded,completed
+100000000,1,vectorMath,warmup,18,74.954,console rounded,completed
+100000000,1,vectorMath,warmup,19,73.918,console rounded,completed
+100000000,1,vectorMath,warmup,20,74.351,console rounded,completed
+100000000,1,vectorMath,warmup,21,73.997,console rounded,completed
+100000000,1,vectorMath,warmup,22,73.207,console rounded,completed
+100000000,1,vectorMath,warmup,23,74.303,console rounded,completed
+100000000,1,vectorMath,warmup,24,74.952,console rounded,completed
+100000000,1,vectorMath,warmup,25,73.893,console rounded,completed
+100000000,1,vectorMath,warmup,26,75.706,console rounded,completed
+100000000,1,vectorMath,warmup,27,75.009,console rounded,completed
+100000000,1,vectorMath,warmup,28,76.163,console rounded,completed
+100000000,1,vectorMath,warmup,29,75.613,console rounded,completed
+100000000,1,vectorMath,warmup,30,74.733,console rounded,completed
+100000000,1,vectorMath,warmup,31,75.569,console rounded,completed
+100000000,1,vectorMath,warmup,32,74.409,console rounded,completed
+100000000,1,vectorMath,warmup,33,75.924,console rounded,completed
+100000000,1,vectorMath,warmup,34,75.378,console rounded,completed
+100000000,1,vectorMath,warmup,35,74.911,console rounded,completed
+100000000,1,vectorMath,warmup,36,73.611,console rounded,completed
+100000000,1,vectorMath,warmup,37,75.827,console rounded,completed
+100000000,1,vectorMath,warmup,38,72.658,console rounded,completed
+100000000,1,vectorMath,warmup,39,70.951,console rounded,completed
+100000000,1,vectorMath,warmup,40,72.128,console rounded,completed
+100000000,1,vectorMath,measurement,1,71.46215,JSON,completed
+100000000,1,vectorMath,measurement,2,71.82885714285715,JSON,completed
+100000000,1,vectorMath,measurement,3,72.66212857142857,JSON,completed
+100000000,1,vectorMath,measurement,4,72.49884285714286,JSON,completed
+100000000,1,vectorMath,measurement,5,70.92265,JSON,completed
+100000000,1,vectorMath,measurement,6,72.02465714285714,JSON,completed
+100000000,1,vectorMath,measurement,7,71.1970375,JSON,completed
+100000000,1,vectorMath,measurement,8,71.80678571428571,JSON,completed
+100000000,1,vectorMath,measurement,9,71.49481428571428,JSON,completed
+100000000,1,vectorMath,measurement,10,70.9388125,JSON,completed
+100000000,2,scalarFloat,warmup,1,538.069,console rounded,completed
+100000000,2,scalarFloat,warmup,2,483.294,console rounded,completed
+100000000,2,scalarFloat,warmup,3,487.639,console rounded,completed
+100000000,2,scalarFloat,warmup,4,486.657,console rounded,completed
+100000000,2,scalarFloat,warmup,5,492.03,console rounded,completed
+100000000,2,scalarFloat,warmup,6,491.988,console rounded,completed
+100000000,2,scalarFloat,warmup,7,492.858,console rounded,completed
+100000000,2,scalarFloat,warmup,8,491.218,console rounded,completed
+100000000,2,scalarFloat,warmup,9,491.791,console rounded,completed
+100000000,2,scalarFloat,warmup,10,493.239,console rounded,completed
+100000000,2,scalarFloat,warmup,11,490.258,console rounded,completed
+100000000,2,scalarFloat,warmup,12,492.146,console rounded,completed
+100000000,2,scalarFloat,warmup,13,488.497,console rounded,completed
+100000000,2,scalarFloat,warmup,14,492.157,console rounded,completed
+100000000,2,scalarFloat,warmup,15,491.268,console rounded,completed
+100000000,2,scalarFloat,warmup,16,490.91,console rounded,completed
+100000000,2,scalarFloat,warmup,17,499.84,console rounded,completed
+100000000,2,scalarFloat,warmup,18,481.578,console rounded,completed
+100000000,2,scalarFloat,warmup,19,492.949,console rounded,completed
+100000000,2,scalarFloat,warmup,20,492.021,console rounded,completed
+100000000,2,scalarFloat,warmup,21,494.557,console rounded,completed
+100000000,2,scalarFloat,warmup,22,485.979,console rounded,completed
+100000000,2,scalarFloat,warmup,23,489.797,console rounded,completed
+100000000,2,scalarFloat,warmup,24,493.859,console rounded,completed
+100000000,2,scalarFloat,warmup,25,493.82,console rounded,completed
+100000000,2,scalarFloat,warmup,26,490.045,console rounded,completed
+100000000,2,scalarFloat,warmup,27,488.402,console rounded,completed
+100000000,2,scalarFloat,warmup,28,487.815,console rounded,completed
+100000000,2,scalarFloat,warmup,29,492.228,console rounded,completed
+100000000,2,scalarFloat,warmup,30,494.302,console rounded,completed
+100000000,2,scalarFloat,warmup,31,488.556,console rounded,completed
+100000000,2,scalarFloat,warmup,32,491.888,console rounded,completed
+100000000,2,scalarFloat,warmup,33,490.392,console rounded,completed
+100000000,2,scalarFloat,warmup,34,495.417,console rounded,completed
+100000000,2,scalarFloat,warmup,35,500.366,console rounded,completed
+100000000,2,scalarFloat,warmup,36,493.319,console rounded,completed
+100000000,2,scalarFloat,warmup,37,493.902,console rounded,completed
+100000000,2,scalarFloat,warmup,38,493.522,console rounded,completed
+100000000,2,scalarFloat,warmup,39,488.542,console rounded,completed
+100000000,2,scalarFloat,warmup,40,496.309,console rounded,completed
+100000000,2,scalarFloat,measurement,1,487.36175,JSON,completed
+100000000,2,scalarFloat,measurement,2,494.814,JSON,completed
+100000000,2,scalarFloat,measurement,3,495.4353,JSON,completed
+100000000,2,scalarFloat,measurement,4,491.07325,JSON,completed
+100000000,2,scalarFloat,measurement,5,492.7767,JSON,completed
+100000000,2,scalarFloat,measurement,6,492.09035,JSON,completed
+100000000,2,scalarFloat,measurement,7,491.26335,JSON,completed
+100000000,2,scalarFloat,measurement,8,502.054,JSON,completed
+100000000,2,scalarFloat,measurement,9,491.9847,JSON,completed
+100000000,2,scalarFloat,measurement,10,496.486,JSON,completed
+100000000,2,vectorMath,warmup,1,1043.506,console rounded,completed
+100000000,2,vectorMath,warmup,2,73.653,console rounded,completed
+100000000,2,vectorMath,warmup,3,74.039,console rounded,completed
+100000000,2,vectorMath,warmup,4,74.15,console rounded,completed
+100000000,2,vectorMath,warmup,5,73.473,console rounded,completed
+100000000,2,vectorMath,warmup,6,73.319,console rounded,completed
+100000000,2,vectorMath,warmup,7,73.587,console rounded,completed
+100000000,2,vectorMath,warmup,8,75.668,console rounded,completed
+100000000,2,vectorMath,warmup,9,74.766,console rounded,completed
+100000000,2,vectorMath,warmup,10,75.469,console rounded,completed
+100000000,2,vectorMath,warmup,11,77.636,console rounded,completed
+100000000,2,vectorMath,warmup,12,74.088,console rounded,completed
+100000000,2,vectorMath,warmup,13,73.744,console rounded,completed
+100000000,2,vectorMath,warmup,14,74.933,console rounded,completed
+100000000,2,vectorMath,warmup,15,74.99,console rounded,completed
+100000000,2,vectorMath,warmup,16,75.582,console rounded,completed
+100000000,2,vectorMath,warmup,17,75.132,console rounded,completed
+100000000,2,vectorMath,warmup,18,73.557,console rounded,completed
+100000000,2,vectorMath,warmup,19,74.978,console rounded,completed
+100000000,2,vectorMath,warmup,20,74.218,console rounded,completed
+100000000,2,vectorMath,warmup,21,73.875,console rounded,completed
+100000000,2,vectorMath,warmup,22,75.5,console rounded,completed
+100000000,2,vectorMath,warmup,23,72.897,console rounded,completed
+100000000,2,vectorMath,warmup,24,73.706,console rounded,completed
+100000000,2,vectorMath,warmup,25,75.646,console rounded,completed
+100000000,2,vectorMath,warmup,26,73.825,console rounded,completed
+100000000,2,vectorMath,warmup,27,74.932,console rounded,completed
+100000000,2,vectorMath,warmup,28,74.464,console rounded,completed
+100000000,2,vectorMath,warmup,29,74.494,console rounded,completed
+100000000,2,vectorMath,warmup,30,75.054,console rounded,completed
+100000000,2,vectorMath,warmup,31,74.37,console rounded,completed
+100000000,2,vectorMath,warmup,32,74.544,console rounded,completed
+100000000,2,vectorMath,warmup,33,73.787,console rounded,completed
+100000000,2,vectorMath,warmup,34,77.017,console rounded,completed
+100000000,2,vectorMath,warmup,35,76.525,console rounded,completed
+100000000,2,vectorMath,warmup,36,76.698,console rounded,completed
+100000000,2,vectorMath,warmup,37,75.731,console rounded,completed
+100000000,2,vectorMath,warmup,38,71.718,console rounded,completed
+100000000,2,vectorMath,warmup,39,71.12,console rounded,completed
+100000000,2,vectorMath,warmup,40,71.03,console rounded,completed
+100000000,2,vectorMath,measurement,1,71.3903625,JSON,completed
+100000000,2,vectorMath,measurement,2,71.18115,JSON,completed
+100000000,2,vectorMath,measurement,3,71.1648375,JSON,completed
+100000000,2,vectorMath,measurement,4,71.57784285714285,JSON,completed
+100000000,2,vectorMath,measurement,5,71.71044285714285,JSON,completed
+100000000,2,vectorMath,measurement,6,71.59892857142857,JSON,completed
+100000000,2,vectorMath,measurement,7,71.1390625,JSON,completed
+100000000,2,vectorMath,measurement,8,71.3008375,JSON,completed
+100000000,2,vectorMath,measurement,9,70.0518375,JSON,completed
+100000000,2,vectorMath,measurement,10,71.4749,JSON,completed
+100000000,3,scalarFloat,warmup,1,549.473,console rounded,completed
+100000000,3,scalarFloat,warmup,2,502.531,console rounded,completed
+100000000,3,scalarFloat,warmup,3,503.973,console rounded,completed
+100000000,3,scalarFloat,warmup,4,495.533,console rounded,completed
+100000000,3,scalarFloat,warmup,5,501.292,console rounded,completed
+100000000,3,scalarFloat,warmup,6,500.607,console rounded,completed
+100000000,3,scalarFloat,warmup,7,503.767,console rounded,completed
+100000000,3,scalarFloat,warmup,8,504.296,console rounded,completed
+100000000,3,scalarFloat,warmup,9,490.414,console rounded,completed
+100000000,3,scalarFloat,warmup,10,497.55,console rounded,completed
+100000000,3,scalarFloat,warmup,11,502.507,console rounded,completed
+100000000,3,scalarFloat,warmup,12,499.388,console rounded,completed
+100000000,3,scalarFloat,warmup,13,501.709,console rounded,completed
+100000000,3,scalarFloat,warmup,14,502.407,console rounded,completed
+100000000,3,scalarFloat,warmup,15,493.454,console rounded,completed
+100000000,3,scalarFloat,warmup,16,503.052,console rounded,completed
+100000000,3,scalarFloat,warmup,17,505.754,console rounded,completed
+100000000,3,scalarFloat,warmup,18,497.376,console rounded,completed
+100000000,3,scalarFloat,warmup,19,504.625,console rounded,completed
+100000000,3,scalarFloat,warmup,20,501.418,console rounded,completed
+100000000,3,scalarFloat,warmup,21,512.15,console rounded,completed
+100000000,3,scalarFloat,warmup,22,496.418,console rounded,completed
+100000000,3,scalarFloat,warmup,23,494.488,console rounded,completed
+100000000,3,scalarFloat,warmup,24,493.403,console rounded,completed
+100000000,3,scalarFloat,warmup,25,491.159,console rounded,completed
+100000000,3,scalarFloat,warmup,26,495.043,console rounded,completed
+100000000,3,scalarFloat,warmup,27,511.47,console rounded,completed
+100000000,3,scalarFloat,warmup,28,506.804,console rounded,completed
+100000000,3,scalarFloat,warmup,29,514.852,console rounded,completed
+100000000,3,scalarFloat,warmup,30,505.806,console rounded,completed
+100000000,3,scalarFloat,warmup,31,506.831,console rounded,completed
+100000000,3,scalarFloat,warmup,32,503.033,console rounded,completed
+100000000,3,scalarFloat,warmup,33,514.228,console rounded,completed
+100000000,3,scalarFloat,warmup,34,502.471,console rounded,completed
+100000000,3,scalarFloat,warmup,35,504.345,console rounded,completed
+100000000,3,scalarFloat,warmup,36,497.607,console rounded,completed
+100000000,3,scalarFloat,warmup,37,497.688,console rounded,completed
+100000000,3,scalarFloat,warmup,38,515.559,console rounded,completed
+100000000,3,scalarFloat,warmup,39,499.148,console rounded,completed
+100000000,3,scalarFloat,warmup,40,500.282,console rounded,completed
+100000000,3,scalarFloat,measurement,1,494.4544,JSON,completed
+100000000,3,scalarFloat,measurement,2,492.36035,JSON,completed
+100000000,3,scalarFloat,measurement,3,493.829,JSON,completed
+100000000,3,scalarFloat,measurement,4,493.68025,JSON,completed
+100000000,3,scalarFloat,measurement,5,503.2611,JSON,completed
+100000000,3,scalarFloat,measurement,6,495.0259,JSON,completed
+100000000,3,scalarFloat,measurement,7,492.45015,JSON,completed
+100000000,3,scalarFloat,measurement,8,489.32795,JSON,completed
+100000000,3,scalarFloat,measurement,9,498.11515,JSON,completed
+100000000,3,scalarFloat,measurement,10,493.47855,JSON,completed
+100000000,3,vectorMath,warmup,1,1052.01,console rounded,completed
+100000000,3,vectorMath,warmup,2,74.019,console rounded,completed
+100000000,3,vectorMath,warmup,3,74.87,console rounded,completed
+100000000,3,vectorMath,warmup,4,74.149,console rounded,completed
+100000000,3,vectorMath,warmup,5,74.088,console rounded,completed
+100000000,3,vectorMath,warmup,6,74.821,console rounded,completed
+100000000,3,vectorMath,warmup,7,79.829,console rounded,completed
+100000000,3,vectorMath,warmup,8,73.84,console rounded,completed
+100000000,3,vectorMath,warmup,9,76.52,console rounded,completed
+100000000,3,vectorMath,warmup,10,74.611,console rounded,completed
+100000000,3,vectorMath,warmup,11,73.779,console rounded,completed
+100000000,3,vectorMath,warmup,12,74.045,console rounded,completed
+100000000,3,vectorMath,warmup,13,75.125,console rounded,completed
+100000000,3,vectorMath,warmup,14,74.919,console rounded,completed
+100000000,3,vectorMath,warmup,15,75.598,console rounded,completed
+100000000,3,vectorMath,warmup,16,76.764,console rounded,completed
+100000000,3,vectorMath,warmup,17,75.023,console rounded,completed
+100000000,3,vectorMath,warmup,18,75.462,console rounded,completed
+100000000,3,vectorMath,warmup,19,74.161,console rounded,completed
+100000000,3,vectorMath,warmup,20,75.373,console rounded,completed
+100000000,3,vectorMath,warmup,21,73.625,console rounded,completed
+100000000,3,vectorMath,warmup,22,73.627,console rounded,completed
+100000000,3,vectorMath,warmup,23,75.8,console rounded,completed
+100000000,3,vectorMath,warmup,24,76.523,console rounded,completed
+100000000,3,vectorMath,warmup,25,75.679,console rounded,completed
+100000000,3,vectorMath,warmup,26,75.891,console rounded,completed
+100000000,3,vectorMath,warmup,27,77.783,console rounded,completed
+100000000,3,vectorMath,warmup,28,75.255,console rounded,completed
+100000000,3,vectorMath,warmup,29,76.464,console rounded,completed
+100000000,3,vectorMath,warmup,30,75.376,console rounded,completed
+100000000,3,vectorMath,warmup,31,78.068,console rounded,completed
+100000000,3,vectorMath,warmup,32,77.53,console rounded,completed
+100000000,3,vectorMath,warmup,33,76.016,console rounded,completed
+100000000,3,vectorMath,warmup,34,74.664,console rounded,completed
+100000000,3,vectorMath,warmup,35,74.236,console rounded,completed
+100000000,3,vectorMath,warmup,36,77.136,console rounded,completed
+100000000,3,vectorMath,warmup,37,77.22,console rounded,completed
+100000000,3,vectorMath,warmup,38,73.12,console rounded,completed
+100000000,3,vectorMath,warmup,39,71.696,console rounded,completed
+100000000,3,vectorMath,warmup,40,73.452,console rounded,completed
+100000000,3,vectorMath,measurement,1,71.69321428571429,JSON,completed
+100000000,3,vectorMath,measurement,2,74.59294285714286,JSON,completed
+100000000,3,vectorMath,measurement,3,73.34138571428572,JSON,completed
+100000000,3,vectorMath,measurement,4,73.05955714285714,JSON,completed
+100000000,3,vectorMath,measurement,5,72.04284285714286,JSON,completed
+100000000,3,vectorMath,measurement,6,71.99337142857142,JSON,completed
+100000000,3,vectorMath,measurement,7,71.92278571428571,JSON,completed
+100000000,3,vectorMath,measurement,8,74.11594285714285,JSON,completed
+100000000,3,vectorMath,measurement,9,73.32995714285714,JSON,completed
+100000000,3,vectorMath,measurement,10,72.3594,JSON,completed
+100000000,4,scalarFloat,warmup,1,540.551,console rounded,completed
+100000000,4,scalarFloat,warmup,2,488.524,console rounded,completed
+100000000,4,scalarFloat,warmup,3,490.529,console rounded,completed
+100000000,4,scalarFloat,warmup,4,490.582,console rounded,completed
+100000000,4,scalarFloat,warmup,5,493.806,console rounded,completed
+100000000,4,scalarFloat,warmup,6,492.986,console rounded,completed
+100000000,4,scalarFloat,warmup,7,493.951,console rounded,completed
+100000000,4,scalarFloat,warmup,8,494.226,console rounded,completed
+100000000,4,scalarFloat,warmup,9,490.5,console rounded,completed
+100000000,4,scalarFloat,warmup,10,496.487,console rounded,completed
+100000000,4,scalarFloat,warmup,11,493.626,console rounded,completed
+100000000,4,scalarFloat,warmup,12,488.834,console rounded,completed
+100000000,4,scalarFloat,warmup,13,496.599,console rounded,completed
+100000000,4,scalarFloat,warmup,14,497.279,console rounded,completed
+100000000,4,scalarFloat,warmup,15,491.714,console rounded,completed
+100000000,4,scalarFloat,warmup,16,493.96,console rounded,completed
+100000000,4,scalarFloat,warmup,17,488.594,console rounded,completed
+100000000,4,scalarFloat,warmup,18,513.02,console rounded,completed
+100000000,4,scalarFloat,warmup,19,501.234,console rounded,completed
+100000000,4,scalarFloat,warmup,20,501.017,console rounded,completed
+100000000,4,scalarFloat,warmup,21,522.754,console rounded,completed
+100000000,4,scalarFloat,warmup,22,496.755,console rounded,completed
+100000000,4,scalarFloat,warmup,23,494.096,console rounded,completed
+100000000,4,scalarFloat,warmup,24,494.147,console rounded,completed
+100000000,4,scalarFloat,warmup,25,492.563,console rounded,completed
+100000000,4,scalarFloat,warmup,26,496.114,console rounded,completed
+100000000,4,scalarFloat,warmup,27,492.075,console rounded,completed
+100000000,4,scalarFloat,warmup,28,489.308,console rounded,completed
+100000000,4,scalarFloat,warmup,29,496.067,console rounded,completed
+100000000,4,scalarFloat,warmup,30,489.051,console rounded,completed
+100000000,4,scalarFloat,warmup,31,498.403,console rounded,completed
+100000000,4,scalarFloat,warmup,32,490.637,console rounded,completed
+100000000,4,scalarFloat,warmup,33,497.33,console rounded,completed
+100000000,4,scalarFloat,warmup,34,492.792,console rounded,completed
+100000000,4,scalarFloat,warmup,35,496.732,console rounded,completed
+100000000,4,scalarFloat,warmup,36,490.783,console rounded,completed
+100000000,4,scalarFloat,warmup,37,493.913,console rounded,completed
+100000000,4,scalarFloat,warmup,38,492.729,console rounded,completed
+100000000,4,scalarFloat,warmup,39,487.72,console rounded,completed
+100000000,4,scalarFloat,warmup,40,488.262,console rounded,completed
+100000000,4,scalarFloat,measurement,1,498.66515,JSON,completed
+100000000,4,scalarFloat,measurement,2,494.89245,JSON,completed
+100000000,4,scalarFloat,measurement,3,492.6898,JSON,completed
+100000000,4,scalarFloat,measurement,4,491.26165,JSON,completed
+100000000,4,scalarFloat,measurement,5,491.8979,JSON,completed
+100000000,4,scalarFloat,measurement,6,486.33635,JSON,completed
+100000000,4,scalarFloat,measurement,7,495.60895,JSON,completed
+100000000,4,scalarFloat,measurement,8,487.78755,JSON,completed
+100000000,4,scalarFloat,measurement,9,493.6855,JSON,completed
+100000000,4,scalarFloat,measurement,10,500.73375,JSON,completed
+100000000,4,vectorMath,warmup,1,1034.862,console rounded,completed
+100000000,4,vectorMath,warmup,2,72.138,console rounded,completed
+100000000,4,vectorMath,warmup,3,71.854,console rounded,completed
+100000000,4,vectorMath,warmup,4,70.892,console rounded,completed
+100000000,4,vectorMath,warmup,5,69.303,console rounded,completed
+100000000,4,vectorMath,warmup,6,70.633,console rounded,completed
+100000000,4,vectorMath,warmup,7,71.662,console rounded,completed
+100000000,4,vectorMath,warmup,8,71.642,console rounded,completed
+100000000,4,vectorMath,warmup,9,71.587,console rounded,completed
+100000000,4,vectorMath,warmup,10,72.294,console rounded,completed
+100000000,4,vectorMath,warmup,11,70.539,console rounded,completed
+100000000,4,vectorMath,warmup,12,72.75,console rounded,completed
+100000000,4,vectorMath,warmup,13,73.842,console rounded,completed
+100000000,4,vectorMath,warmup,14,72.423,console rounded,completed
+100000000,4,vectorMath,warmup,15,72.546,console rounded,completed
+100000000,4,vectorMath,warmup,16,73.284,console rounded,completed
+100000000,4,vectorMath,warmup,17,70.785,console rounded,completed
+100000000,4,vectorMath,warmup,18,71.98,console rounded,completed
+100000000,4,vectorMath,warmup,19,71.703,console rounded,completed
+100000000,4,vectorMath,warmup,20,70.566,console rounded,completed
+100000000,4,vectorMath,warmup,21,71.371,console rounded,completed
+100000000,4,vectorMath,warmup,22,71.135,console rounded,completed
+100000000,4,vectorMath,warmup,23,69.404,console rounded,completed
+100000000,4,vectorMath,warmup,24,69.898,console rounded,completed
+100000000,4,vectorMath,warmup,25,69.3,console rounded,completed
+100000000,4,vectorMath,warmup,26,69.064,console rounded,completed
+100000000,4,vectorMath,warmup,27,68.597,console rounded,completed
+100000000,4,vectorMath,warmup,28,70.006,console rounded,completed
+100000000,4,vectorMath,warmup,29,71.893,console rounded,completed
+100000000,4,vectorMath,warmup,30,71.082,console rounded,completed
+100000000,4,vectorMath,warmup,31,73.226,console rounded,completed
+100000000,4,vectorMath,warmup,32,71.815,console rounded,completed
+100000000,4,vectorMath,warmup,33,72.325,console rounded,completed
+100000000,4,vectorMath,warmup,34,69.637,console rounded,completed
+100000000,4,vectorMath,warmup,35,72.857,console rounded,completed
+100000000,4,vectorMath,warmup,36,73.946,console rounded,completed
+100000000,4,vectorMath,warmup,37,75.429,console rounded,completed
+100000000,4,vectorMath,warmup,38,74.277,console rounded,completed
+100000000,4,vectorMath,warmup,39,76.579,console rounded,completed
+100000000,4,vectorMath,warmup,40,75.27,console rounded,completed
+100000000,4,vectorMath,measurement,1,74.01548571428572,JSON,completed
+100000000,4,vectorMath,measurement,2,74.33242857142857,JSON,completed
+100000000,4,vectorMath,measurement,3,72.47008571428572,JSON,completed
+100000000,4,vectorMath,measurement,4,75.20162857142857,JSON,completed
+100000000,4,vectorMath,measurement,5,74.62611428571428,JSON,completed
+100000000,4,vectorMath,measurement,6,74.22548571428571,JSON,completed
+100000000,4,vectorMath,measurement,7,75.25718571428571,JSON,completed
+100000000,4,vectorMath,measurement,8,73.37108571428571,JSON,completed
+100000000,4,vectorMath,measurement,9,75.47521428571429,JSON,completed
+100000000,4,vectorMath,measurement,10,75.30078571428571,JSON,completed
+100000000,5,scalarFloat,warmup,1,554.662,console rounded,completed
+100000000,5,scalarFloat,warmup,2,486.076,console rounded,completed
+100000000,5,scalarFloat,warmup,3,490.008,console rounded,completed
+100000000,5,scalarFloat,warmup,4,483.442,console rounded,completed
+100000000,5,scalarFloat,warmup,5,485.704,console rounded,completed
+100000000,5,scalarFloat,warmup,6,488.487,console rounded,completed
+100000000,5,scalarFloat,warmup,7,494.86,console rounded,completed
+100000000,5,scalarFloat,warmup,8,496.073,console rounded,completed
+100000000,5,scalarFloat,warmup,9,489.28,console rounded,completed
+100000000,5,scalarFloat,warmup,10,487.614,console rounded,completed
+100000000,5,scalarFloat,warmup,11,496.347,console rounded,completed
+100000000,5,scalarFloat,warmup,12,492.246,console rounded,completed
+100000000,5,scalarFloat,warmup,13,492.179,console rounded,completed
+100000000,5,scalarFloat,warmup,14,490.288,console rounded,completed
+100000000,5,scalarFloat,warmup,15,492.132,console rounded,completed
+100000000,5,scalarFloat,warmup,16,493.215,console rounded,completed
+100000000,5,scalarFloat,warmup,17,491.018,console rounded,completed
+100000000,5,scalarFloat,warmup,18,491.035,console rounded,completed
+100000000,5,scalarFloat,warmup,19,491.466,console rounded,completed
+100000000,5,scalarFloat,warmup,20,489.379,console rounded,completed
+100000000,5,scalarFloat,warmup,21,491.961,console rounded,completed
+100000000,5,scalarFloat,warmup,22,503.876,console rounded,completed
+100000000,5,scalarFloat,warmup,23,496.53,console rounded,completed
+100000000,5,scalarFloat,warmup,24,496.212,console rounded,completed
+100000000,5,scalarFloat,warmup,25,497.767,console rounded,completed
+100000000,5,scalarFloat,warmup,26,509.824,console rounded,completed
+100000000,5,scalarFloat,warmup,27,505.399,console rounded,completed
+100000000,5,scalarFloat,warmup,28,494.511,console rounded,completed
+100000000,5,scalarFloat,warmup,29,496.34,console rounded,completed
+100000000,5,scalarFloat,warmup,30,499.081,console rounded,completed
+100000000,5,scalarFloat,warmup,31,490.428,console rounded,completed
+100000000,5,scalarFloat,warmup,32,498.38,console rounded,completed
+100000000,5,scalarFloat,warmup,33,497.26,console rounded,completed
+100000000,5,scalarFloat,warmup,34,491.219,console rounded,completed
+100000000,5,scalarFloat,warmup,35,489.676,console rounded,completed
+100000000,5,scalarFloat,warmup,36,500.344,console rounded,completed
+100000000,5,scalarFloat,warmup,37,501.07,console rounded,completed
+100000000,5,scalarFloat,warmup,38,497.325,console rounded,completed
+100000000,5,scalarFloat,warmup,39,491.887,console rounded,completed
+100000000,5,scalarFloat,warmup,40,486.641,console rounded,completed
+100000000,5,scalarFloat,measurement,1,488.65115,JSON,completed
+100000000,5,scalarFloat,measurement,2,500.8786,JSON,completed
+100000000,5,scalarFloat,measurement,3,493.7974,JSON,completed
+100000000,5,scalarFloat,measurement,4,497.381,JSON,completed
+100000000,5,scalarFloat,measurement,5,493.6473,JSON,completed
+100000000,5,scalarFloat,measurement,6,497.165,JSON,completed
+100000000,5,scalarFloat,measurement,7,491.0459,JSON,completed
+100000000,5,scalarFloat,measurement,8,488.1438,JSON,completed
+100000000,5,scalarFloat,measurement,9,500.9116,JSON,completed
+100000000,5,scalarFloat,measurement,10,498.2542,JSON,completed
+100000000,5,vectorMath,warmup,1,1034.491,console rounded,completed
+100000000,5,vectorMath,warmup,2,74.826,console rounded,completed
+100000000,5,vectorMath,warmup,3,74.76,console rounded,completed
+100000000,5,vectorMath,warmup,4,73.353,console rounded,completed
+100000000,5,vectorMath,warmup,5,73.813,console rounded,completed
+100000000,5,vectorMath,warmup,6,74.821,console rounded,completed
+100000000,5,vectorMath,warmup,7,74.559,console rounded,completed
+100000000,5,vectorMath,warmup,8,73.037,console rounded,completed
+100000000,5,vectorMath,warmup,9,74.902,console rounded,completed
+100000000,5,vectorMath,warmup,10,73.913,console rounded,completed
+100000000,5,vectorMath,warmup,11,75.674,console rounded,completed
+100000000,5,vectorMath,warmup,12,74.664,console rounded,completed
+100000000,5,vectorMath,warmup,13,75.105,console rounded,completed
+100000000,5,vectorMath,warmup,14,77.471,console rounded,completed
+100000000,5,vectorMath,warmup,15,73.379,console rounded,completed
+100000000,5,vectorMath,warmup,16,76.883,console rounded,completed
+100000000,5,vectorMath,warmup,17,74.05,console rounded,completed
+100000000,5,vectorMath,warmup,18,74.691,console rounded,completed
+100000000,5,vectorMath,warmup,19,74.448,console rounded,completed
+100000000,5,vectorMath,warmup,20,74.024,console rounded,completed
+100000000,5,vectorMath,warmup,21,73.801,console rounded,completed
+100000000,5,vectorMath,warmup,22,74.658,console rounded,completed
+100000000,5,vectorMath,warmup,23,74.132,console rounded,completed
+100000000,5,vectorMath,warmup,24,74.822,console rounded,completed
+100000000,5,vectorMath,warmup,25,72.583,console rounded,completed
+100000000,5,vectorMath,warmup,26,73.271,console rounded,completed
+100000000,5,vectorMath,warmup,27,75.041,console rounded,completed
+100000000,5,vectorMath,warmup,28,73.301,console rounded,completed
+100000000,5,vectorMath,warmup,29,75.253,console rounded,completed
+100000000,5,vectorMath,warmup,30,74.321,console rounded,completed
+100000000,5,vectorMath,warmup,31,75.642,console rounded,completed
+100000000,5,vectorMath,warmup,32,74.634,console rounded,completed
+100000000,5,vectorMath,warmup,33,75.483,console rounded,completed
+100000000,5,vectorMath,warmup,34,74.088,console rounded,completed
+100000000,5,vectorMath,warmup,35,75.558,console rounded,completed
+100000000,5,vectorMath,warmup,36,74.786,console rounded,completed
+100000000,5,vectorMath,warmup,37,74.014,console rounded,completed
+100000000,5,vectorMath,warmup,38,73.489,console rounded,completed
+100000000,5,vectorMath,warmup,39,75.055,console rounded,completed
+100000000,5,vectorMath,warmup,40,74.405,console rounded,completed
+100000000,5,vectorMath,measurement,1,74.01231428571428,JSON,completed
+100000000,5,vectorMath,measurement,2,73.83064285714286,JSON,completed
+100000000,5,vectorMath,measurement,3,72.44894285714285,JSON,completed
+100000000,5,vectorMath,measurement,4,72.77724285714285,JSON,completed
+100000000,5,vectorMath,measurement,5,72.59571428571428,JSON,completed
+100000000,5,vectorMath,measurement,6,71.0663375,JSON,completed
+100000000,5,vectorMath,measurement,7,73.51462857142857,JSON,completed
+100000000,5,vectorMath,measurement,8,71.1962875,JSON,completed
+100000000,5,vectorMath,measurement,9,71.72855,JSON,completed
+100000000,5,vectorMath,measurement,10,72.56007142857143,JSON,completed

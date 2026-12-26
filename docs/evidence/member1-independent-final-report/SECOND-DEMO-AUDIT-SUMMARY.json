@@ -1,0 +1,104 @@
+{
+  "audit_target": "D:\\panamatrix-v3-second-demo-pcore",
+  "audit_verdict": "PASS",
+  "original_standalone_audit_doc_found": false,
+  "verification_mode": "read-only independent re-verification of raw D-drive evidence on 2026-12-24",
+  "launcher": {
+    "path": "D:\\panamatrix-v3-second-demo-pcore\\pcore_spawn.py",
+    "sha256": "48007A1084C0FCE3B0E1CBD3FCA713B0666AF32421C0A2C8B7D51D974047249E",
+    "mechanism": "NORMAL_PRIORITY_CLASS | CREATE_SUSPENDED, SetProcessAffinityMask(0xFF), GetProcessAffinityMask == 0xFF, ResumeThread"
+  },
+  "protected_v3_sources_sha256": {
+    "VectorOperations.java": "17756c8314d4c8827b6de3f966eddc0c8d099d807c8dacd14262896eaad72d28",
+    "VectorMonteCarloPricer.java": "6389f9ced29c0739a917fdd22167edc33bfcfcad6818713fa50f2d8b11b3102d",
+    "OptionParameters.java": "adec278074d3dac2b8caeb9f91a2f80694c9efbf7ca6a106480cc4af935add9d",
+    "ScalarMonteCarloPricer.java": "3fcb7088857c93d92b07a34dc452126a89e1acbe20149ffed9736fc278645b0c",
+    "VectorMathEngine.java": "24fa06fc6fe6d9a3bf39373a869d27a9b869a41b684827ac6183307c96c2933e"
+  },
+  "campaigns": {
+    "math": {
+      "jvms_completed": 40,
+      "jvms_planned": 40,
+      "pairs_eligible": 20,
+      "pairs_planned": 20,
+      "frozen_manifest_entries": 85,
+      "frozen_manifest_missing": 0,
+      "frozen_manifest_mismatches": 0,
+      "gc_log_cpu_init": "CPUs: 12 total, 8 available (40/40)",
+      "large_admission_bytes": {"admitted": true, "available": 6218801152, "required": 2147483648},
+      "correctness_pass": "40/40",
+      "hot_c2_and_jfr_pass": "40/40",
+      "confirmed_jfr_share_range": [0.99570, 1.00000],
+      "warm_cv_pct_range": [0.123, 3.391],
+      "warm_drift_pct_range": [0.000, 3.952],
+      "measured_gc_pause_count_values": [0],
+      "completed_at": "2026-12-24T18:32:50.232873+05:30"
+    },
+    "pricing-standard": {
+      "jvms_completed": 30,
+      "jvms_planned": 30,
+      "pairs_eligible": 15,
+      "pairs_planned": 15,
+      "frozen_manifest_entries": 81,
+      "frozen_manifest_missing": 0,
+      "frozen_manifest_mismatches": 0,
+      "gc_log_cpu_init": "CPUs: 12 total, 8 available (30/30)",
+      "correctness_pass": "30/30",
+      "jit_pass": "30/30",
+      "warm_cv_pct_range": [0.246, 2.128],
+      "warm_drift_pct_range": [0.018, 2.146],
+      "completed_at": "2026-12-24T18:57:58.995384+05:30"
+    },
+    "pricing-100m-lowmem": {
+      "jvms_completed": 10,
+      "jvms_planned": 10,
+      "pairs_eligible": 5,
+      "pairs_planned": 5,
+      "frozen_manifest_entries": 81,
+      "frozen_manifest_missing": 0,
+      "frozen_manifest_mismatches": 0,
+      "gc_log_cpu_init": "CPUs: 12 total, 8 available (10/10)",
+      "large_admission_bytes": {"admitted": true, "available": 6060929024, "required": 2684354560},
+      "heap_flags": ["-Xms256m", "-Xmx1280m"],
+      "correctness_pass": "10/10",
+      "jit_pass": "10/10",
+      "warm_cv_pct_range": [0.122, 1.411],
+      "warm_drift_pct_range": [0.116, 0.873],
+      "vector_gc_per_jvm": {"young_startup_warmup": 5, "full": 0, "total_pause_ms_range": [13.22, 16.61]},
+      "scalar_gc_per_jvm": {"young": 64, "full_structural": 30, "total_pause_ms_range": [290.70, 305.88]},
+      "memory_mib_summary": {
+        "vector_jvm_ws_peak_range": [1072.3, 1078.6],
+        "vector_simultaneous_private_peak_range": [1182.8, 1186.8],
+        "scalar_jvm_ws_peak_range": [1101.4, 1104.9],
+        "scalar_simultaneous_private_peak_range": [1452.7, 1475.3],
+        "min_sys_free_mib": 3898.0,
+        "block3_scalar_transient_paging_avg_reads_per_s": 692.61
+      },
+      "completed_at": "2026-12-24T22:29:48.776212+05:30"
+    }
+  },
+  "cross_campaign_checks": {
+    "total_jvms": 80,
+    "exit_zero_count": 80,
+    "launch_affinity_0xff_count": 80,
+    "launch_priority_32_count": 80,
+    "phase_affinity_samples_verified": 6400,
+    "phase_affinity_mismatches": 0,
+    "host_csv_files": 80,
+    "host_csv_header_mismatch_count": 80,
+    "host_csv_header_cols": 13,
+    "host_csv_data_cols": 17,
+    "retries_or_stops": 0
+  },
+  "worker_count_correction": {
+    "second_0xff": {"available_cpus": 8, "forkjoin_parallelism": 7, "gaussian_workers_incl_caller": 8, "source": "gc.log across 80/80 JVMs"},
+    "first_0xfff": {"available_cpus": 12, "forkjoin_parallelism": 11, "gaussian_workers_incl_caller": 12, "source": "FIRST lowmem gc.log across 5/5 vectorPrice JVMs"},
+    "retired_hypothesis": "Earlier static metadata in PCORE-SECOND-DEMO-PROTOCOL.md / ENVIRONMENT.json / PRICING-ACCEPTANCE-DECISION.md listed 12 workers under 0xFF; actual JVM gc.log proves 8."
+  },
+  "minor_qualifications": [
+    "host.csv header lists 13 columns ending at logical_7_load while data rows contain 17 columns covering logical_0..11.",
+    "JMH 1.37 GCProfiler on CorrectedMath includes final POST validation in secondary M10 allocation/GC counts; primary elapsed timers are finalized beforehand.",
+    "Raw gc.log shows 30 expected structural G1 Full GCs per 100M scalarPrice JVM (~1 per ~5.3s iteration, ~0.14-0.17% wall time), while math (40/40) and 100M vectorPrice (5/5) have 0 GC pauses in measured windows.",
+    "No ETW/WPR scheduler trace was collected; exact internal Windows SMT/Thread Director policy is not claimed as proven."
+  ]
+}

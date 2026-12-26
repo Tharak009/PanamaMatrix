@@ -1,0 +1,9 @@
+workload_type,paths,first_baseline_source,first_heap,first_unrestricted_0xFFF_x,second_pcore_0xFF_x,delta_second_minus_first_x,member3_i5_10210u_8gb_x,comparison_note
+CorrectedMath,100003,math-r2 (v3-first-demo-pass),-Xms256m -Xmx256m,6.980,7.015968,+0.036,6.926,Single-threaded; overlapping 95% CIs
+CorrectedMath,1000000,math-r2 (v3-first-demo-pass),-Xms256m -Xmx256m,7.018,7.067473,+0.049,6.893,Single-threaded; overlapping 95% CIs
+CorrectedMath,10000000,math-r2 (v3-first-demo-pass),-Xms256m -Xmx256m,6.876,6.741895,-0.134,6.882,Single-threaded; overlapping 95% CIs
+CorrectedMath,100000000,math-r2 (v3-first-demo-pass),-Xms1g -Xmx1g,6.827,6.704133,-0.123,6.916,Single-threaded; overlapping 95% CIs
+PublicPricing,100003,pricing-quiet (v3-first-demo-pass),-Xms256m -Xmx256m,8.943,7.478278,-1.465,N/A,12 unrestricted workers vs 8 P-core workers
+PublicPricing,1000000,pricing-quiet (v3-first-demo-pass),-Xms256m -Xmx256m,10.991,8.543506,-2.447,N/A,12 unrestricted workers vs 8 P-core workers
+PublicPricing,10000000,pricing-quiet (v3-first-demo-pass),-Xms256m -Xmx256m,11.474,8.548689,-2.925,N/A,12 unrestricted workers vs 8 P-core workers
+PublicPricing,100000000,v3-8gb-lowmem-pass,-Xms256m -Xmx1280m,11.618,8.628321,-2.990,6.388,Apples-to-apples low-memory baseline (not 11.441x std heap)

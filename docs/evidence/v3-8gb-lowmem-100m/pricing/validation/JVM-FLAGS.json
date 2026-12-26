@@ -1,0 +1,16 @@
+[
+  "-Xms256m",
+  "-Xmx256m",
+  "-XX:+UseG1GC",
+  "-XX:+UseSuperWord",
+  "-Xbatch",
+  "--add-modules",
+  "jdk.incubator.vector",
+  "-XX:+UnlockDiagnosticVMOptions",
+  "-XX:+LogCompilation",
+  "-XX:LogFile=compilation.xml",
+  "-Xlog:jit+compilation=debug,jit+inlining=debug:file=jit.log:uptime,level,tags",
+  "-Xlog:gc*:file=gc.log:uptime,level,tags",
+  "-XX:FlightRecorderOptions=stackdepth=128",
+  "-XX:StartFlightRecording=settings=profile,disk=true,dumponexit=true,maxsize=64m,filename=worker.jfr,jdk.ExecutionSample#enabled=true,jdk.ExecutionSample#period=10ms,jdk.Compilation#enabled=true,jdk.Compilation#threshold=0ms,jdk.Deoptimization#enabled=true,jdk.DataLoss#enabled=true"
+]
