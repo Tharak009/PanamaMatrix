@@ -98,11 +98,13 @@ Every tick entering the pipeline is accounted for with monotonic counters (`Atom
 - `submittedTicks`: total ingress attempts while accepting.
 - `acceptedTicks`: ticks successfully written into a preallocated off-heap slot.
 - `droppedTicks`: ticks rejected due to full ring under `REJECT_NEW` (or bounded wait timeout under `BOUNDED_WAIT`).
-- `processedTicks`: ticks completely drained and handed to the consumer / Greeks callback.
+- `processedTicks`: ticks completely drained and successfully evaluated by the consumer / Greeks callback.
+- `failedTicks`: ticks belonging to batches that threw `ArithmeticException` during evaluation.
+- `failedBatches`: count of batch evaluations that threw `ArithmeticException` (each increments `failedBatches` by `1` and `failedTicks` by the affected batch length).
 
 **Required Invariants at Quiescent Drain & Shutdown:**
 - `submittedTicks == acceptedTicks + droppedTicks`
-- `acceptedTicks == processedTicks` (`inFlight == 0`)
+- `acceptedTicks == processedTicks + failedTicks` (`inFlight == 0`)
 - No unbounded JVM heap queue fallback under ring saturation.
 
 ---
