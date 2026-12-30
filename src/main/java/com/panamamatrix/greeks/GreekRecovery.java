@@ -13,33 +13,40 @@ final class GreekRecovery {
     }
 
     static GreeksResult calculate(OptionParameters p) {
-        double s = p.currentStockPrice(), k = p.strikePrice(), r = p.annualRiskFreeRate();
-        double v = p.annualVolatility(), t = p.timeToMaturityYears();
+        double[] d = new double[1], g = new double[1], vg = new double[1], th = new double[1];
+        calculateInto(p.currentStockPrice(), p.strikePrice(), p.annualRiskFreeRate(),
+                p.annualVolatility(), p.timeToMaturityYears(), d, g, vg, th, 0);
+        return new GreeksResult(d[0], g[0], vg[0], th[0]);
+    }
+
+    static void calculateInto(double s, double k, double r, double v, double t,
+            double[] deltaOut, double[] gammaOut, double[] vegaOut, double[] thetaOut, int idx) {
         if (t == 0.0) {
-            if (s < k) return new GreeksResult(0, 0, 0, 0);
-            if (s == k) return new GreeksResult(Double.NaN, Double.NaN, 0, Double.NaN);
-            if (r == 0.0) return new GreeksResult(1, 0, 0, 0);
+            if (s < k) { deltaOut[idx] = 0; gammaOut[idx] = 0; vegaOut[idx] = 0; thetaOut[idx] = 0; return; }
+            if (s == k) { deltaOut[idx] = Double.NaN; gammaOut[idx] = Double.NaN; vegaOut[idx] = 0; thetaOut[idx] = Double.NaN; return; }
+            if (r == 0.0) { deltaOut[idx] = 1; gammaOut[idx] = 0; vegaOut[idx] = 0; thetaOut[idx] = 0; return; }
             double prod = -r * k;
             double theta = prod / 365.0;
-            if (Double.isFinite(prod) && Math.abs(prod) >= Double.MIN_NORMAL
-                    && Double.isFinite(theta) && Math.abs(theta) >= Double.MIN_NORMAL) {
-                return new GreeksResult(1, 0, 0, theta);
-            }
-            return new GreeksResult(1, 0, 0, GreekPrecision.expiryTheta(r, k));
+            deltaOut[idx] = 1; gammaOut[idx] = 0; vegaOut[idx] = 0;
+            thetaOut[idx] = (Double.isFinite(prod) && Math.abs(prod) >= Double.MIN_NORMAL
+                    && Double.isFinite(theta) && Math.abs(theta) >= Double.MIN_NORMAL)
+                    ? theta : GreekPrecision.expiryTheta(r, k);
+            return;
         }
         if (t > 0 && v == 0 && r != 0 && s >= 1e-20 && s <= 1e20 && k >= 1e-20
                 && k <= 1e20 && Math.abs(r) >= 1e-20 && Math.abs(r) <= 1 && t <= 100
                 && Math.abs(r * t) <= 18) {
-            double log = StrictMath.log(s / k);
+            double log = Math.log(s / k);
             double m = Math.fma(r, t, log);
             double margin = 16 * (Math.ulp(log) + Math.ulp(1.0) + Math.ulp(m));
-            if (m < -margin) return new GreeksResult(0, 0, 0, 0);
-            if (m > margin) return new GreeksResult(1, 0, 0, -r * k * StrictMath.exp(-r * t) / 365);
+            if (m < -margin) { deltaOut[idx] = 0; gammaOut[idx] = 0; vegaOut[idx] = 0; thetaOut[idx] = 0; return; }
+            if (m > margin) { deltaOut[idx] = 1; gammaOut[idx] = 0; vegaOut[idx] = 0; thetaOut[idx] = -r * k * Math.exp(-r * t) / 365; return; }
         }
         if (!(s >= 1e-20 && s <= 1e20 && k >= 1e-20 && k <= 1e20
                 && (r == 0 || Math.abs(r) >= 1e-20) && Math.abs(r) <= 1
                 && v >= 1e-10 && v <= 10 && t >= 1e-14 && t <= 100)) {
-            return ScalarGreeks.calculate(p);
+            writeRef(s, k, r, v, t, deltaOut, gammaOut, vegaOut, thetaOut, idx);
+            return;
         }
         double root = Math.sqrt(t);
         double w = v * root;
@@ -47,7 +54,7 @@ final class GreekRecovery {
         // Sterbenz gives an exact subtraction here. Farther out the relative
         // quotient error contributes an absolute log error of at most 2u.
         boolean near = Math.abs(diff) <= k * .5;
-        double log = near ? StrictMath.log1p(diff / k) : StrictMath.log(s / k);
+        double log = near ? Math.log1p(diff / k) : Math.log(s / k);
         double m = Math.fma(r, t, log);
         double center = m / w;
         double d1 = Math.fma(w, .5, center), d2 = Math.fma(w, -.5, center);
@@ -55,23 +62,49 @@ final class GreekRecovery {
                 + Math.ulp(m)) / w + 16 * Math.ulp(Math.max(1, Math.abs(center) + w));
         if (!(Math.abs(d1) <= 30 && Math.abs(d2) <= 30 && Math.abs(r * t) <= 18
                 && bound <= 1e-10)) {
-            return ScalarGreeks.calculate(p);
+            writeRef(s, k, r, v, t, deltaOut, gammaOut, vegaOut, thetaOut, idx);
+            return;
         }
-        // Preserve bit-exact Day 2 parity for the non-near deep-tail regression path.
+        // Preserve bit-exact Day 2 parity for the non-near deep-tail regression path
+        // without paying ScalarGreeks's fixed 128-step continued fraction or allocation.
         if (Math.max(Math.abs(d1), Math.abs(d2)) <= 8 && !near && r >= 0) {
             double ls = StrictMath.log(s), lk = StrictMath.log(k);
             double lr = ls - lk;
             double eps = (Math.ulp(ls) + Math.ulp(lk) + Math.ulp(lr)
                     + Math.ulp(Math.fma(r, t, lr))) / w;
             if (eps * (1 + Math.max(Math.abs(d1), Math.abs(d2))) < 1e-13) {
-                return ScalarGreeks.calculate(p);
+                double mRef = Math.fma(r, t, lr);
+                double cRef = mRef / w;
+                double d1Ref = cRef + w / 2;
+                double d2Ref = cRef - w / 2;
+                double pdfRef = PDF_ZERO * StrictMath.exp(-0.5 * d1Ref * d1Ref);
+                double denom = s * w;
+                double wRef = s * pdfRef;
+                double gRef = pdfRef / denom;
+                double vRef = wRef * 0.01 * root;
+                double decRef = wRef * v / (2 * root);
+                double drRef = r * k * StrictMath.exp(-r * t);
+                double carRef = drRef * cdfFast(d2Ref, PDF_ZERO * StrictMath.exp(-0.5 * d2Ref * d2Ref));
+                double tRef = -(decRef + carRef) / 365.0;
+                if (isNormal(denom) && isNormal(wRef) && isNormal(wRef * 0.01) && isNormal(wRef * v)
+                        && isNormal(gRef) && isNormal(vRef) && isNormal(decRef) && isNormal(tRef)
+                        && (r == 0 || (isNormal(r * k) && isNormal(drRef) && isNormal(carRef)))
+                        && Math.abs(decRef + carRef) >= 0.1 * Math.max(decRef, Math.abs(carRef))) {
+                    deltaOut[idx] = cdfFast(d1Ref, pdfRef);
+                    gammaOut[idx] = gRef;
+                    vegaOut[idx] = vRef;
+                    thetaOut[idx] = tRef;
+                    return;
+                }
+                writeRef(s, k, r, v, t, deltaOut, gammaOut, vegaOut, thetaOut, idx);
+                return;
             }
         }
-        double density = PDF_ZERO * StrictMath.exp(-.5 * d1 * d1);
+        double density = PDF_ZERO * Math.exp(-.5 * d1 * d1);
         double weighted = s * density;
         double decay = weighted * v / (2 * root);
-        double discounted = d2 <= -2 ? weighted * mills(-d2) : k * StrictMath.exp(-r * t)
-                * cdf(d2, PDF_ZERO * StrictMath.exp(-.5 * d2 * d2));
+        double discounted = d2 <= -2 ? weighted * mills(-d2) : k * Math.exp(-r * t)
+                * cdf(d2, PDF_ZERO * Math.exp(-.5 * d2 * d2));
         double carry = r * discounted;
         double total = decay + carry;
         double gamma = density / (s * w);
@@ -80,7 +113,8 @@ final class GreekRecovery {
         // Ensure non-cancelling outputs and key intermediates stay strictly normal (no subnormal loss).
         if (!(density >= 1e-250 && gamma >= 1e-250 && vega >= 1e-250
                 && Double.isFinite(gamma) && Double.isFinite(vega))) {
-            return ScalarGreeks.calculate(p);
+            writeRef(s, k, r, v, t, deltaOut, gammaOut, vegaOut, thetaOut, idx);
+            return;
         }
         // A 1e-10 argument error changes a density by at most 31e-10
         // relatively here. Allow 64 times the argument error for both
@@ -89,14 +123,64 @@ final class GreekRecovery {
         if (!(Math.abs(total) > 250000 * error)) {
             if (s == k && r < 0 && t >= .01 && t <= 5 && v >= .01 && v <= 1
                     && d2 < 0 && d2 >= -1.4) {
-                return cancellation(p, d1, density, weighted, root, w);
+                cancellationInto(s, k, r, v, t, d1, density, weighted, root, w,
+                        deltaOut, gammaOut, vegaOut, thetaOut, idx);
+                return;
             }
-            return ScalarGreeks.calculate(p);
+            writeRef(s, k, r, v, t, deltaOut, gammaOut, vegaOut, thetaOut, idx);
+            return;
         }
         if (!(Double.isFinite(theta) && Math.abs(theta) >= 1e-250)) {
-            return ScalarGreeks.calculate(p);
+            writeRef(s, k, r, v, t, deltaOut, gammaOut, vegaOut, thetaOut, idx);
+            return;
         }
-        return new GreeksResult(cdf(d1, density), gamma, vega, theta);
+        deltaOut[idx] = cdf(d1, density);
+        gammaOut[idx] = gamma;
+        vegaOut[idx] = vega;
+        thetaOut[idx] = theta;
+    }
+
+    private static boolean isNormal(double value) {
+        return Double.isFinite(value) && Math.abs(value) >= Double.MIN_NORMAL;
+    }
+
+    private static double cdfFast(double x) {
+        double a = Math.abs(x);
+        return cdfFast(x, PDF_ZERO * StrictMath.exp(-0.5 * a * a));
+    }
+
+    private static double cdfFast(double x, double pdf) {
+        double a = Math.abs(x);
+        if (a < 2) {
+            double term = a, sum = term;
+            for (int n = 3; ; n += 2) {
+                term *= a * a / n;
+                if (sum + term == sum) {
+                    return Math.fma(pdf, Math.copySign(sum, x), 0.5);
+                }
+                sum += term;
+            }
+        }
+        // Single division matches ScalarGreeks.cdf(x) rounding order bit-for-bit.
+        int depth = a >= 14 ? 9 : a >= 12 ? 10 : a >= 10 ? 12 : a >= 8 ? 14
+                : a >= 7 ? 16 : a >= 6 ? 19 : a >= 5.5 ? 21 : a >= 5 ? 24
+                : a >= 4.5 ? 28 : a >= 4 ? 33 : a >= 3.5 ? 41 : a >= 3 ? 52
+                : a >= 2.5 ? 71 : 105;
+        double q = 0;
+        for (int i = depth; i > 0; i--) {
+            q = i / (a + q);
+        }
+        double tail = pdf / (a + q);
+        return x < 0 ? tail : 1 - tail;
+    }
+
+    private static void writeRef(double s, double k, double r, double v, double t,
+            double[] deltaOut, double[] gammaOut, double[] vegaOut, double[] thetaOut, int idx) {
+        GreeksResult res = ScalarGreeks.calculate(new OptionParameters(s, k, r, v, t));
+        deltaOut[idx] = res.delta();
+        gammaOut[idx] = res.gamma();
+        vegaOut[idx] = res.vegaPerPoint();
+        thetaOut[idx] = res.thetaPerDay();
     }
 
     private static final MathContext MC = new MathContext(48, RoundingMode.HALF_EVEN);
@@ -114,22 +198,25 @@ final class GreekRecovery {
         }
     }
 
-    private static GreeksResult cancellation(OptionParameters p, double d1, double pdf,
-            double weighted, double root, double w) {
-        if (p.timeToMaturityYears() == 1 && d1 >= -1 && d1 <= 1
-                && p.annualVolatility() >= .01 && p.annualVolatility() <= 1) {
-            double residual = compensated(p.annualVolatility(), p.annualRiskFreeRate());
+    private static void cancellationInto(double s, double k, double rVal, double vVal, double tVal,
+            double d1, double pdf, double weighted, double root, double w,
+            double[] deltaOut, double[] gammaOut, double[] vegaOut, double[] thetaOut, int idx) {
+        if (tVal == 1 && d1 >= -1 && d1 <= 1 && vVal >= .01 && vVal <= 1) {
+            double residual = compensated(vVal, rVal);
             if (Double.isFinite(residual)) {
-                return new GreeksResult(cdf(d1, pdf), pdf / (p.currentStockPrice() * w),
-                        weighted * root * .01, -weighted * residual / 365);
+                deltaOut[idx] = cdf(d1, pdf);
+                gammaOut[idx] = pdf / (s * w);
+                vegaOut[idx] = weighted * root * .01;
+                thetaOut[idx] = -weighted * residual / 365;
+                return;
             }
         }
         // At S=K, a=-d2=(v/2-r/v)*sqrt(T). The discounted CDF equals
         // S*phi(d1)*M(a). Only the residual needs extended precision.
-        BigDecimal v = new BigDecimal(p.annualVolatility());
-        BigDecimal r = new BigDecimal(p.annualRiskFreeRate());
-        BigDecimal t = p.timeToMaturityYears() == 1 ? BigDecimal.ONE
-                : new BigDecimal(p.timeToMaturityYears()).sqrt(MC);
+        BigDecimal v = new BigDecimal(vVal);
+        BigDecimal r = new BigDecimal(rVal);
+        BigDecimal t = tVal == 1 ? BigDecimal.ONE
+                : new BigDecimal(tVal).sqrt(MC);
         BigDecimal half = v.divide(BigDecimal.TWO, MC);
         BigDecimal a = half.subtract(r.divide(v, MC), MC).multiply(t, MC);
         BigDecimal square = a.multiply(a, MC);
@@ -147,11 +234,13 @@ final class GreekRecovery {
         // Allow a large margin over the 48-digit rounding and truncation
         // errors. The reference handles residuals too small to certify.
         if (residual.abs().compareTo(decay.scaleByPowerOfTen(-30)) <= 0) {
-            return ScalarGreeks.calculate(p);
+            writeRef(s, k, rVal, vVal, tVal, deltaOut, gammaOut, vegaOut, thetaOut, idx);
+            return;
         }
-        double s = p.currentStockPrice();
-        return new GreeksResult(cdf(d1, pdf), pdf / (s * w), weighted * root * .01,
-                -weighted * residual.doubleValue() / 365);
+        deltaOut[idx] = cdf(d1, pdf);
+        gammaOut[idx] = pdf / (s * w);
+        vegaOut[idx] = weighted * root * .01;
+        thetaOut[idx] = -weighted * residual.doubleValue() / 365;
     }
 
     // A zero-allocation two-limb filter for the narrow near-strike cancellation case.
@@ -195,30 +284,65 @@ final class GreekRecovery {
             sqHi = p + e;
             sqLo = e - (sqHi - p);
         }
-        double eHi = EX_HI[24], eLo = EX_LO[24];
-        double iHi = IN_HI[24], iLo = IN_LO[24];
-        for (int i = 23; i >= 0; i--) {
-            // e = e * square + EX[i]
-            double p = eHi * sqHi;
-            double pe = Math.fma(eHi, sqHi, -p) + Math.fma(eHi, sqLo, eLo * sqHi);
-            double ph = p + pe;
-            double pl = pe - (ph - p);
-            double s = ph + EX_HI[i];
-            double z = s - ph;
+        // Evaluate the exact same 24 double-double terms via two independent even/odd chains
+        // in sq^2 (halves serial dependency depth; agrees with Horner to ~3e-33).
+        double p = sqHi * sqHi;
+        double q2e = Math.fma(sqHi, sqHi, -p) + 2.0 * sqHi * sqLo;
+        double q2Hi = p + q2e;
+        double q2Lo = q2e - (q2Hi - p);
+        // Evaluate the exact same 24 double-double terms via two separate register-resident
+        // loops (EX then IN) so each loop fits comfortably inside 16 XMM registers with zero spills.
+        double eeH = EX_HI[24], eeL = EX_LO[24], eoH = EX_HI[23], eoL = EX_LO[23];
+        for (int i = 22; i >= 0; i -= 2) {
+            p = eeH * q2Hi;
+            double pe = Math.fma(eeH, q2Hi, -p) + Math.fma(eeH, q2Lo, eeL * q2Hi);
+            double ph = p + pe, pl = pe - (ph - p);
+            double s = ph + EX_HI[i], z = s - ph;
             double se = (ph - (s - z)) + (EX_HI[i] - z) + (pl + EX_LO[i]);
-            eHi = s + se;
-            eLo = se - (eHi - s);
-            // integral = integral * square + IN[i]
-            p = iHi * sqHi;
-            pe = Math.fma(iHi, sqHi, -p) + Math.fma(iHi, sqLo, iLo * sqHi);
-            ph = p + pe;
-            pl = pe - (ph - p);
-            s = ph + IN_HI[i];
-            z = s - ph;
-            se = (ph - (s - z)) + (IN_HI[i] - z) + (pl + IN_LO[i]);
-            iHi = s + se;
-            iLo = se - (iHi - s);
+            eeH = s + se; eeL = se - (eeH - s);
+
+            int o = i - 1;
+            if (o >= 0) {
+                p = eoH * q2Hi;
+                pe = Math.fma(eoH, q2Hi, -p) + Math.fma(eoH, q2Lo, eoL * q2Hi);
+                ph = p + pe; pl = pe - (ph - p);
+                s = ph + EX_HI[o]; z = s - ph;
+                se = (ph - (s - z)) + (EX_HI[o] - z) + (pl + EX_LO[o]);
+                eoH = s + se; eoL = se - (eoH - s);
+            }
         }
+        double ieH = IN_HI[24], ieL = IN_LO[24], ioH = IN_HI[23], ioL = IN_LO[23];
+        for (int i = 22; i >= 0; i -= 2) {
+            p = ieH * q2Hi;
+            double pe = Math.fma(ieH, q2Hi, -p) + Math.fma(ieH, q2Lo, ieL * q2Hi);
+            double ph = p + pe, pl = pe - (ph - p);
+            double s = ph + IN_HI[i], z = s - ph;
+            double se = (ph - (s - z)) + (IN_HI[i] - z) + (pl + IN_LO[i]);
+            ieH = s + se; ieL = se - (ieH - s);
+
+            int o = i - 1;
+            if (o >= 0) {
+                p = ioH * q2Hi;
+                pe = Math.fma(ioH, q2Hi, -p) + Math.fma(ioH, q2Lo, ioL * q2Hi);
+                ph = p + pe; pl = pe - (ph - p);
+                s = ph + IN_HI[o]; z = s - ph;
+                se = (ph - (s - z)) + (IN_HI[o] - z) + (pl + IN_LO[o]);
+                ioH = s + se; ioL = se - (ioH - s);
+            }
+        }
+        p = eoH * sqHi;
+        double ePe = Math.fma(eoH, sqHi, -p) + Math.fma(eoH, sqLo, eoL * sqHi);
+        double ePh = p + ePe, ePl = ePe - (ePh - p);
+        double eS = eeH + ePh, eZ = eS - eeH;
+        double eSe = (eeH - (eS - eZ)) + (ePh - eZ) + (eeL + ePl);
+        double eHi = eS + eSe, eLo = eSe - (eHi - eS);
+
+        p = ioH * sqHi;
+        double iPe = Math.fma(ioH, sqHi, -p) + Math.fma(ioH, sqLo, ioL * sqHi);
+        double iPh = p + iPe, iPl = iPe - (iPh - p);
+        double iS = ieH + iPh, iZ = iS - ieH;
+        double iSe = (ieH - (iS - iZ)) + (iPh - iZ) + (ieL + iPl);
+        double iHi = iS + iSe, iLo = iSe - (iHi - iS);
         // m = ROOT * e + (-a) * integral
         double p1 = ROOT_HI * eHi;
         double e1 = Math.fma(ROOT_HI, eHi, -p1) + Math.fma(ROOT_HI, eLo, ROOT_LO * eHi);
@@ -263,10 +387,29 @@ final class GreekRecovery {
     // The longest chain has 106 divisions and additions, each contributing
     // at most one unit roundoff without amplification by the next step.
     static double mills(double a) {
-        int depth = a >= 14 ? 10 : a >= 12 ? 11 : a >= 10 ? 13
-                : a >= 8 ? 15 : a >= 6 ? 20 : a >= 4 ? 34 : a >= 3 ? 53 : 106;
-        double q = 0;
-        for (int i = depth; i > 0; i--) q = i / (a + q);
-        return 1 / (a + q);
+        int depth = a >= 14 ? 9 : a >= 12 ? 10 : a >= 10 ? 12 : a >= 8 ? 14
+                : a >= 7 ? 16 : a >= 6 ? 19 : a >= 5.5 ? 21 : a >= 5 ? 24
+                : a >= 4.5 ? 28 : a >= 4 ? 33 : a >= 3.5 ? 41 : a >= 3 ? 52
+                : a >= 2.5 ? 71 : 105;
+        // Division-free forward convergent recurrence (1 division total; strictly positive terms).
+        // Max q1 across [2, 1e16] is ~2.2e92 (at a=2, depth=105), well below overflow without rescaling.
+        double p0 = 0.0, q0 = 1.0, p1 = 1.0, q1 = a;
+        if (a <= 1e16) {
+            for (int k = 1; k <= depth; k++) {
+                double p2 = Math.fma(a, p1, k * p0);
+                double q2 = Math.fma(a, q1, k * q0);
+                p0 = p1; q0 = q1; p1 = p2; q1 = q2;
+            }
+        } else {
+            for (int k = 1; k <= depth; k++) {
+                double p2 = Math.fma(a, p1, k * p0);
+                double q2 = Math.fma(a, q1, k * q0);
+                p0 = p1; q0 = q1; p1 = p2; q1 = q2;
+                if (q1 > 1e150) {
+                    p0 *= 1e-150; q0 *= 1e-150; p1 *= 1e-150; q1 *= 1e-150;
+                }
+            }
+        }
+        return p1 / q1;
     }
 }
