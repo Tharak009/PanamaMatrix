@@ -41,6 +41,7 @@ public final class OffHeapTickRing implements AutoCloseable {
     private final long backpressureTimeoutNanos;
 
     private final Object claimLock = new Object();
+    private final Object drainLock = new Object();
     private final AtomicLong nextClaimSeq = new AtomicLong(0L);
     private final AtomicLong consumerSeq = new AtomicLong(-1L);
     private final AtomicLong nextDrainSeq = new AtomicLong(0L);
@@ -214,37 +215,39 @@ public final class OffHeapTickRing implements AutoCloseable {
         }
 
         int totalDrained = 0;
-        while (true) {
-            long startSeq = nextDrainSeq.get();
-            int startSlot = (int) (startSeq & indexMask);
-            int maxContiguous = Math.min(maxBatchSize, capacity - startSlot);
+        synchronized (drainLock) {
+            while (true) {
+                long startSeq = nextDrainSeq.get();
+                int startSlot = (int) (startSeq & indexMask);
+                int maxContiguous = Math.min(maxBatchSize, capacity - startSlot);
 
-            int readyCount = 0;
-            while (readyCount < maxContiguous) {
-                long targetSeq = startSeq + readyCount;
-                int slot = startSlot + readyCount;
-                if (slotSequences.getAcquire(slot) != targetSeq) {
+                int readyCount = 0;
+                while (readyCount < maxContiguous) {
+                    long targetSeq = startSeq + readyCount;
+                    int slot = startSlot + readyCount;
+                    if (slotSequences.getAcquire(slot) != targetSeq) {
+                        break;
+                    }
+                    readyCount++;
+                }
+
+                if (readyCount == 0) {
                     break;
                 }
-                readyCount++;
-            }
 
-            if (readyCount == 0) {
-                break;
-            }
+                try {
+                    handler.onBatch(store, startSlot, readyCount);
+                    processedTicks.addAndGet(readyCount);
+                } catch (ArithmeticException arithmeticFailure) {
+                    failedBatches.incrementAndGet();
+                    failedTicks.addAndGet(readyCount);
+                }
 
-            try {
-                handler.onBatch(store, startSlot, readyCount);
-                processedTicks.addAndGet(readyCount);
-            } catch (ArithmeticException arithmeticFailure) {
-                failedBatches.incrementAndGet();
-                failedTicks.addAndGet(readyCount);
+                long lastConsumed = startSeq + readyCount - 1L;
+                nextDrainSeq.set(lastConsumed + 1L);
+                consumerSeq.setRelease(lastConsumed);
+                totalDrained += readyCount;
             }
-
-            long lastConsumed = startSeq + readyCount - 1L;
-            nextDrainSeq.set(lastConsumed + 1L);
-            consumerSeq.setRelease(lastConsumed);
-            totalDrained += readyCount;
         }
         return totalDrained;
     }
@@ -376,7 +379,10 @@ public final class OffHeapTickRing implements AutoCloseable {
     private boolean waitForSlot(long requiredMinConsumer) {
         long deadlineNanos = System.nanoTime() + backpressureTimeoutNanos;
         while (consumerSeq.get() < requiredMinConsumer) {
-            if (!accepting.get() || closed.get() || System.nanoTime() >= deadlineNanos) {
+            if (!accepting.get()
+                    || closed.get()
+                    || Thread.currentThread().isInterrupted()
+                    || System.nanoTime() >= deadlineNanos) {
                 return false;
             }
             Thread.onSpinWait();
