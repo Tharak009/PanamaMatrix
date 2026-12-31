@@ -128,6 +128,26 @@ final class VectorGreeksKernel {
         return finish(sc, offset, mask, delta, gamma, vegaPerPoint, thetaPerDay, true);
     }
 
+    private static final jdk.incubator.vector.LongVector L_ABS = jdk.incubator.vector.LongVector.broadcast(
+            jdk.incubator.vector.LongVector.SPECIES_256, 0x7fff_ffff_ffff_ffffL);
+    private static final jdk.incubator.vector.LongVector L_S_LO = jdk.incubator.vector.LongVector.broadcast(
+            jdk.incubator.vector.LongVector.SPECIES_256, Double.doubleToRawLongBits(1e-100));
+    private static final jdk.incubator.vector.LongVector L_S_HI = jdk.incubator.vector.LongVector.broadcast(
+            jdk.incubator.vector.LongVector.SPECIES_256, Double.doubleToRawLongBits(1e100));
+    private static final jdk.incubator.vector.LongVector L_V_LO = jdk.incubator.vector.LongVector.broadcast(
+            jdk.incubator.vector.LongVector.SPECIES_256, Double.doubleToRawLongBits(1e-6));
+    private static final jdk.incubator.vector.LongVector L_V_HI = jdk.incubator.vector.LongVector.broadcast(
+            jdk.incubator.vector.LongVector.SPECIES_256, Double.doubleToRawLongBits(10.0));
+    private static final jdk.incubator.vector.LongVector L_T_LO = jdk.incubator.vector.LongVector.broadcast(
+            jdk.incubator.vector.LongVector.SPECIES_256, Double.doubleToRawLongBits(1e-12));
+    private static final jdk.incubator.vector.LongVector L_T_HI = jdk.incubator.vector.LongVector.broadcast(
+            jdk.incubator.vector.LongVector.SPECIES_256, Double.doubleToRawLongBits(100.0));
+    private static final jdk.incubator.vector.LongVector L_R_HI = jdk.incubator.vector.LongVector.broadcast(
+            jdk.incubator.vector.LongVector.SPECIES_256, Double.doubleToRawLongBits(1.0));
+    private static final jdk.incubator.vector.LongVector L_R_LO = jdk.incubator.vector.LongVector.broadcast(
+            jdk.incubator.vector.LongVector.SPECIES_256, Double.doubleToRawLongBits(1e-100));
+    private static final jdk.incubator.vector.VectorSpecies<Long> LONGS = jdk.incubator.vector.LongVector.SPECIES_256;
+
     private static int screen(double[] spot, double[] strike, double[] rate, double[] volatility,
             double[] years, int offset, Scratch sc) {
         DoubleVector s = DoubleVector.fromArray(DOUBLES, spot, offset);
@@ -136,17 +156,42 @@ final class VectorGreeksKernel {
         DoubleVector sigma = DoubleVector.fromArray(DOUBLES, volatility, offset);
         DoubleVector t = DoubleVector.fromArray(DOUBLES, years, offset);
 
-        // Conservative ranges keep all products and denominators normal.
-        // Adjacent prices are compared before narrowing or forming a ratio.
+        // Exact 64-bit IEEE-754 bit-OR range check (compact, zero VectorMask forest -> inlines cleanly!).
+        var sb = s.reinterpretAsLongs();
+        var kb = k.reinterpretAsLongs();
+        var rb = r.reinterpretAsLongs().and(L_ABS);
+        var vb = sigma.reinterpretAsLongs();
+        var tb = t.reinterpretAsLongs();
+        DoubleVector sum = s.add(k);
+        DoubleVector difference = s.sub(k);
+        var bad = sb.or(sb.sub(L_S_LO)).or(L_S_HI.sub(sb))
+                .or(kb.or(kb.sub(L_S_LO)).or(L_S_HI.sub(kb)))
+                .or(vb.or(vb.sub(L_V_LO)).or(L_V_HI.sub(vb)))
+                .or(tb.or(tb.sub(L_T_LO)).or(L_T_HI.sub(tb)))
+                .or(L_R_HI.sub(rb))
+                .or(rb.sub(L_R_LO).and(rb.neg()))
+                .or(sum.mul(0.5).reinterpretAsLongs().sub(difference.reinterpretAsLongs().and(L_ABS)));
+        if ((bad.reduceLanes(VectorOperators.OR) & Long.MIN_VALUE) == 0L) {
+            s.intoArray(sc.s, 0);
+            k.intoArray(sc.k, 0);
+            r.intoArray(sc.r, 0);
+            sigma.intoArray(sc.sigma, 0);
+            t.intoArray(sc.root, 0);
+            difference.div(sum).intoArray(sc.d1, 0);
+            return 0xf;
+        }
+        return screenPartial(s, k, r, sigma, t, sum, difference, sc);
+    }
+
+    private static int screenPartial(DoubleVector s, DoubleVector k, DoubleVector r,
+            DoubleVector sigma, DoubleVector t, DoubleVector sum, DoubleVector difference, Scratch sc) {
         VectorMask<Double> valid = inRange(s, 1e-100, 1e100)
                 .and(inRange(k, 1e-100, 1e100))
                 .and(inRange(sigma, 1e-6, 10))
                 .and(inRange(t, 1e-12, 100))
                 .and(r.abs().compare(VectorOperators.LE, 1))
-                .and(r.eq(0).or(r.abs().compare(VectorOperators.GE, 1e-100)));
-        DoubleVector sum = s.add(k);
-        DoubleVector difference = s.sub(k);
-        valid = valid.and(difference.abs().compare(VectorOperators.LE, sum.mul(0.5)));
+                .and(r.eq(0).or(r.abs().compare(VectorOperators.GE, 1e-100)))
+                .and(difference.abs().compare(VectorOperators.LE, sum.mul(0.5)));
         if (!valid.anyTrue()) {
             return 0;
         }

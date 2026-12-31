@@ -85,6 +85,10 @@ final class VectorGreeksFloat8 {
     private static final FloatVector C_EA55 = FloatVector.broadcast(F, 1.51e-7f + 5.5f * 0x1.0p-24f);
     private static final FloatVector C_Q = FloatVector.broadcast(F, 0.25f * 0x1.0p-24f);
     private static final FloatVector C_SC = FloatVector.broadcast(F, 1.02e5f);
+    private static final IntVector BOUND_20_I = IntVector.broadcast(I, Float.floatToRawIntBits(2.0f));
+    private static final IntVector C_M2_I = IntVector.broadcast(I, Float.floatToRawIntBits(1.81e-7f));
+    private static final IntVector C_M2_XOR_M3_I = IntVector.broadcast(I, Float.floatToRawIntBits(1.81e-7f) ^ Float.floatToRawIntBits(3.23e-7f));
+    private static final FloatVector C_EC3 = FloatVector.broadcast(F, 3.23e-7f + 1.51e-7f + 5.0f * 0x1.0p-24f);
 
     // Minimax degree-6 exp(r) on [-ln2/2, ln2/2], float32 max rel error 7.10e-8.
     private static final FloatVector E6 = FloatVector.broadcast(F, 0.0013941108481958508f);
@@ -130,6 +134,7 @@ final class VectorGreeksFloat8 {
         final float[] cAbs = new float[CHUNK];
         final int[] laneMasks = new int[CHUNK / 8];
         int negRGroupMask;
+        VectorGreeksKernel.Scratch ksc;
         // Fixed-capacity L2 preload buffers used only when batch length <= PRELOAD_CAP
         // to fuse double validation and D2F narrowing into a single pass over caller inputs.
         final float[] ps = new float[PRELOAD_CAP];
@@ -138,7 +143,7 @@ final class VectorGreeksFloat8 {
         final float[] pv = new float[PRELOAD_CAP];
         final float[] pt = new float[PRELOAD_CAP];
         final float[] pdiff = new float[PRELOAD_CAP];
-        final float[] psum = new float[PRELOAD_CAP];
+        // psum eliminated: pdiff holds precomputed double (s-k)/(s+k) rounded once to float32.
     }
 
     private static final ThreadLocal<Scratch> SCRATCH = ThreadLocal.withInitial(Scratch::new);
@@ -185,7 +190,7 @@ final class VectorGreeksFloat8 {
     /** Preloaded variant: inputs already validated in double and narrowed into sc.p* [off..off+len). */
     static int calculatePreloadedChunk(int off, int len,
             double[] delta, double[] gamma, double[] vega, double[] theta, Scratch sc) {
-        int fullGroupMask = prepareMaskedCore(sc.ps, sc.pk, sc.pr, sc.pv, sc.pt, sc.pdiff, sc.psum, off, len, sc);
+        int fullGroupMask = prepareMaskedCoreZ(sc.ps, sc.pk, sc.pr, sc.pv, sc.pt, sc.pdiff, off, len, sc);
         expPair(sc, len);
         millsPair(sc, len);
         return finishMasked(sc.ps, sc.pk, sc.pr, sc.pv, off, sc, delta, gamma, vega, theta, off, len, fullGroupMask);
@@ -309,10 +314,6 @@ final class VectorGreeksFloat8 {
                     .or(R_HI.sub(rb.and(ABS_MASK))
                             .or(sum.mul(QTR).reinterpretAsInts().sub(diff.reinterpretAsInts().and(ABS_MASK))));
             int rNeg = rb.reduceLanes(VectorOperators.OR) & 0x80000000;
-            if ((bad1.reduceLanes(VectorOperators.OR) & 0x80000000) != 0) {
-                dirtyMask |= (1 << g);
-                continue;
-            }
             FloatVector root = t.lanewise(VectorOperators.SQRT);
             FloatVector w = v.mul(root);
             FloatVector z = diff.div(sum);
@@ -328,17 +329,21 @@ final class VectorGreeksFloat8 {
             IntVector dMax = d1.reinterpretAsInts().and(ABS_MASK).max(d2.reinterpretAsInts().and(ABS_MASK));
             IntVector bad2 = wb.or(wb.sub(W_LO)).or(W_HI.sub(wb))
                     .or(RT_HI.sub(rt.reinterpretAsInts().and(ABS_MASK)))
-                    .or(D_HI.sub(dMax).or(w.mul(BOUND_MULT).reinterpretAsInts().sub(cAbs.reinterpretAsInts())));
-            if (rNeg != 0) {
-                bad2 = bad2.or(W15_HI.sub(wb)).or(D28_HI.sub(dMax));
-            }
-            if ((bad2.reduceLanes(VectorOperators.OR) & 0x80000000) != 0) {
+                    .or(D_HI.sub(dMax).or(w.mul(BOUND_MULT).reinterpretAsInts().sub(cAbs.reinterpretAsInts())))
+                    .or(W15_HI.sub(wb).or(D28_HI.sub(dMax)).and(rb));
+            if ((bad1.or(bad2).reduceLanes(VectorOperators.OR) & 0x80000000) != 0) {
                 dirtyMask |= (1 << g);
                 continue;
             }
             if (rNeg != 0) {
                 negRGroupMask |= (1 << g);
-                cAbs.intoArray(sc.cAbs, i);
+                // Zero-vdivps exact cancellation numerator using C_EC3 >= max(ec_base, ed_base)+u
+                // over the entire r<0 screened domain (ad <= 2.8); drops 9 vector ops per group.
+                FloatVector wf = d1.sub(d2);
+                FloatVector ad = d1.abs().max(d2.abs());
+                FloatVector epsM = cAbs.min(C_CAP).fma(C_K1, cAbs.mul(C_K2));
+                FloatVector num = ad.fma(ad.max(wf).mul(C_K3), C_EC3);
+                num.fma(wf, ad.mul(epsM)).mul(C_SC).intoArray(sc.cAbs, i);
             }
             fullGroupMask |= (1 << g);
             sc.laneMasks[g] = 0xff;
@@ -443,7 +448,14 @@ final class VectorGreeksFloat8 {
             }
             if (!nonNegR.allTrue()) {
                 negRGroupMask |= (1 << g);
-                cAbs.intoArray(sc.cAbs, i);
+                FloatVector wf = d1.sub(d2);
+                FloatVector ad = d1.abs().max(d2.abs());
+                FloatVector epsM = cAbs.min(C_CAP).fma(C_K1, cAbs.mul(C_K2));
+                IntVector gt2 = BOUND_20_I.sub(ad.reinterpretAsInts()).lanewise(VectorOperators.ASHR, 31);
+                FloatVector mUb = C_M2_I.lanewise(VectorOperators.XOR, gt2.and(C_M2_XOR_M3_I)).reinterpretAsFloats();
+                FloatVector base = mUb.add(C_EA4).max(ad.mul(ad).fma(C_Q, C_EA55));
+                FloatVector num = ad.fma(ad.max(wf).mul(C_K3), base.add(C_U));
+                num.fma(wf, ad.mul(epsM)).mul(C_SC).intoArray(sc.cAbs, i);
             }
             if (bits != 0xff) {
                 VectorMask<Float> bad2 = ok2.not();
@@ -628,25 +640,27 @@ final class VectorGreeksFloat8 {
             FloatVector m2 = FloatVector.fromArray(F, sc.m2, i);
 
             FloatVector sv = s.mul(v);
-            FloatVector gv = pdf.div(s.mul(v.mul(root)));
+            FloatVector gv = pdf.div(sv.mul(root));
             FloatVector tail1 = pdf.mul(m1);
             FloatVector cdf1 = tail1.blend(ONE.sub(tail1), d1.compare(VectorOperators.GE, 0));
             FloatVector weighted = s.mul(pdf);
-            FloatVector decay = sv.mul(sv).mul(gv).mul(HALF);
+            FloatVector decay = sv.mul(HALF).mul(sv).mul(gv);
             FloatVector discK = k.mul(disc);
             FloatVector small2 = weighted.mul(m2);
             FloatVector carry = r.mul(small2.blend(discK.sub(small2), d2.compare(VectorOperators.GE, 0)));
             FloatVector total = decay.add(carry);
             int finalMask = mask;
             if ((negRGroupMask & (1 << g)) != 0) {
-                FloatVector totAbs = total.abs();
+                FloatVector totAbsW = total.abs().mul(d1.sub(d2));
                 FloatVector maxT = decay.max(carry.abs());
-                // Exact IEEE-754 sign-bit check: sign bit is 1 iff (r <= -0.0f && totAbs < maxT * CANCEL_MIN).
-                // Avoids VectorMask/toLong on 96%+ of groups where r < 0 is present but non-cancelling.
+                FloatVector cminW = FloatVector.fromArray(F, sc.cAbs, i);
+                // Exact IEEE-754 sign-bit check: totAbs*w >= maxT*(cmin*w) (zero vdivps in prepareMaskedCore!).
+                FloatVector thresh = maxT.mul(cminW);
                 IntVector failCancel = r.reinterpretAsInts()
-                        .and(totAbs.reinterpretAsInts().sub(maxT.mul(CANCEL_MIN).reinterpretAsInts()));
+                        .and(totAbsW.reinterpretAsInts().sub(thresh.reinterpretAsInts()));
                 if ((failCancel.reduceLanes(VectorOperators.OR) & 0x80000000) != 0) {
-                    int mOk = cancelCheckMask(r, totAbs, maxT, d1, d2, FloatVector.fromArray(F, sc.cAbs, i), mask);
+                    int mOk = (int) r.compare(VectorOperators.GE, ZERO)
+                            .or(totAbsW.compare(VectorOperators.GE, thresh)).toLong();
                     finalMask = mask & mOk;
                     sc.laneMasks[g] = finalMask;
                     if (finalMask == 0) {
@@ -703,5 +717,180 @@ final class VectorGreeksFloat8 {
         FloatVector ed = ad.fma(epsD, ad.mul(ad).fma(C_Q, C_EA55));
         FloatVector cmin = ec.max(ed).add(C_U).mul(C_SC);
         return (int) totAbs.compare(VectorOperators.GE, maxT.mul(cmin)).toLong();
+    }
+
+    private static int prepareMaskedCoreZ(float[] sArr, float[] kArr, float[] rArr, float[] vArr,
+            float[] tArr, float[] zArr, int srcOff, int len, Scratch sc) {
+        int fullGroupMask = 0;
+        int negRGroupMask = 0;
+        int dirtyMask = 0;
+        IntVector zHi = IntVector.broadcast(I, Float.floatToRawIntBits(0.25f));
+        for (int i = 0, g = 0; i < len; i += 8, g++) {
+            int si = srcOff + i;
+            FloatVector s = FloatVector.fromArray(F, sArr, si);
+            FloatVector k = FloatVector.fromArray(F, kArr, si);
+            FloatVector r = FloatVector.fromArray(F, rArr, si);
+            FloatVector v = FloatVector.fromArray(F, vArr, si);
+            FloatVector t = FloatVector.fromArray(F, tArr, si);
+            FloatVector z = FloatVector.fromArray(F, zArr, si);
+
+            IntVector sb = s.reinterpretAsInts(), kb = k.reinterpretAsInts();
+            IntVector vb = v.reinterpretAsInts(), tb = t.reinterpretAsInts(), rb = r.reinterpretAsInts();
+            IntVector bad1 = sb.or(sb.sub(S_LO)).or(S_HI.sub(sb))
+                    .or(kb.or(kb.sub(S_LO)).or(S_HI.sub(kb)))
+                    .or(vb.or(vb.sub(V_LO)).or(V_HI.sub(vb))
+                            .or(tb.or(tb.sub(T_LO)).or(T_HI.sub(tb))))
+                    .or(R_HI.sub(rb.and(ABS_MASK))
+                            .or(zHi.sub(z.reinterpretAsInts().and(ABS_MASK))));
+            int rNeg = rb.reduceLanes(VectorOperators.OR) & 0x80000000;
+            FloatVector root = t.lanewise(VectorOperators.SQRT);
+            FloatVector w = v.mul(root);
+            FloatVector z2 = z.mul(z);
+            FloatVector log = L4.fma(z2, L3).fma(z2, L2).fma(z2, L1).fma(z2, L0).mul(z);
+            FloatVector rt = r.mul(t);
+            FloatVector center = log.add(rt).div(w);
+            FloatVector hw = w.mul(HALF);
+            FloatVector d1 = center.add(hw);
+            FloatVector d2 = center.sub(hw);
+            FloatVector cAbs = log.abs().add(rt.abs());
+            IntVector wb = w.reinterpretAsInts();
+            IntVector dMax = d1.reinterpretAsInts().and(ABS_MASK).max(d2.reinterpretAsInts().and(ABS_MASK));
+            IntVector bad2 = wb.or(wb.sub(W_LO)).or(W_HI.sub(wb))
+                    .or(RT_HI.sub(rt.reinterpretAsInts().and(ABS_MASK)))
+                    .or(D_HI.sub(dMax).or(w.mul(BOUND_MULT).reinterpretAsInts().sub(cAbs.reinterpretAsInts())))
+                    .or(W15_HI.sub(wb).or(D28_HI.sub(dMax)).and(rb));
+            if ((bad1.or(bad2).reduceLanes(VectorOperators.OR) & 0x80000000) != 0) {
+                dirtyMask |= (1 << g);
+                continue;
+            }
+            if (rNeg != 0) {
+                negRGroupMask |= (1 << g);
+                FloatVector wf = d1.sub(d2);
+                FloatVector ad = d1.abs().max(d2.abs());
+                FloatVector epsM = cAbs.min(C_CAP).fma(C_K1, cAbs.mul(C_K2));
+                FloatVector num = ad.fma(ad.max(wf).mul(C_K3), C_EC3);
+                num.fma(wf, ad.mul(epsM)).mul(C_SC).intoArray(sc.cAbs, i);
+            }
+            fullGroupMask |= (1 << g);
+            sc.laneMasks[g] = 0xff;
+            root.intoArray(sc.root, i);
+            d1.intoArray(sc.d1, i);
+            d2.intoArray(sc.d2, i);
+            rt.intoArray(sc.rt, i);
+        }
+        sc.negRGroupMask = negRGroupMask;
+        if (dirtyMask != 0) {
+            fullGroupMask |= prepareDirtyGroupsZ(sArr, kArr, rArr, vArr, tArr, zArr, srcOff, dirtyMask, sc);
+        }
+        return fullGroupMask;
+    }
+
+    private static int prepareDirtyGroupsZ(float[] sArr, float[] kArr, float[] rArr, float[] vArr,
+            float[] tArr, float[] zArr, int srcOff, int dirtyMask, Scratch sc) {
+        int extraFull = 0;
+        int negRGroupMask = sc.negRGroupMask;
+        while (dirtyMask != 0) {
+            int g = Integer.numberOfTrailingZeros(dirtyMask);
+            dirtyMask &= dirtyMask - 1;
+            int i = g << 3;
+            int si = srcOff + i;
+            FloatVector s = FloatVector.fromArray(F, sArr, si);
+            FloatVector k = FloatVector.fromArray(F, kArr, si);
+            FloatVector r = FloatVector.fromArray(F, rArr, si);
+            FloatVector v = FloatVector.fromArray(F, vArr, si);
+            FloatVector t = FloatVector.fromArray(F, tArr, si);
+            FloatVector z = FloatVector.fromArray(F, zArr, si);
+
+            VectorMask<Float> ok = s.min(k).compare(VectorOperators.GE, 1e-10f)
+                    .and(s.max(k).compare(VectorOperators.LE, 1e10f))
+                    .and(v.compare(VectorOperators.GE, 0.05f))
+                    .and(v.compare(VectorOperators.LE, 5.0f))
+                    .and(t.compare(VectorOperators.GE, 0.01f))
+                    .and(t.compare(VectorOperators.LE, 20.0f))
+                    .and(r.abs().compare(VectorOperators.LE, 1.0f))
+                    .and(z.abs().compare(VectorOperators.LE, 0.25f));
+            if (!ok.anyTrue()) {
+                sc.laneMasks[g] = 0;
+                ONE.intoArray(sc.root, i);
+                SAFE_ZERO.intoArray(sc.d1, i);
+                SAFE_ZERO.intoArray(sc.d2, i);
+                SAFE_ZERO.intoArray(sc.rt, i);
+                continue;
+            }
+            if (!ok.allTrue()) {
+                VectorMask<Float> bad = ok.not();
+                s = s.blend(SAFE_S, bad);
+                k = k.blend(SAFE_S, bad);
+                r = r.blend(SAFE_ZERO, bad);
+                v = v.blend(SAFE_V, bad);
+                t = t.blend(SAFE_T, bad);
+                z = z.blend(SAFE_ZERO, bad);
+                s.intoArray(sArr, si);
+                k.intoArray(kArr, si);
+                r.intoArray(rArr, si);
+                v.intoArray(vArr, si);
+            }
+            FloatVector root = t.lanewise(VectorOperators.SQRT);
+            FloatVector w = v.mul(root);
+            FloatVector z2 = z.mul(z);
+            FloatVector log = L4.fma(z2, L3).fma(z2, L2).fma(z2, L1).fma(z2, L0).mul(z);
+            FloatVector rt = r.mul(t);
+            FloatVector center = log.add(rt).div(w);
+            FloatVector hw = w.mul(HALF);
+            FloatVector d1 = center.add(hw);
+            FloatVector d2 = center.sub(hw);
+            VectorMask<Float> nonNegR = r.compare(VectorOperators.GE, ZERO);
+            FloatVector absMaxD = d1.abs().max(d2.abs());
+            FloatVector cAbs = log.abs().add(rt.abs());
+            VectorMask<Float> okRt = rt.abs().compare(VectorOperators.LE, 10.0f);
+            VectorMask<Float> okMain = w.compare(VectorOperators.GE, 0.08f)
+                    .and(w.compare(VectorOperators.LE, 2.0f))
+                    .and(absMaxD.compare(VectorOperators.LE, 3.0f))
+                    .and(cAbs.compare(VectorOperators.LE, w.mul(BOUND_MULT)))
+                    .and(nonNegR.or(w.compare(VectorOperators.LE, 1.5f).and(absMaxD.compare(VectorOperators.LE, 2.8f))))
+                    .and(nonNegR.not().or(w.compare(VectorOperators.GE, 0.09f)));
+            VectorMask<Float> c20 = absMaxD.compare(VectorOperators.LE, 2.0f)
+                    .and(cAbs.compare(VectorOperators.LE, w.mul(BOUND_20)));
+            VectorMask<Float> okLow = w.compare(VectorOperators.GE, 0.05f)
+                    .and(nonNegR.and(w.compare(VectorOperators.LE, 2.0f))
+                            .and(c20)
+                            .or(w.compare(VectorOperators.LE, 1.5f)
+                                    .and(absMaxD.compare(VectorOperators.LE, 1.5f))
+                                    .and(cAbs.compare(VectorOperators.LE, w.mul(BOUND_15)))));
+            VectorMask<Float> ok2 = ok.and(okRt).and(okMain.or(okLow));
+            int bits = (int) ok2.toLong();
+            if (bits == 0) {
+                sc.laneMasks[g] = 0;
+                ONE.intoArray(sc.root, i);
+                SAFE_ZERO.intoArray(sc.d1, i);
+                SAFE_ZERO.intoArray(sc.d2, i);
+                SAFE_ZERO.intoArray(sc.rt, i);
+                continue;
+            }
+            if (!nonNegR.allTrue()) {
+                negRGroupMask |= (1 << g);
+                FloatVector wf = d1.sub(d2);
+                FloatVector ad = d1.abs().max(d2.abs());
+                FloatVector epsM = cAbs.min(C_CAP).fma(C_K1, cAbs.mul(C_K2));
+                FloatVector num = ad.fma(ad.max(wf).mul(C_K3), C_EC3);
+                num.fma(wf, ad.mul(epsM)).mul(C_SC).intoArray(sc.cAbs, i);
+            }
+            if (bits != 0xff) {
+                VectorMask<Float> bad2 = ok2.not();
+                root = root.blend(SAFE_T, bad2);
+                d1 = d1.blend(SAFE_ZERO, bad2);
+                d2 = d2.blend(SAFE_ZERO, bad2);
+                rt = rt.blend(SAFE_ZERO, bad2);
+            } else {
+                extraFull |= (1 << g);
+            }
+            sc.laneMasks[g] = bits;
+            root.intoArray(sc.root, i);
+            d1.intoArray(sc.d1, i);
+            d2.intoArray(sc.d2, i);
+            rt.intoArray(sc.rt, i);
+        }
+        sc.negRGroupMask = negRGroupMask;
+        return extraFull;
     }
 }

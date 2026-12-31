@@ -87,7 +87,11 @@ public final class VectorGreeks {
                         continue;
                     }
                     if (ksc == null) {
-                        ksc = VectorGreeksKernel.scratch();
+                        ksc = sc.ksc;
+                        if (ksc == null) {
+                            ksc = new VectorGreeksKernel.Scratch();
+                            sc.ksc = ksc;
+                        }
                     }
                     ksc.packIdx[packCount] = j;
                     ksc.packS[packCount] = spot[j];
@@ -152,73 +156,37 @@ public final class VectorGreeks {
                 delta, gamma, vegaPerPoint, thetaPerDay);
         LongVector acc = LongVector.zero(LONGS);
         int i = 0;
-        for (; i <= length - 8; i += 8) {
+        for (; i <= length - 4; i += 4) {
+            // Stream each column group with immediate D2F store to keep peak live YMMs <= 6 (zero spills).
             DoubleVector s0 = DoubleVector.fromArray(DOUBLES, spot, i);
-            DoubleVector s1 = DoubleVector.fromArray(DOUBLES, spot, i + 4);
             DoubleVector k0 = DoubleVector.fromArray(DOUBLES, strike, i);
-            DoubleVector k1 = DoubleVector.fromArray(DOUBLES, strike, i + 4);
-            DoubleVector r0 = DoubleVector.fromArray(DOUBLES, rate, i);
-            DoubleVector r1 = DoubleVector.fromArray(DOUBLES, rate, i + 4);
-            DoubleVector v0 = DoubleVector.fromArray(DOUBLES, volatility, i);
-            DoubleVector v1 = DoubleVector.fromArray(DOUBLES, volatility, i + 4);
-            DoubleVector t0 = DoubleVector.fromArray(DOUBLES, maturityYears, i);
-            DoubleVector t1 = DoubleVector.fromArray(DOUBLES, maturityYears, i + 4);
-            // Exact 64-bit IEEE-754 bit-OR range check (handles NaN, +-Inf, -0.0, MIN_VALUE, MAX_VALUE).
-            LongVector bs0 = s0.reinterpretAsLongs(), bs1 = s1.reinterpretAsLongs();
-            LongVector bk0 = k0.reinterpretAsLongs(), bk1 = k1.reinterpretAsLongs();
-            LongVector br0 = r0.reinterpretAsLongs(), br1 = r1.reinterpretAsLongs();
-            LongVector bv0 = v0.add(ZERO).reinterpretAsLongs(), bv1 = v1.add(ZERO).reinterpretAsLongs();
-            LongVector bt0 = t0.add(ZERO).reinterpretAsLongs(), bt1 = t1.add(ZERO).reinterpretAsLongs();
-            LongVector bad0 = bs0.or(bs0.sub(L_ONE)).or(L_MAX.sub(bs0))
-                    .or(bk0.or(bk0.sub(L_ONE)).or(L_MAX.sub(bk0)))
-                    .or(L_MAX.sub(br0.and(L_ABS)))
-                    .or(bv0.or(L_MAX.sub(bv0)))
-                    .or(bt0.or(L_MAX.sub(bt0)));
-            LongVector bad1 = bs1.or(bs1.sub(L_ONE)).or(L_MAX.sub(bs1))
-                    .or(bk1.or(bk1.sub(L_ONE)).or(L_MAX.sub(bk1)))
-                    .or(L_MAX.sub(br1.and(L_ABS)))
-                    .or(bv1.or(L_MAX.sub(bv1)))
-                    .or(bt1.or(L_MAX.sub(bt1)));
-            acc = acc.or(bad0.or(bad1));
+            LongVector bs0 = s0.reinterpretAsLongs();
+            LongVector bk0 = k0.reinterpretAsLongs();
+            LongVector bad = bs0.or(bs0.sub(L_ONE)).or(L_MAX.sub(bs0))
+                    .or(bk0.or(bk0.sub(L_ONE)).or(L_MAX.sub(bk0)));
             ((FloatVector) s0.convertShape(VectorOperators.D2F, F128, 0)).intoArray(sc.ps, i);
-            ((FloatVector) s1.convertShape(VectorOperators.D2F, F128, 0)).intoArray(sc.ps, i + 4);
             ((FloatVector) k0.convertShape(VectorOperators.D2F, F128, 0)).intoArray(sc.pk, i);
-            ((FloatVector) k1.convertShape(VectorOperators.D2F, F128, 0)).intoArray(sc.pk, i + 4);
-            ((FloatVector) s0.sub(k0).convertShape(VectorOperators.D2F, F128, 0)).intoArray(sc.pdiff, i);
-            ((FloatVector) s1.sub(k1).convertShape(VectorOperators.D2F, F128, 0)).intoArray(sc.pdiff, i + 4);
-            ((FloatVector) s0.add(k0).convertShape(VectorOperators.D2F, F128, 0)).intoArray(sc.psum, i);
-            ((FloatVector) s1.add(k1).convertShape(VectorOperators.D2F, F128, 0)).intoArray(sc.psum, i + 4);
+            ((FloatVector) s0.sub(k0).div(s0.add(k0)).convertShape(VectorOperators.D2F, F128, 0)).intoArray(sc.pdiff, i);
+
+            DoubleVector r0 = DoubleVector.fromArray(DOUBLES, rate, i);
+            LongVector br0 = r0.reinterpretAsLongs();
+            bad = bad.or(L_MAX.sub(br0.and(L_ABS)));
             ((FloatVector) r0.convertShape(VectorOperators.D2F, F128, 0)).intoArray(sc.pr, i);
-            ((FloatVector) r1.convertShape(VectorOperators.D2F, F128, 0)).intoArray(sc.pr, i + 4);
+
+            DoubleVector v0 = DoubleVector.fromArray(DOUBLES, volatility, i);
+            LongVector bv0 = v0.add(ZERO).reinterpretAsLongs();
+            bad = bad.or(bv0.or(L_MAX.sub(bv0)));
             ((FloatVector) v0.convertShape(VectorOperators.D2F, F128, 0)).intoArray(sc.pv, i);
-            ((FloatVector) v1.convertShape(VectorOperators.D2F, F128, 0)).intoArray(sc.pv, i + 4);
+
+            DoubleVector t0 = DoubleVector.fromArray(DOUBLES, maturityYears, i);
+            LongVector bt0 = t0.add(ZERO).reinterpretAsLongs();
+            bad = bad.or(bt0.or(L_MAX.sub(bt0)));
             ((FloatVector) t0.convertShape(VectorOperators.D2F, F128, 0)).intoArray(sc.pt, i);
-            ((FloatVector) t1.convertShape(VectorOperators.D2F, F128, 0)).intoArray(sc.pt, i + 4);
+
+            acc = acc.or(bad);
         }
         if ((acc.reduceLanes(VectorOperators.OR) & Long.MIN_VALUE) != 0L) {
             validateScalar(spot, strike, rate, volatility, maturityYears, 0, i);
-        }
-        for (; i <= length - 4; i += 4) {
-            DoubleVector s = DoubleVector.fromArray(DOUBLES, spot, i);
-            DoubleVector k = DoubleVector.fromArray(DOUBLES, strike, i);
-            DoubleVector r = DoubleVector.fromArray(DOUBLES, rate, i);
-            DoubleVector v = DoubleVector.fromArray(DOUBLES, volatility, i);
-            DoubleVector t = DoubleVector.fromArray(DOUBLES, maturityYears, i);
-            VectorMask<Double> ok = s.compare(VectorOperators.GT, ZERO).and(s.compare(VectorOperators.LE, MAX))
-                    .and(k.compare(VectorOperators.GT, ZERO)).and(k.compare(VectorOperators.LE, MAX))
-                    .and(r.abs().compare(VectorOperators.LE, MAX))
-                    .and(v.compare(VectorOperators.GE, ZERO)).and(v.compare(VectorOperators.LE, MAX))
-                    .and(t.compare(VectorOperators.GE, ZERO)).and(t.compare(VectorOperators.LE, MAX));
-            if (!ok.allTrue()) {
-                validateScalar(spot, strike, rate, volatility, maturityYears, i, i + 4);
-            }
-            ((FloatVector) s.convertShape(VectorOperators.D2F, F128, 0)).intoArray(sc.ps, i);
-            ((FloatVector) k.convertShape(VectorOperators.D2F, F128, 0)).intoArray(sc.pk, i);
-            ((FloatVector) s.sub(k).convertShape(VectorOperators.D2F, F128, 0)).intoArray(sc.pdiff, i);
-            ((FloatVector) s.add(k).convertShape(VectorOperators.D2F, F128, 0)).intoArray(sc.psum, i);
-            ((FloatVector) r.convertShape(VectorOperators.D2F, F128, 0)).intoArray(sc.pr, i);
-            ((FloatVector) v.convertShape(VectorOperators.D2F, F128, 0)).intoArray(sc.pv, i);
-            ((FloatVector) t.convertShape(VectorOperators.D2F, F128, 0)).intoArray(sc.pt, i);
         }
         if (i < length) {
             validateScalar(spot, strike, rate, volatility, maturityYears, i, length);

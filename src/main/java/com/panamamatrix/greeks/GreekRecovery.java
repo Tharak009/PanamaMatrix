@@ -54,7 +54,7 @@ final class GreekRecovery {
         // Sterbenz gives an exact subtraction here. Farther out the relative
         // quotient error contributes an absolute log error of at most 2u.
         boolean near = Math.abs(diff) <= k * .5;
-        double log = near ? Math.log1p(diff / k) : Math.log(s / k);
+        double log = near ? fastLog1p(diff / k) : Math.log(s / k);
         double m = Math.fma(r, t, log);
         double center = m / w;
         double d1 = Math.fma(w, .5, center), d2 = Math.fma(w, -.5, center);
@@ -142,6 +142,49 @@ final class GreekRecovery {
 
     private static boolean isNormal(double value) {
         return Double.isFinite(value) && Math.abs(value) >= Double.MIN_NORMAL;
+    }
+
+    // Exact polynomial log1p(x) avoiding software FdLibm$Log1p across |x| <= 0.5:
+    //   |x| <= 1e-4  : deg-4 Taylor, err < 2e-21
+    //   |x| <= 0.125 : z = x/(2+x), |z| <= 1/15, deg-13 odd poly, rem < 1e-16
+    //   |x| <= 0.5   : z = x/(2+x), |z| <= 1/3,  deg-31 even/odd poly, rem = 1.23e-17
+    private static double fastLog1p(double x) {
+        double ax = Math.abs(x);
+        if (ax <= 1e-4) {
+            return x * Math.fma(x, Math.fma(x, Math.fma(x, -0.25, 1.0 / 3.0), -0.5), 1.0);
+        }
+        if (ax <= 0.125) {
+            double z = x / (2.0 + x);
+            double z2 = z * z;
+            double p = Math.fma(z2, 1.0 / 13.0, 1.0 / 11.0);
+            p = Math.fma(z2, p, 1.0 / 9.0);
+            p = Math.fma(z2, p, 1.0 / 7.0);
+            p = Math.fma(z2, p, 1.0 / 5.0);
+            p = Math.fma(z2, p, 1.0 / 3.0);
+            p = Math.fma(z2, p, 1.0);
+            return (2.0 * z) * p;
+        }
+        if (ax <= 0.5) {
+            double z = x / (2.0 + x);
+            double z2 = z * z;
+            double z4 = z2 * z2;
+            double ev = Math.fma(z4, 1.0 / 29.0, 1.0 / 25.0);
+            ev = Math.fma(z4, ev, 1.0 / 21.0);
+            ev = Math.fma(z4, ev, 1.0 / 17.0);
+            ev = Math.fma(z4, ev, 1.0 / 13.0);
+            ev = Math.fma(z4, ev, 1.0 / 9.0);
+            ev = Math.fma(z4, ev, 1.0 / 5.0);
+            ev = Math.fma(z4, ev, 1.0);
+            double od = Math.fma(z4, 1.0 / 31.0, 1.0 / 27.0);
+            od = Math.fma(z4, od, 1.0 / 23.0);
+            od = Math.fma(z4, od, 1.0 / 19.0);
+            od = Math.fma(z4, od, 1.0 / 15.0);
+            od = Math.fma(z4, od, 1.0 / 11.0);
+            od = Math.fma(z4, od, 1.0 / 7.0);
+            od = Math.fma(z4, od, 1.0 / 3.0);
+            return (2.0 * z) * Math.fma(z2, od, ev);
+        }
+        return Math.log1p(x);
     }
 
     private static double cdfFast(double x) {
@@ -290,45 +333,64 @@ final class GreekRecovery {
         double q2e = Math.fma(sqHi, sqHi, -p) + 2.0 * sqHi * sqLo;
         double q2Hi = p + q2e;
         double q2Lo = q2e - (q2Hi - p);
-        // Evaluate the exact same 24 double-double terms via two separate register-resident
-        // loops (EX then IN) so each loop fits comfortably inside 16 XMM registers with zero spills.
+        // FastTwoSum is IEEE-754 exact here because EX_HI[i] >= |ph| and IN_HI[i] >= |ph|
+        // strictly at every step i=22..0 on a in [0,1). Eliminates 3 ops per double-double add and
+        // drops the inner if (o >= 0) branch (11 pairs + 1 final even step at i=0).
         double eeH = EX_HI[24], eeL = EX_LO[24], eoH = EX_HI[23], eoL = EX_LO[23];
-        for (int i = 22; i >= 0; i -= 2) {
+        for (int i = 22; i >= 2; i -= 2) {
             p = eeH * q2Hi;
             double pe = Math.fma(eeH, q2Hi, -p) + Math.fma(eeH, q2Lo, eeL * q2Hi);
             double ph = p + pe, pl = pe - (ph - p);
-            double s = ph + EX_HI[i], z = s - ph;
-            double se = (ph - (s - z)) + (EX_HI[i] - z) + (pl + EX_LO[i]);
+            double hi = EX_HI[i];
+            double s = hi + ph;
+            double se = (ph - (s - hi)) + (pl + EX_LO[i]);
             eeH = s + se; eeL = se - (eeH - s);
 
             int o = i - 1;
-            if (o >= 0) {
-                p = eoH * q2Hi;
-                pe = Math.fma(eoH, q2Hi, -p) + Math.fma(eoH, q2Lo, eoL * q2Hi);
-                ph = p + pe; pl = pe - (ph - p);
-                s = ph + EX_HI[o]; z = s - ph;
-                se = (ph - (s - z)) + (EX_HI[o] - z) + (pl + EX_LO[o]);
-                eoH = s + se; eoL = se - (eoH - s);
-            }
+            p = eoH * q2Hi;
+            pe = Math.fma(eoH, q2Hi, -p) + Math.fma(eoH, q2Lo, eoL * q2Hi);
+            ph = p + pe; pl = pe - (ph - p);
+            hi = EX_HI[o];
+            s = hi + ph;
+            se = (ph - (s - hi)) + (pl + EX_LO[o]);
+            eoH = s + se; eoL = se - (eoH - s);
+        }
+        {
+            p = eeH * q2Hi;
+            double pe = Math.fma(eeH, q2Hi, -p) + Math.fma(eeH, q2Lo, eeL * q2Hi);
+            double ph = p + pe, pl = pe - (ph - p);
+            double hi = EX_HI[0];
+            double s = hi + ph;
+            double se = (ph - (s - hi)) + (pl + EX_LO[0]);
+            eeH = s + se; eeL = se - (eeH - s);
         }
         double ieH = IN_HI[24], ieL = IN_LO[24], ioH = IN_HI[23], ioL = IN_LO[23];
-        for (int i = 22; i >= 0; i -= 2) {
+        for (int i = 22; i >= 2; i -= 2) {
             p = ieH * q2Hi;
             double pe = Math.fma(ieH, q2Hi, -p) + Math.fma(ieH, q2Lo, ieL * q2Hi);
             double ph = p + pe, pl = pe - (ph - p);
-            double s = ph + IN_HI[i], z = s - ph;
-            double se = (ph - (s - z)) + (IN_HI[i] - z) + (pl + IN_LO[i]);
+            double hi = IN_HI[i];
+            double s = hi + ph;
+            double se = (ph - (s - hi)) + (pl + IN_LO[i]);
             ieH = s + se; ieL = se - (ieH - s);
 
             int o = i - 1;
-            if (o >= 0) {
-                p = ioH * q2Hi;
-                pe = Math.fma(ioH, q2Hi, -p) + Math.fma(ioH, q2Lo, ioL * q2Hi);
-                ph = p + pe; pl = pe - (ph - p);
-                s = ph + IN_HI[o]; z = s - ph;
-                se = (ph - (s - z)) + (IN_HI[o] - z) + (pl + IN_LO[o]);
-                ioH = s + se; ioL = se - (ioH - s);
-            }
+            p = ioH * q2Hi;
+            pe = Math.fma(ioH, q2Hi, -p) + Math.fma(ioH, q2Lo, ioL * q2Hi);
+            ph = p + pe; pl = pe - (ph - p);
+            hi = IN_HI[o];
+            s = hi + ph;
+            se = (ph - (s - hi)) + (pl + IN_LO[o]);
+            ioH = s + se; ioL = se - (ioH - s);
+        }
+        {
+            p = ieH * q2Hi;
+            double pe = Math.fma(ieH, q2Hi, -p) + Math.fma(ieH, q2Lo, ieL * q2Hi);
+            double ph = p + pe, pl = pe - (ph - p);
+            double hi = IN_HI[0];
+            double s = hi + ph;
+            double se = (ph - (s - hi)) + (pl + IN_LO[0]);
+            ieH = s + se; ieL = se - (ieH - s);
         }
         p = eoH * sqHi;
         double ePe = Math.fma(eoH, sqHi, -p) + Math.fma(eoH, sqLo, eoL * sqHi);
