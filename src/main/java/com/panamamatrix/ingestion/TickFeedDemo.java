@@ -2,10 +2,8 @@ package com.panamamatrix.ingestion;
 
 import java.io.PrintStream;
 import java.time.Duration;
-import java.util.HashSet;
 import java.util.Locale;
 import java.util.Objects;
-import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
@@ -14,17 +12,25 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 public final class TickFeedDemo {
 
-    private static final int DEFAULT_TICKS = 1_000;
-    private static final long DEFAULT_SEED = 42L;
+    private static final int DEFAULT_TICKS = TickFeedSettings.DEFAULT_TICK_COUNT;
+    private static final long DEFAULT_SEED = TickFeedSettings.DEFAULT_SEED;
     private static final int DEFAULT_CAPACITY = 256;
     private static final int DEFAULT_BATCH_SIZE = 32;
     private static final Duration DRAIN_TIMEOUT = Duration.ofSeconds(5);
-    private static final Duration BLOCK_TIMEOUT = Duration.ofMillis(500);
+    private static final Duration BLOCK_TIMEOUT = TickFeedSettings.DEFAULT_BACKPRESSURE_TIMEOUT;
+    private static final TickFeedSettings DEMO_DEFAULTS = new TickFeedSettings(
+            DEFAULT_TICKS,
+            DEFAULT_SEED,
+            DEFAULT_CAPACITY,
+            DEFAULT_BATCH_SIZE,
+            TickFeedSettings.DEFAULT_BACKPRESSURE_POLICY,
+            BLOCK_TIMEOUT);
 
     private static final String USAGE = """
             Usage: TickFeedDemo [--ticks=1000] [--seed=42] [--capacity=256] [--batch=32]
                                 [--policy=reject|block] [--mode=paced|saturate]
-            """;
+
+            """ + TickFeedSettings.helpText(DEMO_DEFAULTS);
 
     private TickFeedDemo() {
     }
@@ -47,19 +53,16 @@ public final class TickFeedDemo {
             Mode mode) {
 
         public Config {
-            if (ticks <= 0) {
-                throw new IllegalArgumentException("ticks must be positive: " + ticks);
-            }
-            if (capacity <= 0 || capacity > OffHeapTickRing.MAX_CAPACITY || (capacity & (capacity - 1)) != 0) {
-                throw new IllegalArgumentException(
-                        "capacity must be a power of two in [1, " + OffHeapTickRing.MAX_CAPACITY + "]: "
-                                + capacity);
-            }
-            if (batchSize <= 0) {
-                throw new IllegalArgumentException("batchSize must be positive: " + batchSize);
-            }
+            TickFeedSettings.validateTickCount(ticks);
+            TickFeedSettings.validateCapacity(capacity);
+            TickFeedSettings.validateBatchSize(batchSize);
             Objects.requireNonNull(policy, "policy must not be null");
             Objects.requireNonNull(mode, "mode must not be null");
+        }
+
+        /** Converts this demo configuration to reusable {@link TickFeedSettings}. */
+        public TickFeedSettings toFeedSettings() {
+            return new TickFeedSettings(ticks, seed, capacity, batchSize, policy, BLOCK_TIMEOUT);
         }
     }
 
@@ -86,38 +89,56 @@ public final class TickFeedDemo {
     }
 
     /**
-     * Parses CLI flags in {@code --key=value} form.
+     * Parses CLI flags, delegating feed options and bounds validation to {@link TickFeedSettings}.
      */
     static Config parseArguments(String[] args) {
-        Objects.requireNonNull(args, "args must not be null");
-        int ticks = DEFAULT_TICKS;
-        long seed = DEFAULT_SEED;
-        int capacity = DEFAULT_CAPACITY;
-        int batchSize = DEFAULT_BATCH_SIZE;
-        BackpressurePolicy policy = BackpressurePolicy.REJECT_NEW;
-        Mode mode = Mode.PACED;
-
-        Set<String> seen = new HashSet<>();
-        for (String arg : args) {
-            if (arg == null) {
-                throw new IllegalArgumentException("Argument must not be null");
-            }
-            String[] pair = arg.split("=", 2);
-            if (pair.length != 2 || pair[1].isBlank() || !seen.add(pair[0])) {
-                throw new IllegalArgumentException("Expected unique --option=value argument: " + arg);
-            }
-            String value = pair[1].trim();
-            switch (pair[0]) {
-                case "--ticks" -> ticks = Integer.parseInt(value);
-                case "--seed" -> seed = Long.parseLong(value);
-                case "--capacity" -> capacity = Integer.parseInt(value);
-                case "--batch" -> batchSize = Integer.parseInt(value);
-                case "--policy" -> policy = parsePolicy(value);
-                case "--mode" -> mode = parseMode(value);
-                default -> throw new IllegalArgumentException("Unknown option: " + pair[0]);
-            }
+        TickFeedSettings.ParseResult parsed = TickFeedSettings.parseKnown(args, DEMO_DEFAULTS);
+        if (parsed.helpRequested()) {
+            throw new IllegalArgumentException("--help cannot be combined with execution options");
         }
-        return new Config(ticks, seed, capacity, batchSize, policy, mode);
+        Mode mode = Mode.PACED;
+        boolean seenMode = false;
+
+        var extra = parsed.unrecognizedArgs();
+        for (int i = 0; i < extra.size(); i++) {
+            String arg = extra.get(i);
+            String key;
+            String value;
+            int eq = arg.indexOf('=');
+            if (eq >= 0) {
+                key = arg.substring(0, eq);
+                value = arg.substring(eq + 1);
+            } else {
+                key = arg;
+                if (!"--mode".equals(key)) {
+                    throw new IllegalArgumentException("Unknown option: " + arg);
+                }
+                if (i + 1 >= extra.size()) {
+                    throw new IllegalArgumentException("Missing value for option --mode");
+                }
+                value = extra.get(++i);
+            }
+            if (!"--mode".equals(key)) {
+                throw new IllegalArgumentException("Unknown option: " + key);
+            }
+            if (seenMode) {
+                throw new IllegalArgumentException("Duplicate option: --mode");
+            }
+            if (value.isBlank()) {
+                throw new IllegalArgumentException("Option value must not be blank for --mode");
+            }
+            mode = parseMode(value.trim());
+            seenMode = true;
+        }
+
+        TickFeedSettings settings = parsed.settings();
+        return new Config(
+                settings.tickCount(),
+                settings.seed(),
+                settings.capacity(),
+                settings.batchSize(),
+                settings.backpressurePolicy(),
+                mode);
     }
 
     /**
@@ -127,15 +148,12 @@ public final class TickFeedDemo {
         Objects.requireNonNull(config, "config must not be null");
         Objects.requireNonNull(out, "out must not be null");
 
-        var source = SeededTickSource.withDefaults(config.seed());
+        TickFeedSettings settings = config.toFeedSettings();
+        var source = settings.newSeededSource();
         var firstTick = new AtomicReference<MarketTick>();
         var lastTick = new AtomicReference<MarketTick>();
 
-        Duration waitTimeout = config.policy() == BackpressurePolicy.BLOCK_WITH_TIMEOUT
-                ? BLOCK_TIMEOUT
-                : Duration.ZERO;
-
-        OffHeapTickRing ring = OffHeapTickRing.allocate(config.capacity(), config.policy(), waitTimeout);
+        OffHeapTickRing ring = settings.allocateRing();
         try (ring) {
             TickBatchHandler collector = (store, startSlot, count) -> {
                 for (int i = 0; i < count; i++) {
@@ -216,15 +234,6 @@ public final class TickFeedDemo {
         }
         out.printf(Locale.ROOT, "Accounting invariants: %s%n", invariantsSatisfied ? "PASSED" : "FAILED");
         out.printf(Locale.ROOT, "Arena closed: %s%n", arenaClosed ? "SUCCESS" : "FAILED");
-    }
-
-    private static BackpressurePolicy parsePolicy(String value) {
-        return switch (value.toLowerCase(Locale.ROOT)) {
-            case "reject", "reject_new" -> BackpressurePolicy.REJECT_NEW;
-            case "block", "block_with_timeout" -> BackpressurePolicy.BLOCK_WITH_TIMEOUT;
-            default -> throw new IllegalArgumentException(
-                    "Unsupported policy: " + value + " (expected reject or block)");
-        };
     }
 
     private static Mode parseMode(String value) {

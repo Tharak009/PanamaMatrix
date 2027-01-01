@@ -93,6 +93,8 @@ class TickFeedDemoTest {
         assertThrows(IllegalArgumentException.class,
                 () -> TickFeedDemo.parseArguments(new String[]{"--ticks=0"}));
         assertThrows(IllegalArgumentException.class,
+                () -> TickFeedDemo.parseArguments(new String[]{"--ticks=10000001"}));
+        assertThrows(IllegalArgumentException.class,
                 () -> TickFeedDemo.parseArguments(new String[]{"--capacity=10"}));
         assertThrows(IllegalArgumentException.class,
                 () -> TickFeedDemo.parseArguments(new String[]{"--policy=unknown"}));
@@ -102,5 +104,13 @@ class TickFeedDemoTest {
                 () -> TickFeedDemo.parseArguments(new String[]{"--ticks=10", "--ticks=20"}));
         assertThrows(IllegalArgumentException.class,
                 () -> TickFeedDemo.parseArguments(new String[]{"--unknown=1"}));
+
+        TickFeedDemo.Config spaceArgs = TickFeedDemo.parseArguments(new String[]{
+                "--tick-count", "40", "--seed", "9", "--ring-capacity", "32", "--mode", "saturate"
+        });
+        assertEquals(40, spaceArgs.ticks());
+        assertEquals(9L, spaceArgs.seed());
+        assertEquals(32, spaceArgs.capacity());
+        assertEquals(TickFeedDemo.Mode.SATURATE, spaceArgs.mode());
     }
 }
